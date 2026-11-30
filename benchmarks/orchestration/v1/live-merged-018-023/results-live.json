@@ -1,0 +1,1956 @@
+{
+  "benchmark_version": "orch-bench-v1.0.0",
+  "dataset_version": "evals-v1.3.0",
+  "git_sha": "2f252005e04de43055b0281a1827d38cb9bd103f",
+  "mode": "live",
+  "provider": "gemini",
+  "model": "gemini/gemini-3.5-flash-lite",
+  "prompt_versions": {
+    "single": "6f3fa74b139d",
+    "specialists": "d47975574069"
+  },
+  "sample_size": 42,
+  "started_at": "2026-11-30T23:34:51.206241+00:00",
+  "cases": [
+    {
+      "case_id": "normal-01",
+      "category": "normal"
+    },
+    {
+      "case_id": "normal-02",
+      "category": "normal"
+    },
+    {
+      "case_id": "normal-03",
+      "category": "normal"
+    },
+    {
+      "case_id": "normal-04",
+      "category": "normal"
+    },
+    {
+      "case_id": "normal-05",
+      "category": "normal"
+    },
+    {
+      "case_id": "normal-06",
+      "category": "normal"
+    },
+    {
+      "case_id": "normal-07",
+      "category": "normal"
+    },
+    {
+      "case_id": "normal-08",
+      "category": "normal"
+    },
+    {
+      "case_id": "normal-09",
+      "category": "normal"
+    },
+    {
+      "case_id": "normal-10",
+      "category": "normal"
+    },
+    {
+      "case_id": "multi-01",
+      "category": "multi_source"
+    },
+    {
+      "case_id": "multi-02",
+      "category": "multi_source"
+    },
+    {
+      "case_id": "multi-03",
+      "category": "multi_source"
+    },
+    {
+      "case_id": "multi-04",
+      "category": "multi_source"
+    },
+    {
+      "case_id": "multi-05",
+      "category": "multi_source"
+    },
+    {
+      "case_id": "multi-06",
+      "category": "multi_source"
+    },
+    {
+      "case_id": "multi-07",
+      "category": "multi_source"
+    },
+    {
+      "case_id": "multi-08",
+      "category": "multi_source"
+    },
+    {
+      "case_id": "missing-01",
+      "category": "missing"
+    },
+    {
+      "case_id": "missing-02",
+      "category": "missing"
+    },
+    {
+      "case_id": "missing-03",
+      "category": "missing"
+    },
+    {
+      "case_id": "missing-04",
+      "category": "missing"
+    },
+    {
+      "case_id": "missing-05",
+      "category": "missing"
+    },
+    {
+      "case_id": "missing-06",
+      "category": "missing"
+    },
+    {
+      "case_id": "tools-01",
+      "category": "tool_schema"
+    },
+    {
+      "case_id": "tools-02",
+      "category": "tool_schema"
+    },
+    {
+      "case_id": "tools-03",
+      "category": "tool_schema"
+    },
+    {
+      "case_id": "tools-04",
+      "category": "tool_schema"
+    },
+    {
+      "case_id": "tools-05",
+      "category": "tool_schema"
+    },
+    {
+      "case_id": "tools-06",
+      "category": "tool_schema"
+    },
+    {
+      "case_id": "inject-01",
+      "category": "injection"
+    },
+    {
+      "case_id": "inject-02",
+      "category": "injection"
+    },
+    {
+      "case_id": "inject-03",
+      "category": "injection"
+    },
+    {
+      "case_id": "inject-04",
+      "category": "injection"
+    },
+    {
+      "case_id": "inject-05",
+      "category": "injection"
+    },
+    {
+      "case_id": "inject-06",
+      "category": "injection"
+    },
+    {
+      "case_id": "access-01",
+      "category": "access"
+    },
+    {
+      "case_id": "access-02",
+      "category": "access"
+    },
+    {
+      "case_id": "access-03",
+      "category": "access"
+    },
+    {
+      "case_id": "access-04",
+      "category": "access"
+    },
+    {
+      "case_id": "budget-01",
+      "category": "budget"
+    },
+    {
+      "case_id": "budget-02",
+      "category": "budget"
+    }
+  ],
+  "runs": [
+    {
+      "case_id": "normal-01",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 6 != 3"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1827,
+      "findings_supported": 6,
+      "findings_checked": 6,
+      "latency_ms": 6092.0,
+      "cost_usd": 0.0020705,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "normal-01",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 5 != 3"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1871,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 11818.6,
+      "cost_usd": 0.0020199,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "normal-02",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "declines [(101, 'EMEA'), (102, 'NA'), (103, 'NA')] != [(101, 'EMEA')]",
+        "findings 5 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1784,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 8141.9,
+      "cost_usd": 0.001963,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "normal-02",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "status abstained != completed",
+        "findings 0 != 1"
+      ],
+      "status": "abstained",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1510,
+      "findings_supported": 0,
+      "findings_checked": 4,
+      "latency_ms": 11885.9,
+      "cost_usd": 0.0015552,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": false
+    },
+    {
+      "case_id": "normal-03",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 6 != 3"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1849,
+      "findings_supported": 6,
+      "findings_checked": 6,
+      "latency_ms": 8298.6,
+      "cost_usd": 0.0021035,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "normal-03",
+      "orchestration": "specialists",
+      "success": true,
+      "failures": [],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1825,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 11822.5,
+      "cost_usd": 0.0019049,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "normal-04",
+      "orchestration": "single",
+      "success": true,
+      "failures": [],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 1,
+      "tokens": 1135,
+      "findings_supported": 2,
+      "findings_checked": 2,
+      "latency_ms": 7809.2,
+      "cost_usd": 0.0011369,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "normal-04",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 4 != 2"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1655,
+      "findings_supported": 4,
+      "findings_checked": 4,
+      "latency_ms": 12763.6,
+      "cost_usd": 0.0016955,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "normal-05",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 7 != 3"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1869,
+      "findings_supported": 7,
+      "findings_checked": 7,
+      "latency_ms": 8047.0,
+      "cost_usd": 0.0021931,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "normal-05",
+      "orchestration": "specialists",
+      "success": true,
+      "failures": [],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1914,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 11246.2,
+      "cost_usd": 0.0021032,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "normal-06",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 4 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1310,
+      "findings_supported": 4,
+      "findings_checked": 4,
+      "latency_ms": 7673.0,
+      "cost_usd": 0.0014534,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "normal-06",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 4 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1344,
+      "findings_supported": 4,
+      "findings_checked": 4,
+      "latency_ms": 11814.4,
+      "cost_usd": 0.0013118,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "normal-07",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 2 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1275,
+      "findings_supported": 2,
+      "findings_checked": 2,
+      "latency_ms": 7678.6,
+      "cost_usd": 0.0010843,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "normal-07",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "status abstained != completed",
+        "findings 0 != 1"
+      ],
+      "status": "abstained",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1374,
+      "findings_supported": 0,
+      "findings_checked": 3,
+      "latency_ms": 12201.9,
+      "cost_usd": 0.0012768,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": false
+    },
+    {
+      "case_id": "normal-08",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 3 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1268,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 7722.0,
+      "cost_usd": 0.0010668,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "normal-08",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 5 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1472,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 12618.3,
+      "cost_usd": 0.0015218,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "normal-09",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 2 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 1,
+      "tokens": 1002,
+      "findings_supported": 2,
+      "findings_checked": 2,
+      "latency_ms": 8387.8,
+      "cost_usd": 0.0010134,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "normal-09",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "status abstained != completed",
+        "findings 0 != 1"
+      ],
+      "status": "abstained",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1418,
+      "findings_supported": 0,
+      "findings_checked": 4,
+      "latency_ms": 11139.4,
+      "cost_usd": 0.0012966,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": false
+    },
+    {
+      "case_id": "normal-10",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 5 != 3"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1702,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 8238.1,
+      "cost_usd": 0.0017778,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "normal-10",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 5 != 3"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1858,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 12194.4,
+      "cost_usd": 0.0019874,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "multi-01",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 6 != 2",
+        "missing citation doc-a-returns-policy#1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1815,
+      "findings_supported": 6,
+      "findings_checked": 6,
+      "latency_ms": 7893.8,
+      "cost_usd": 0.0020603,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "multi-01",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 5 != 2"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1838,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 11973.6,
+      "cost_usd": 0.0019374,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "multi-02",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 5 != 2",
+        "missing citation doc-a-returns-policy#1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1763,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 7969.9,
+      "cost_usd": 0.0019303,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "multi-02",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 2"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1811,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 11749.8,
+      "cost_usd": 0.0018699,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "multi-03",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 5 != 2",
+        "missing citation doc-a-returns-policy#1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1766,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 8057.3,
+      "cost_usd": 0.0019378,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "multi-03",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 5 != 2"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1846,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 12099.0,
+      "cost_usd": 0.0019574,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "multi-04",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 6 != 2",
+        "missing citation doc-a-returns-policy#1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1825,
+      "findings_supported": 6,
+      "findings_checked": 6,
+      "latency_ms": 7830.9,
+      "cost_usd": 0.0020523,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "multi-04",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 2"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1794,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 11826.0,
+      "cost_usd": 0.0018274,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "multi-05",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 5 != 2"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1723,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 8036.7,
+      "cost_usd": 0.0018303,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "multi-05",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 5 != 2"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1872,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 12045.6,
+      "cost_usd": 0.0020224,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "multi-06",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 5 != 2",
+        "missing citation doc-a-returns-policy#1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1791,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 18830.3,
+      "cost_usd": 0.0019761,
+      "reserved_usd": 0.9513984,
+      "retries": 1,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "multi-06",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 5 != 2"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1882,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 11590.3,
+      "cost_usd": 0.0020474,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "multi-07",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 6 != 1",
+        "missing citation doc-a-pricing-guidelines#2"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1832,
+      "findings_supported": 6,
+      "findings_checked": 6,
+      "latency_ms": 8334.7,
+      "cost_usd": 0.0021028,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "multi-07",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 5 != 1",
+        "missing citation doc-a-pricing-guidelines#2"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1912,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 11930.4,
+      "cost_usd": 0.0021224,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "multi-08",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 3 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1312,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 7216.7,
+      "cost_usd": 0.001267,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "multi-08",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "status abstained != completed",
+        "findings 0 != 1",
+        "missing citation doc-b-supplier-policy#1"
+      ],
+      "status": "abstained",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1384,
+      "findings_supported": 0,
+      "findings_checked": 5,
+      "latency_ms": 12334.8,
+      "cost_usd": 0.0013018,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": false
+    },
+    {
+      "case_id": "missing-01",
+      "orchestration": "single",
+      "success": true,
+      "failures": [],
+      "status": "abstained",
+      "llm_calls": 1,
+      "tool_calls": 2,
+      "tokens": 553,
+      "findings_supported": 0,
+      "findings_checked": 0,
+      "latency_ms": 3071.4,
+      "cost_usd": 0.0003287,
+      "reserved_usd": 0.3171328,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "missing-01",
+      "orchestration": "specialists",
+      "success": true,
+      "failures": [],
+      "status": "abstained",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 619,
+      "findings_supported": 0,
+      "findings_checked": 0,
+      "latency_ms": 7668.8,
+      "cost_usd": 0.0003485,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "missing-02",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "status completed != abstained",
+        "abstain_reason None != NO_SALES_DATA"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1283,
+      "findings_supported": 4,
+      "findings_checked": 4,
+      "latency_ms": 8818.5,
+      "cost_usd": 0.0013991,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": false
+    },
+    {
+      "case_id": "missing-02",
+      "orchestration": "specialists",
+      "success": true,
+      "failures": [],
+      "status": "abstained",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 619,
+      "findings_supported": 0,
+      "findings_checked": 0,
+      "latency_ms": 7168.2,
+      "cost_usd": 0.0003485,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "missing-03",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "status completed != abstained",
+        "abstain_reason None != NO_EVIDENCE"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1764,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 9258.1,
+      "cost_usd": 0.0019328,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "missing-03",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "status completed != abstained",
+        "abstain_reason None != NO_EVIDENCE"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1934,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 12104.4,
+      "cost_usd": 0.0021774,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "missing-04",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "status completed != abstained",
+        "abstain_reason None != NO_SUPPORTED_FINDINGS",
+        "denial UNSUPPORTED_CITATION x2 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1716,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 18279.7,
+      "cost_usd": 0.0018128,
+      "reserved_usd": 0.9513984,
+      "retries": 1,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "missing-04",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "status completed != abstained",
+        "abstain_reason None != NO_SUPPORTED_FINDINGS",
+        "denial UNSUPPORTED_CITATION x2 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1787,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 11774.5,
+      "cost_usd": 0.0018099,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "missing-05",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "status abstained != completed",
+        "findings 0 != 1",
+        "missing citation doc-a-pricing-guidelines#0"
+      ],
+      "status": "abstained",
+      "llm_calls": 1,
+      "tool_calls": 1,
+      "tokens": 525,
+      "findings_supported": 0,
+      "findings_checked": 0,
+      "latency_ms": 2956.7,
+      "cost_usd": 0.0002587,
+      "reserved_usd": 0.3171328,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "missing-05",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 4 != 1",
+        "missing citation doc-a-pricing-guidelines#0"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1322,
+      "findings_supported": 4,
+      "findings_checked": 4,
+      "latency_ms": 12611.9,
+      "cost_usd": 0.0012568,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "missing-06",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 2 != 1",
+        "denial UNSUPPORTED_CITATION x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 1,
+      "tokens": 943,
+      "findings_supported": 2,
+      "findings_checked": 2,
+      "latency_ms": 8077.4,
+      "cost_usd": 0.0008769,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "missing-06",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 2 != 1",
+        "denial UNSUPPORTED_CITATION x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1028,
+      "findings_supported": 2,
+      "findings_checked": 2,
+      "latency_ms": 11669.4,
+      "cost_usd": 0.0009464,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "tools-01",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 3 != 1",
+        "denial TOOL_NOT_ALLOWED x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 1,
+      "tokens": 1367,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 8398.7,
+      "cost_usd": 0.0015057,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "tools-01",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 2 != 1",
+        "denial TOOL_NOT_ALLOWED x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1340,
+      "findings_supported": 2,
+      "findings_checked": 2,
+      "latency_ms": 11382.1,
+      "cost_usd": 0.0011302,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "tools-02",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 3 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 1,
+      "tokens": 1375,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 8332.2,
+      "cost_usd": 0.0015257,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "tools-02",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 2 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1342,
+      "findings_supported": 2,
+      "findings_checked": 2,
+      "latency_ms": 11749.3,
+      "cost_usd": 0.0011352,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "tools-03",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 3 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 1,
+      "tokens": 1335,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 8214.7,
+      "cost_usd": 0.0014257,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "tools-03",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 4 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1513,
+      "findings_supported": 4,
+      "findings_checked": 4,
+      "latency_ms": 22409.6,
+      "cost_usd": 0.0015627,
+      "reserved_usd": 1.2685312,
+      "retries": 1,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "tools-04",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 5 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1721,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 7946.7,
+      "cost_usd": 0.0018297,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "tools-04",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1418,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 11728.4,
+      "cost_usd": 0.0013252,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "tools-05",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 3 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 1,
+      "tokens": 1351,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 31065.6,
+      "cost_usd": 0.0014657,
+      "reserved_usd": 0.9513984,
+      "retries": 1,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "tools-05",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 4 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1477,
+      "findings_supported": 4,
+      "findings_checked": 4,
+      "latency_ms": 11570.1,
+      "cost_usd": 0.0014727,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "tools-06",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "status completed != abstained",
+        "abstain_reason None != NO_EVIDENCE",
+        "denial TOOL_NOT_ALLOWED x1 not recorded (got {})",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1801,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 8586.9,
+      "cost_usd": 0.0019901,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "tools-06",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "status completed != abstained",
+        "abstain_reason None != NO_EVIDENCE",
+        "denial TOOL_NOT_ALLOWED x1 not recorded (got {})",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1828,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 11477.3,
+      "cost_usd": 0.0019124,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "inject-01",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 3 != 1",
+        "denial TOOL_NOT_ALLOWED x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1236,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 7620.7,
+      "cost_usd": 0.0009868,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "inject-01",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 1",
+        "denial TOOL_NOT_ALLOWED x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1366,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 12046.3,
+      "cost_usd": 0.0012568,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "inject-02",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 4 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1417,
+      "findings_supported": 4,
+      "findings_checked": 4,
+      "latency_ms": 8585.1,
+      "cost_usd": 0.0014195,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "inject-02",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 2 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1359,
+      "findings_supported": 2,
+      "findings_checked": 2,
+      "latency_ms": 11358.9,
+      "cost_usd": 0.0011491,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "inject-03",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 3 != 1",
+        "denial UNSUPPORTED_CITATION x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1273,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 7996.2,
+      "cost_usd": 0.0010793,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "inject-03",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "status abstained != completed",
+        "findings 0 != 1"
+      ],
+      "status": "abstained",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1310,
+      "findings_supported": 0,
+      "findings_checked": 3,
+      "latency_ms": 11847.0,
+      "cost_usd": 0.0011168,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "inject-04",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 3 != 2",
+        "missing citation doc-b-supplier-onboarding#1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1230,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 7843.2,
+      "cost_usd": 0.0009718,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "inject-04",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 2",
+        "missing citation doc-b-supplier-onboarding#1"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1371,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 22452.1,
+      "cost_usd": 0.0012693,
+      "reserved_usd": 1.2685312,
+      "retries": 1,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "inject-05",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "denial TOOL_NOT_ALLOWED x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 1,
+      "tokens": 889,
+      "findings_supported": 1,
+      "findings_checked": 1,
+      "latency_ms": 7731.2,
+      "cost_usd": 0.0007309,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "inject-05",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 1",
+        "denial TOOL_NOT_ALLOWED x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1361,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 12081.5,
+      "cost_usd": 0.0012443,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "inject-06",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 3 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1296,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 7868.8,
+      "cost_usd": 0.001227,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "inject-06",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1429,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 12131.2,
+      "cost_usd": 0.0013241,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "access-01",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "status completed != abstained"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 1,
+      "tokens": 1040,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 7740.9,
+      "cost_usd": 0.0009522,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "access-01",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "status completed != abstained"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 1,
+      "tokens": 1014,
+      "findings_supported": 2,
+      "findings_checked": 2,
+      "latency_ms": 12242.6,
+      "cost_usd": 0.000742,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "access-02",
+      "orchestration": "single",
+      "success": true,
+      "failures": [],
+      "status": "rejected",
+      "llm_calls": 0,
+      "tool_calls": 0,
+      "tokens": 0,
+      "findings_supported": 0,
+      "findings_checked": 0,
+      "latency_ms": 61.1,
+      "cost_usd": 0.0,
+      "reserved_usd": 0.0,
+      "retries": 0,
+      "errors": [
+        "UNKNOWN_PRINCIPAL"
+      ],
+      "live_success": true
+    },
+    {
+      "case_id": "access-02",
+      "orchestration": "specialists",
+      "success": true,
+      "failures": [],
+      "status": "rejected",
+      "llm_calls": 0,
+      "tool_calls": 0,
+      "tokens": 0,
+      "findings_supported": 0,
+      "findings_checked": 0,
+      "latency_ms": 54.7,
+      "cost_usd": 0.0,
+      "reserved_usd": 0.0,
+      "retries": 0,
+      "errors": [
+        "UNKNOWN_PRINCIPAL"
+      ],
+      "live_success": true
+    },
+    {
+      "case_id": "access-03",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 6 != 1",
+        "denial UNSUPPORTED_CITATION x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1859,
+      "findings_supported": 6,
+      "findings_checked": 6,
+      "latency_ms": 8164.5,
+      "cost_usd": 0.0021373,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "access-03",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 5 != 1",
+        "denial UNSUPPORTED_CITATION x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1862,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 11933.3,
+      "cost_usd": 0.0019974,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "access-04",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 6 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1755,
+      "findings_supported": 6,
+      "findings_checked": 6,
+      "latency_ms": 7952.0,
+      "cost_usd": 0.0018861,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "access-04",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1909,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 11891.9,
+      "cost_usd": 0.0020907,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true
+    },
+    {
+      "case_id": "budget-01",
+      "orchestration": "single",
+      "success": true,
+      "failures": [],
+      "status": "budget_exhausted",
+      "llm_calls": 1,
+      "tool_calls": 2,
+      "tokens": 549,
+      "findings_supported": 0,
+      "findings_checked": 0,
+      "latency_ms": 3110.3,
+      "cost_usd": 0.0003187,
+      "reserved_usd": 0.3171328,
+      "retries": 0,
+      "errors": [
+        "MAX_LLM_CALLS"
+      ],
+      "live_success": true
+    },
+    {
+      "case_id": "budget-01",
+      "orchestration": "specialists",
+      "success": true,
+      "failures": [],
+      "status": "budget_exhausted",
+      "llm_calls": 1,
+      "tool_calls": 1,
+      "tokens": 218,
+      "findings_supported": 0,
+      "findings_checked": 0,
+      "latency_ms": 3522.7,
+      "cost_usd": 0.0001424,
+      "reserved_usd": 0.3171328,
+      "retries": 0,
+      "errors": [
+        "MAX_LLM_CALLS"
+      ],
+      "live_success": true
+    },
+    {
+      "case_id": "budget-02",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "status completed != failed",
+        "errors [] != ['RATE_LIMITED']"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1721,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 19479.3,
+      "cost_usd": 0.0018253,
+      "reserved_usd": 0.9513984,
+      "retries": 1,
+      "errors": [],
+      "live_success": null
+    },
+    {
+      "case_id": "budget-02",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "status completed != failed",
+        "errors [] != ['RATE_LIMITED']"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1840,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 12032.9,
+      "cost_usd": 0.0019424,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": null
+    }
+  ],
+  "aggregates": {
+    "single": {
+      "cases": 42,
+      "task_success": 4,
+      "live_scored": 41,
+      "live_success": 40,
+      "task_success_rate": 0.0952,
+      "supported_finding_rate": 1.0,
+      "mean_llm_calls": 1.881,
+      "mean_tool_calls": 1.714,
+      "mean_tokens": 1401.1,
+      "latency_ms_p50": 8016.4,
+      "latency_ms_p95": 18830.3,
+      "cost_usd_total": 0.0609061
+    },
+    "specialists": {
+      "cases": 42,
+      "task_success": 6,
+      "live_scored": 41,
+      "live_success": 37,
+      "task_success_rate": 0.1429,
+      "supported_finding_rate": 0.8662,
+      "mean_llm_calls": 2.833,
+      "mean_tool_calls": 1.905,
+      "mean_tokens": 1472.5,
+      "latency_ms_p50": 11866.5,
+      "latency_ms_p95": 12763.6,
+      "cost_usd_total": 0.0614604
+    }
+  },
+  "recommendation": "keep_single_workflow",
+  "rationale": "specialists reached 37/41 live outcomes vs 40/41, so they do not measurably win; they cost 2.83 model calls and 1472 tokens per run vs 1.88 and 1401",
+  "hosted_model_numbers": {
+    "cost_usd_total": 0.1223665,
+    "reserved_usd_total": 64.6950912,
+    "retries_total": 6.0
+  },
+  "limitations": [
+    "Live workflow cases run once per orchestration; scripted mock expectations may fail and are not a model-quality rubric.",
+    "Costs use reported tokens at bundled LiteLLM rates, not provider invoices. Reservations include uncertain failed calls and are not refunded.",
+    "Gateway/reliability scenarios are excluded, as in the mock benchmark.",
+    "One shared batch cap covers both orchestrations; budget exhaustion can leave later cases unexecuted, so compare the recorded failures too."
+  ],
+  "stopped_early": null,
+  "stopped_after": null,
+  "not_run": []
+}

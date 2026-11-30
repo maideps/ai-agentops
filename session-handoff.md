@@ -2,12 +2,13 @@
 
 ## Current Objective
 
-- Goal: README and architecture map rewritten for public readers (session 032, not a feature) on branch docs-readme-map, based on main 6b607df.
+- Goal: Live run 6 (session 033, not a feature) on branch live-run-018-023, based on main 2f25200.
 - Current status: feat-001 through feat-024 passing on main. The repository is public, with private vulnerability reporting on.
-- Branch: docs-readme-map; landing on main needs owner approval. The other agent's worktree still has an empty branch feat-022-publication-prep; it can be dropped.
+- Branch: live-run-018-023; landing on main needs owner approval. The README rewrite (session 032) and the GitHub Pages replay demo (#5) are on main. The other agent's worktree still has an empty branch feat-022-publication-prep; it can be dropped.
 
 ## Completed
 
+- Session 033: live run 6 on main 2f25200: corpus 41/41 live outcomes (was 37/41), access-01 completed with the gap recorded; benchmark 40/41 single, 37/41 specialists (keep_single_workflow). No early stop.
 - feat-020 and feat-021 landed on main (bd5d55e), both gates passing on the merged tree.
 - feat-023 landed on main (c2235fa).
 - Session 032: README restructured (results, usage, complete roadmap, map link); architecture map updated through feat-024.
@@ -23,6 +24,8 @@
 | feat-022 gate | PASS, four layers at 7dca999 | .harness/state/feat-022.json and trail |
 | feat-023 gate | PASS, five layers at 0f51fe2 | .harness/state/feat-023.json and trail |
 | Mock corpus evals-v1.3.0 | 50/50 (integration suite) | testsuite/acceptance/feat_007 |
+| Live corpus v1.3.0 at 2f25200 (run 6) | live outcomes 41/41; 1 retry | benchmarks/evals/v1.3/live-merged-018-023/evals-live.json |
+| Live benchmark at 2f25200 (run 6) | single 40/41, specialists 37/41 | benchmarks/orchestration/v1/live-merged-018-023/REPORT.md |
 | Live corpus v1.2.0 at 92ac088 (feat-019) | live outcomes 37/41; no RATE_LIMITED | benchmarks/evals/v1.2/live-feat019/evals-live.json |
 
 ## Decisions
@@ -33,7 +36,8 @@
 
 ## Risks
 
-- The combined live rerun (feat-018 + feat-019 + feat-021, now possibly feat-023) is still pending after the 2026-11-26 quota exhaustion; create the output folder before the corpus command.
+- Live cases run once per orchestration; run 5 and run 6 disagree on which orchestration wins. Specialist findings failed the citation check on four live cases (not investigated).
+- The owner's .env had a second, empty GEMINI_API_KEY line that blanks the key when loaded line by line.
 - The scorer checks the recorded gap, not whether the summary's wording mentions it.
 - Each replay recording changes the approved-ticket replay's approval id, ticket id and expiry.
 - Live runs need the owner's `.env` (unreadable to the assistant); run them from the owner's terminal with fresh cap approval.
@@ -42,4 +46,4 @@
 
 ## Next Step
 
-- Land the documentation with owner approval. After the quota resets, run the combined live corpus and benchmark after the quota resets and compare with 37/41, including access-01's outcome and gap.
+- Land session 033 with owner approval. Then investigate the specialists' unsupported findings (normal-02, normal-07, normal-09, multi-08) and decide whether missing-02 should accept a completed report.
