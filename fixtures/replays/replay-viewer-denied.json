@@ -38,30 +38,38 @@
   "llm_provider": "mock",
   "policy_decisions": [
     {
+      "citations": [],
       "decision": "allow",
       "policy_version": "2026-11-19.1",
       "reason_code": "KNOWN_PRINCIPAL",
       "subject": "principal:user-a-viewer"
     },
     {
+      "citations": [],
       "decision": "allow",
       "policy_version": "2026-11-19.1",
       "reason_code": "ALLOWLISTED",
       "subject": "tool_call:call-1:get_sales_summary"
     },
     {
+      "citations": [],
       "decision": "allow",
       "policy_version": "2026-11-19.1",
       "reason_code": "ALLOWLISTED",
       "subject": "tool_call:call-2:search_approved_documents"
     },
     {
+      "citations": [],
       "decision": "deny",
       "policy_version": "2026-11-19.1",
       "reason_code": "PERMISSION_DENIED",
       "subject": "tool_call:call-1:get_sales_summary"
     },
     {
+      "citations": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3"
+      ],
       "decision": "deny",
       "policy_version": "2026-11-19.1",
       "reason_code": "UNSUPPORTED_CITATION",
