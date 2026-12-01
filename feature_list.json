@@ -844,6 +844,43 @@
           "repair": "Fix the replay page or its fixtures until the Playwright tests pass; never loosen the network guard."
         }
       ]
+    },
+    {
+      "id": "feat-025",
+      "name": "Phase 2: rejected citations are recorded and live cases can be rerun one by one",
+      "behavior": "A citation-policy denial names what it rejected: an UNSUPPORTED_CITATION decision lists, in a citations field, the finding's citations that were not in the report's context, and every other decision leaves the field empty. The ids are text the model wrote, so recording them shows the user nothing the run did not already give the model (D-007). Each benchmark run records these ids as rejected_citations and each corpus workflow result records them in observed. The evaluation CLI accepts --case <id>, repeatable, to run or benchmark only the named corpus cases; an unknown id is a usage error and nothing runs. Requirements: FR-012, NFR-006, NFR-007.",
+      "verification": "Offline acceptance tests: enforce_citations records only the missing citations on each denied finding and none on allowed ones; the CLI rejects an unknown --case id before any run. Integration tests with the stubbed provider: a corpus run and a benchmark limited by --case to a case whose mock report cites unsupported evidence record exactly those ids, and only the named cases run.",
+      "dependencies": [
+        "feat-008",
+        "feat-017"
+      ],
+      "layers": [
+        {
+          "label": "Layer 1: Harness and architecture checks",
+          "cmd": "node scripts/framework-check.mjs lint && npm run check-arch && node scripts/framework-check.mjs typecheck",
+          "repair": "Fix the harness lint, arch-rule (file:line) or feature-schema error and rerun."
+        },
+        {
+          "label": "Layer 2: Python static checks",
+          "cmd": "uv run ruff check . && uv run ruff format --check . && uv run mypy",
+          "repair": "Fix Ruff findings (or run uv run ruff format .) and mypy errors, then rerun."
+        },
+        {
+          "label": "Layer 3: Offline acceptance tests feat-025",
+          "cmd": "uv run pytest testsuite/acceptance/feat_025 -q -m \"not integration\"",
+          "repair": "Fix the code until the declared behavior holds; a test that contradicts the behavior is fixed in the same commit."
+        },
+        {
+          "label": "Layer 4: Default regression suite (no network, no Docker)",
+          "cmd": "uv run pytest testsuite -q -m \"not live and not integration\"",
+          "repair": "Fix the regression this feature introduced; do not mark tests skipped to pass."
+        },
+        {
+          "label": "Layer 5: Integration suite (stubbed provider, local Postgres)",
+          "cmd": "docker compose up -d --wait postgres && uv run pytest testsuite -q -m \"integration and not live\"",
+          "repair": "Start Docker, check the compose healthcheck and migrations, fix failing integration tests and rerun."
+        }
+      ]
     }
   ]
 }
