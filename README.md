@@ -125,7 +125,7 @@ uv run python -m agentops_retrieval compare --help                # vector searc
 uv run python -m agentops_data export-feedback --tenant demo-a
 ```
 
-**Live model (opt-in).** The evaluation commands stay on the mock unless given `--live` and `--budget-usd` (a live corpus run also needs `--out`), with `LLM_MODE=hosted_free`, `ENABLE_LIVE_LLM=true` and `GEMINI_API_KEY` set. The API additionally needs `LLM_MODEL=gemini/gemini-3.5-flash-lite` and an explicit `LLM_BUDGET_USD`. `--min-call-interval` spaces calls for free-tier limits and `--stop-after-rate-limited` sets the early-stop streak. The budget cap covers the whole command and reservations are deliberately conservative. See the [manual live procedure](docs/runbooks/operations.md#manual-hosted-evaluation).
+**Live model (opt-in).** The evaluation commands stay on the mock unless given `--live` and `--budget-usd` (a live corpus run also needs `--out`), with `LLM_MODE=hosted_free`, `ENABLE_LIVE_LLM=true` and `GEMINI_API_KEY` set. The API additionally needs `LLM_MODEL=gemini/gemini-3.5-flash-lite` and an explicit `LLM_BUDGET_USD`. `--min-call-interval` spaces calls for free-tier limits and `--stop-after-rate-limited` sets the early-stop streak. `--case <id>` (repeatable) runs or benchmarks only the named cases, and every rejected finding records the citations that were not in the report's context. The budget cap covers the whole command and reservations are deliberately conservative. See the [manual live procedure](docs/runbooks/operations.md#manual-hosted-evaluation).
 
 ## Reproduce the Tests
 

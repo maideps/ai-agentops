@@ -45,13 +45,19 @@ def enforce_citations(
     decisions: list[PolicyDecision] = []
     for index, finding in enumerate(report.findings):
         subject = f"finding:{index}"
-        if set(finding.citations) <= usable_evidence_ids:
+        missing = [c for c in finding.citations if c not in usable_evidence_ids]
+        if not missing:
             kept.append(finding)
             decisions.append(
                 PolicyDecision(subject=subject, decision="allow", reason_code="CITATIONS_SUPPORTED")
             )
         else:
             decisions.append(
-                PolicyDecision(subject=subject, decision="deny", reason_code="UNSUPPORTED_CITATION")
+                PolicyDecision(
+                    subject=subject,
+                    decision="deny",
+                    reason_code="UNSUPPORTED_CITATION",
+                    citations=missing,
+                )
             )
     return report.model_copy(update={"findings": kept}), decisions

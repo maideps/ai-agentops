@@ -70,7 +70,10 @@ Rate limits (429) share those two retries and honor a Retry-After of up to 60 se
 model calls, for example 4 seconds to stay near 15 requests per minute. When the daily quota runs
 out (`QUOTA_EXHAUSTED`), or after three consecutive rate-limited cases, a live command stops early,
 prints `STOPPED EARLY`, lists the cases not run in its report and exits 1 (feat-021); rerun after
-the quota resets. `--stop-after-rate-limited 0` disables the streak rule. Use a provider-side account cap too: SDK prices/ceilings are
+the quota resets. `--stop-after-rate-limited 0` disables the streak rule. To rerun a few cases,
+add `--case <id>` once per case (feat-025); an unknown id stops the command before any call.
+A rejected finding's policy decision lists the citations that were not in context, and the
+reports copy them to `rejected_citations` (benchmark runs, corpus `observed`). Use a provider-side account cap too: SDK prices/ceilings are
 external assumptions, and these counters do not survive a process restart.
 
 The corpus writes every result (including failures) and exits 1 when any expectation fails.

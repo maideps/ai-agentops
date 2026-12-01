@@ -289,6 +289,7 @@ def run_case(
                 "retries": live_provider.retries(run_id) if live_provider else 0,
                 "errors": [e.code for e in detail.errors],
                 "abstain_reason": detail.abstain_reason,
+                "rejected_citations": [c for d in detail.policy_decisions for c in d.citations],
             }
         else:
             live_failures = None
