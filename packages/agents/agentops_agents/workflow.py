@@ -234,7 +234,9 @@ class _Run:
 
     # -- nodes ----------------------------------------------------------------------------
     async def validate_request(self, state: AgentRunState) -> dict[str, Any]:
-        """Check the principal; the outcome is the run's first policy decision (NFR-002)."""
+        """Check the principal; the outcome is the run's first policy decision (NFR-002). A task
+        that names only quarters without sales data abstains here, before any model call
+        (feat-027): the planning prompt would otherwise steer the model to other quarters."""
         subject = f"principal:{state['user_id']}"
         try:
             await asyncio.to_thread(principal_role, self.db, state["tenant_id"], state["user_id"])
@@ -248,7 +250,13 @@ class _Run:
             stop = _stop(state, RunStatus.REJECTED, code, "unknown or malformed principal")
             return {**stop, "policy_decisions": _decisions(state, [decision])}
         decision = PolicyDecision(subject=subject, decision="allow", reason_code="KNOWN_PRINCIPAL")
-        return {"policy_decisions": _decisions(state, [decision])}
+        update: dict[str, Any] = {"policy_decisions": _decisions(state, [decision])}
+        named = named_quarters(state["task_text"])
+        if named:
+            quarters = await asyncio.to_thread(revenue_by_quarter, self.db, state["tenant_id"])
+            if not named & set(quarters):
+                update |= {"status": RunStatus.ABSTAINED.value, "abstain_reason": "NO_SALES_DATA"}
+        return update
 
     async def _plan(
         self,
@@ -646,6 +654,14 @@ class _Run:
 
 
 FOLLOWUP_TOOL = "create_followup_ticket"
+
+
+_QUARTER = re.compile(r"\b\d{4}-Q[1-4]\b")
+
+
+def named_quarters(task_text: str) -> set[str]:
+    """The quarters a task names in the form YYYY-Qn (feat-027)."""
+    return set(_QUARTER.findall(task_text))
 
 
 _RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")

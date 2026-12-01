@@ -12,10 +12,12 @@ pytestmark = pytest.mark.integration
 
 
 def test_missing_data_abstains_without_a_synthesis_call(seeded_db: str, analytics_dsn: str) -> None:
+    # The task names no quarter, so the run plans; the scripted plan asks for 2025-Q3 to 2025-Q4,
+    # which have no data. A task naming only such quarters abstains before planning (feat-027).
     detail, provider = run(
         analytics_dsn,
         run_id="run-missing-data",
-        task_text="Compare 2025-Q3 with 2025-Q4 sales and explain the largest declines.",
+        task_text="Compare the two quarters before our sales data starts and explain the declines.",
     )
 
     assert detail.status is RunStatus.ABSTAINED

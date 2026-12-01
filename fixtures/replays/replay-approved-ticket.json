@@ -1,9 +1,9 @@
 {
   "abstain_reason": null,
   "action_result": {
-    "approval_id": "edb4bd82-1e00-4306-ad09-d82081b0c3fa",
+    "approval_id": "c9464932-6950-4284-9ab3-f6a5f0cbd4a9",
     "status": "created",
-    "ticket_id": "SBX-EDB4BD821E00"
+    "ticket_id": "SBX-C94649326950"
   },
   "analytics": {
     "declines": [
@@ -203,14 +203,14 @@
   "prompt_tokens": 334,
   "proposed_action": {
     "action_hash": "14efeed1be98f73055bd685391da2471901ac93bf67e70e33da3510aee4a3ae5",
-    "approval_id": "edb4bd82-1e00-4306-ad09-d82081b0c3fa",
+    "approval_id": "c9464932-6950-4284-9ab3-f6a5f0cbd4a9",
     "arguments": {
       "description": "Revenue fell from 56,000.00 in 2026-Q2 to 47,500.00 in 2026-Q3. The three largest declines were Trail Running Shoes in EMEA, Rain Jacket in NA and Camping Stove in NA. Proposed follow-up: review the EMEA receipt rule and the NA rain jacket price exception.",
       "priority": "high",
       "product_id": 101,
       "title": "Investigate Trail Running Shoes EMEA revenue decline (2026-Q2 to 2026-Q3)"
     },
-    "expires_at": "2026-12-01T00:45:58.490559+00:00",
+    "expires_at": "2026-12-01T14:45:47.726022+00:00",
     "policy_version": "2026-11-19.1",
     "tool": "create_followup_ticket"
   },
