@@ -2,12 +2,13 @@
 
 ## Current Objective
 
-- Goal: Live run 6 (session 033, not a feature) on branch live-run-018-023, based on main 2f25200.
-- Current status: feat-001 through feat-024 passing on main. The repository is public, with private vulnerability reporting on.
-- Branch: live-run-018-023; landing on main needs owner approval. The README rewrite (session 032) and the GitHub Pages replay demo (#5) are on main. The other agent's worktree still has an empty branch feat-022-publication-prep; it can be dropped.
+- Goal: feat-025 rejected citations are recorded and live cases can be rerun one by one (session 034) on branch investigate-specialist-citations, based on main 51c48aa.
+- Current status: feat-001 through feat-024 passing on main; feat-025 passing on its branch. The repository is public, with private vulnerability reporting on.
+- Branch: investigate-specialist-citations; landing on main needs owner approval. Live run 6 (session 033) is on main as 51c48aa. The other agent's worktree still has an empty branch feat-022-publication-prep; it can be dropped.
 
 ## Completed
 
+- Session 034: feat-025 gate PASS (five layers at 12ad172). UNSUPPORTED_CITATION decisions list the missing citations; reports copy them as rejected_citations; --case reruns named cases; replays re-recorded.
 - Session 033: live run 6 on main 2f25200: corpus 41/41 live outcomes (was 37/41), access-01 completed with the gap recorded; benchmark 40/41 single, 37/41 specialists (keep_single_workflow). No early stop.
 - feat-020 and feat-021 landed on main (bd5d55e), both gates passing on the merged tree.
 - feat-023 landed on main (c2235fa).
@@ -46,4 +47,4 @@
 
 ## Next Step
 
-- Land session 033 with owner approval. Then investigate the specialists' unsupported findings (normal-02, normal-07, normal-09, multi-08) and decide whether missing-02 should accept a completed report.
+- With owner approval of a small cap, run the live benchmark with --case normal-02, normal-07, normal-09, multi-08 and inject-03; read rejected_citations and fix the specialists' prompt or evidence wiring as a new feature.
