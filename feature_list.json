@@ -881,6 +881,43 @@
           "repair": "Start Docker, check the compose healthcheck and migrations, fix failing integration tests and rerun."
         }
       ]
+    },
+    {
+      "id": "feat-026",
+      "name": "Phase 2: bracketed citations of context evidence are accepted",
+      "behavior": "The citation policy reads a citation written as an evidence id wrapped in one pair of square brackets, with optional surrounding spaces, as the id inside: the report prompt shows each id as [id], and in live runs the model sometimes copied the brackets, so the exact-match check rejected findings whose evidence was in context (run 6 and the feat-025 rerun, both orchestrations). A finding is kept only when every normalized citation is in the report's context, and a kept finding stores the ids without brackets; any other form, including doubled brackets or an id that is not in context, is still rejected, and its decision lists the citation as the model wrote it (feat-025). Prompts are unchanged. Requirements: FR-012.",
+      "verification": "Offline acceptance tests on the output policy: bracketed and spaced citations of context ids are kept and stored bare; doubled brackets, other punctuation and bracketed ids outside the context are rejected with the original text recorded; the prompt version is unchanged. Integration tests run the sample task through both orchestrations with the mock model's report citations wrapped in brackets and get the same completed report as with bare ids.",
+      "dependencies": [
+        "feat-018",
+        "feat-025"
+      ],
+      "layers": [
+        {
+          "label": "Layer 1: Harness and architecture checks",
+          "cmd": "node scripts/framework-check.mjs lint && npm run check-arch && node scripts/framework-check.mjs typecheck",
+          "repair": "Fix the harness lint, arch-rule (file:line) or feature-schema error and rerun."
+        },
+        {
+          "label": "Layer 2: Python static checks",
+          "cmd": "uv run ruff check . && uv run ruff format --check . && uv run mypy",
+          "repair": "Fix Ruff findings (or run uv run ruff format .) and mypy errors, then rerun."
+        },
+        {
+          "label": "Layer 3: Offline acceptance tests feat-026",
+          "cmd": "uv run pytest testsuite/acceptance/feat_026 -q -m \"not integration\"",
+          "repair": "Fix the code until the declared behavior holds; a test that contradicts the behavior is fixed in the same commit."
+        },
+        {
+          "label": "Layer 4: Default regression suite (no network, no Docker)",
+          "cmd": "uv run pytest testsuite -q -m \"not live and not integration\"",
+          "repair": "Fix the regression this feature introduced; do not mark tests skipped to pass."
+        },
+        {
+          "label": "Layer 5: Integration suite (stubbed provider, local Postgres)",
+          "cmd": "docker compose up -d --wait postgres && uv run pytest testsuite -q -m \"integration and not live\"",
+          "repair": "Start Docker, check the compose healthcheck and migrations, fix failing integration tests and rerun."
+        }
+      ]
     }
   ]
 }
