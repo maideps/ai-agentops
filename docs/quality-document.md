@@ -48,6 +48,11 @@ Ratings are judgments, not measurements: coverage is not measured yet (quality g
   1,024-token default output, OUTPUT_TRUNCATED. Live run: 22 of 42 workflows complete (was 5),
   27 retries; corpus 11/50 because expectations follow mock trajectories. LLM adapter: test
   coverage B, type safety A, documentation B, architecture A, performance B.
+- **feat-027 passing:** after the principal check, a task naming only YYYY-Qn quarters without
+  sales data abstains with NO_SALES_DATA, before any model call, in both orchestrations;
+  prompts unchanged. Offline and integration tests; mock corpus 50/50; no live run yet.
+  Agents workflow: test coverage A, type safety A, documentation B, architecture A,
+  performance A.
 - **feat-026 passing:** the citation policy reads an id wrapped in one pair of square brackets
   as the id inside and stores it bare; other forms and ids outside the context are still
   rejected; prompts unchanged. Offline and integration tests; no live run yet. Policy: test
