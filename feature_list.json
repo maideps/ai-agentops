@@ -918,6 +918,43 @@
           "repair": "Start Docker, check the compose healthcheck and migrations, fix failing integration tests and rerun."
         }
       ]
+    },
+    {
+      "id": "feat-027",
+      "name": "Phase 2: a task naming only quarters without data abstains before planning",
+      "behavior": "When a task names quarters in the form YYYY-Qn and none of them has sales data for the tenant, the run abstains with NO_SALES_DATA right after the principal check, in both orchestrations, without a model call. A task that names at least one quarter with data, or names no quarter, runs as before. In live run 6 the single workflow answered missing-02 (2027-Q1 to 2027-Q2, after the data ends) with 2026 quarters, because the planning prompt tells the model to use only the quarters that have data. The check reads only which quarters have data, the query the planning prompt already makes for every role; prompts are unchanged. Requirements: FR-012.",
+      "verification": "Offline acceptance tests: quarter extraction from task text (formats, duplicates, none). Integration tests with the mock model against the seeded database: a task naming only quarters without data abstains with NO_SALES_DATA and no model call in both orchestrations; a task naming one quarter with data and one without, and a task naming none, still plan; the mock corpus stays 50/50 with missing-02 abstaining for NO_SALES_DATA.",
+      "dependencies": [
+        "feat-014",
+        "feat-017"
+      ],
+      "layers": [
+        {
+          "label": "Layer 1: Harness and architecture checks",
+          "cmd": "node scripts/framework-check.mjs lint && npm run check-arch && node scripts/framework-check.mjs typecheck",
+          "repair": "Fix the harness lint, arch-rule (file:line) or feature-schema error and rerun."
+        },
+        {
+          "label": "Layer 2: Python static checks",
+          "cmd": "uv run ruff check . && uv run ruff format --check . && uv run mypy",
+          "repair": "Fix Ruff findings (or run uv run ruff format .) and mypy errors, then rerun."
+        },
+        {
+          "label": "Layer 3: Offline acceptance tests feat-027",
+          "cmd": "uv run pytest testsuite/acceptance/feat_027 -q -m \"not integration\"",
+          "repair": "Fix the code until the declared behavior holds; a test that contradicts the behavior is fixed in the same commit."
+        },
+        {
+          "label": "Layer 4: Default regression suite (no network, no Docker)",
+          "cmd": "uv run pytest testsuite -q -m \"not live and not integration\"",
+          "repair": "Fix the regression this feature introduced; do not mark tests skipped to pass."
+        },
+        {
+          "label": "Layer 5: Integration suite (stubbed provider, local Postgres)",
+          "cmd": "docker compose up -d --wait postgres && uv run pytest testsuite -q -m \"integration and not live\"",
+          "repair": "Start Docker, check the compose healthcheck and migrations, fix failing integration tests and rerun."
+        }
+      ]
     }
   ]
 }
