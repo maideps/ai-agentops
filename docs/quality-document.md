@@ -47,6 +47,10 @@ Ratings are judgments, not measurements: coverage is not measured yet (quality g
   1,024-token default output, OUTPUT_TRUNCATED. Live run: 22 of 42 workflows complete (was 5),
   27 retries; corpus 11/50 because expectations follow mock trajectories. LLM adapter: test
   coverage B, type safety A, documentation B, architecture A, performance B.
+- **feat-026 passing:** the citation policy reads an id wrapped in one pair of square brackets
+  as the id inside and stores it bare; other forms and ids outside the context are still
+  rejected; prompts unchanged. Offline and integration tests; no live run yet. Policy: test
+  coverage A, type safety A, documentation B, architecture A, performance A.
 - **feat-025 passing:** an UNSUPPORTED_CITATION decision lists the citations missing from the
   report's context; benchmark runs and corpus results copy them as rejected_citations, and the
   evaluation CLI's --case reruns named cases. Offline and integration tests; no live run yet.

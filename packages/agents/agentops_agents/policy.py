@@ -45,9 +45,12 @@ def enforce_citations(
     decisions: list[PolicyDecision] = []
     for index, finding in enumerate(report.findings):
         subject = f"finding:{index}"
-        missing = [c for c in finding.citations if c not in usable_evidence_ids]
+        ids = [_evidence_id(c) for c in finding.citations]
+        missing = [
+            c for c, i in zip(finding.citations, ids, strict=True) if i not in usable_evidence_ids
+        ]
         if not missing:
-            kept.append(finding)
+            kept.append(finding.model_copy(update={"citations": ids}))
             decisions.append(
                 PolicyDecision(subject=subject, decision="allow", reason_code="CITATIONS_SUPPORTED")
             )
@@ -61,3 +64,12 @@ def enforce_citations(
                 )
             )
     return report.model_copy(update={"findings": kept}), decisions
+
+
+def _evidence_id(citation: str) -> str:
+    """feat-026: the prompt shows ids as ``[id]`` and models sometimes copy the brackets; read
+    one surrounding pair (and spaces) as the id inside. Membership is still checked after this."""
+    text = citation.strip()
+    if text.startswith("[") and text.endswith("]"):
+        return text[1:-1].strip()
+    return citation
