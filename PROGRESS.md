@@ -50,4 +50,5 @@ After adding or updating a session note, regenerate this file with `node scripts
 - [Session 030 — 2026-11-26 — feat-022 the repository is ready to be public](progress/030-2026-11-26.md)
 - [Session 031 — 2026-11-26 — feat-024 demo replays are current and repeatable](progress/031-2026-11-26.md)
 - [Session 032 — 2026-11-26 — README and architecture map rewritten for public readers](progress/032-2026-11-26.md)
+- [Session 033 — 2026-11-30 — Live run 6 measures feat-018, feat-021 and feat-023](progress/033-2026-11-30.md)
 <!-- END GENERATED PROGRESS -->
