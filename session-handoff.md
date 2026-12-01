@@ -2,12 +2,13 @@
 
 ## Current Objective
 
-- Goal: feat-025 rejected citations are recorded and live cases can be rerun one by one (session 034) on branch investigate-specialist-citations, based on main 51c48aa.
-- Current status: feat-001 through feat-024 passing on main; feat-025 passing on its branch. The repository is public, with private vulnerability reporting on.
+- Goal: feat-025 (session 034) and feat-026 (session 035) on branch investigate-specialist-citations, based on main 51c48aa.
+- Current status: feat-001 through feat-024 passing on main; feat-025 and feat-026 passing on their branch. The repository is public, with private vulnerability reporting on.
 - Branch: investigate-specialist-citations; landing on main needs owner approval. Live run 6 (session 033) is on main as 51c48aa. The other agent's worktree still has an empty branch feat-022-publication-prep; it can be dropped.
 
 ## Completed
 
+- Session 035: five-case live rerun (specialists 5/5, single 3/5) showed the model copying brackets around evidence ids; feat-026 gate PASS (five layers at 5013444): the citation policy accepts one surrounding pair of brackets.
 - Session 034: feat-025 gate PASS (five layers at 12ad172). UNSUPPORTED_CITATION decisions list the missing citations; reports copy them as rejected_citations; --case reruns named cases; replays re-recorded.
 - Session 033: live run 6 on main 2f25200: corpus 41/41 live outcomes (was 37/41), access-01 completed with the gap recorded; benchmark 40/41 single, 37/41 specialists (keep_single_workflow). No early stop.
 - feat-020 and feat-021 landed on main (bd5d55e), both gates passing on the merged tree.
@@ -47,4 +48,4 @@
 
 ## Next Step
 
-- With owner approval of a small cap, run the live benchmark with --case normal-02, normal-07, normal-09, multi-08 and inject-03; read rejected_citations and fix the specialists' prompt or evidence wiring as a new feature.
+- Land the branch with owner approval. Then, with owner approval of caps, run the live corpus and benchmark and compare with run 6 (41/41; 40/41 single, 37/41 specialists); decide missing-02.
