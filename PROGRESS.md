@@ -55,4 +55,5 @@ After adding or updating a session note, regenerate this file with `node scripts
 - [Session 035 — 2026-11-30 — feat-026 bracketed citations of context evidence are accepted](progress/035-2026-11-30.md)
 - [Session 036 — 2026-12-01 — feat-027 a task naming only quarters without data abstains before planning](progress/036-2026-12-01.md)
 - [Session 037 — 2026-12-01 — Record of the GitHub Pages replay demo (#5) and branch cleanup](progress/037-2026-12-01.md)
+- [Session 038 — 2026-12-01 — Live run 7 measures feat-026 and feat-027](progress/038-2026-12-01.md)
 <!-- END GENERATED PROGRESS -->

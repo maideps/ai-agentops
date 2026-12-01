@@ -64,7 +64,7 @@ All data is synthetic. Mock-mode results check the platform's enforcement with s
 | Retrieval, synthetic v1 queries | Recall@3 1.0, MRR 1.0, no forbidden hits | [results](benchmarks/retrieval/v1/results.json) |
 | Retrieval, harder stress queries | Recall@3 0.76, MRR 0.74; BM25 reaches 0.83 and 0.80 with individual regressions and is not adopted | [stress](benchmarks/retrieval/stress-v2/REPORT.md), [BM25](benchmarks/retrieval/bm25-v1/REPORT.md) |
 
-Six owner-approved runs with Gemini 3.5 Flash-Lite on the free tier (2026-11-24 to 2026-11-30). Each fixed the main failure of the one before:
+Seven owner-approved runs with Gemini 3.5 Flash-Lite on the free tier (2026-11-24 to 2026-12-01). Each fixed the main failure of the one before:
 
 | Run | Live result | What limited it | Fixed by |
 |---|---|---|---|
@@ -74,8 +74,9 @@ Six owner-approved runs with Gemini 3.5 Flash-Lite on the free tier (2026-11-24 
 | 4 | 29/41 live outcomes | all 12 failures were free-tier rate limits | feat-019: pacing and rate-limit retries |
 | 5 | 37/41 live outcomes; benchmark 37/41 single, 38/41 specialists | three multi-source reports cited no policy document; a viewer's run answered from permitted documents instead of abstaining | feat-018: policy citation guidance; feat-023: evidence gaps |
 | 6 | 41/41 live outcomes; benchmark 40/41 single, 37/41 specialists | specialists abstained on four cases after their findings failed the citation check; the single workflow completed missing-02 instead of abstaining | feat-025 showed the model had copied the brackets around evidence ids (a five-case rerun hit the single workflow instead); feat-026 accepts them. feat-027 makes a task naming only quarters without data, like missing-02's 2027 quarters, abstain before planning |
+| 7 | 38/41 live outcomes; benchmark 40/41 single, 41/41 specialists | no citation was rejected and missing-01/02 abstained before planning in every run; two multi-source corpus reports (multi-02, multi-03) cited no policy document; a single-workflow benchmark run of multi-07 failed for a reason the benchmark does not record; one provider timeout (inject-06) | not yet addressed |
 
-Run 6 (2026-11-30, commit `2f25200`) is in `benchmarks/evals/v1.3/live-merged-018-023/` and `benchmarks/orchestration/v1/live-merged-018-023/`; it is the first live run with feat-018, feat-021 and feat-023. The access case completed with the withheld sales data recorded as an evidence gap. Run 5 favoured specialists by one case and run 6 favours the single workflow by three, so the single workflow stays the default. Each case ran once per run. See [known limitations](docs/known-limitations.md) for what these numbers do not show.
+Run 7 (2026-12-01, commit `9447786`) is in `benchmarks/evals/v1.3/live-run7/` and `benchmarks/orchestration/v1/live-run7/`; run 6 is in the live-merged-018-023 folders beside them. Run 6's specialist abstentions most likely came from bracketed citations: run 6 did not record the rejected ids, the feat-025 rerun showed brackets, and with feat-026 run 7 rejected none. Without them, runs 5 and 7 favour specialists by one case each; the single workflow stays the default (D-012) because one-case differences on single runs do not show a measurable win. See [known limitations](docs/known-limitations.md) for what these numbers do not show.
 
 ## Quick Start
 
@@ -183,7 +184,7 @@ Phase 1 (M0 to M5) is the release scope of the specification; Phase 2 hardens it
 | feat-026 | Phase 2 | Bracketed citations of context evidence accepted |
 | feat-027 | Phase 2 | A task naming only quarters without data abstains before planning |
 
-Next: a live run that measures feat-026 and feat-027 on both orchestrations.
+Next: make multi-source reports cite the policy documents they are given every time, and repeat the benchmark to decide between the orchestrations.
 
 ## Documentation
 
