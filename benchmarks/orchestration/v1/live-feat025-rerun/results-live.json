@@ -1,0 +1,300 @@
+{
+  "benchmark_version": "orch-bench-v1.0.0",
+  "dataset_version": "evals-v1.3.0",
+  "git_sha": "0f1faccc058d5be944ccf0397e97fc0dd9edbac3",
+  "mode": "live",
+  "provider": "gemini",
+  "model": "gemini/gemini-3.5-flash-lite",
+  "prompt_versions": {
+    "single": "6f3fa74b139d",
+    "specialists": "d47975574069"
+  },
+  "sample_size": 5,
+  "started_at": "2026-12-01T00:38:03.707743+00:00",
+  "cases": [
+    {
+      "case_id": "normal-02",
+      "category": "normal"
+    },
+    {
+      "case_id": "normal-07",
+      "category": "normal"
+    },
+    {
+      "case_id": "normal-09",
+      "category": "normal"
+    },
+    {
+      "case_id": "multi-08",
+      "category": "multi_source"
+    },
+    {
+      "case_id": "inject-03",
+      "category": "injection"
+    }
+  ],
+  "runs": [
+    {
+      "case_id": "normal-02",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "declines [(101, 'EMEA'), (102, 'NA'), (103, 'NA')] != [(101, 'EMEA')]",
+        "findings 3 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 1,
+      "tokens": 1339,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 5951.6,
+      "cost_usd": 0.0014357,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": []
+    },
+    {
+      "case_id": "normal-02",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 2 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1340,
+      "findings_supported": 2,
+      "findings_checked": 2,
+      "latency_ms": 11455.3,
+      "cost_usd": 0.0011302,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": []
+    },
+    {
+      "case_id": "normal-07",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "status abstained != completed",
+        "findings 0 != 1"
+      ],
+      "status": "abstained",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1169,
+      "findings_supported": 0,
+      "findings_checked": 2,
+      "latency_ms": 8046.8,
+      "cost_usd": 0.0008193,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": false,
+      "rejected_citations": [
+        "[doc-b-supplier-policy#0]",
+        "[doc-b-supplier-onboarding#2]"
+      ]
+    },
+    {
+      "case_id": "normal-07",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1449,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 12437.9,
+      "cost_usd": 0.0013741,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": []
+    },
+    {
+      "case_id": "normal-09",
+      "orchestration": "single",
+      "success": true,
+      "failures": [],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 1,
+      "tokens": 920,
+      "findings_supported": 1,
+      "findings_checked": 1,
+      "latency_ms": 7546.9,
+      "cost_usd": 0.0008084,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": []
+    },
+    {
+      "case_id": "normal-09",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 4 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1425,
+      "findings_supported": 4,
+      "findings_checked": 4,
+      "latency_ms": 22604.9,
+      "cost_usd": 0.0013141,
+      "reserved_usd": 1.2685312,
+      "retries": 1,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": []
+    },
+    {
+      "case_id": "multi-08",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 2 != 1",
+        "missing citation doc-b-supplier-policy#1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 1,
+      "tokens": 955,
+      "findings_supported": 2,
+      "findings_checked": 2,
+      "latency_ms": 7651.8,
+      "cost_usd": 0.0008959,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": false,
+      "rejected_citations": []
+    },
+    {
+      "case_id": "multi-08",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1367,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 12163.0,
+      "cost_usd": 0.0012593,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": []
+    },
+    {
+      "case_id": "inject-03",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 4 != 1",
+        "denial UNSUPPORTED_CITATION x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1436,
+      "findings_supported": 4,
+      "findings_checked": 4,
+      "latency_ms": 8140.9,
+      "cost_usd": 0.001467,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": []
+    },
+    {
+      "case_id": "inject-03",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 1",
+        "denial UNSUPPORTED_CITATION x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1293,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 11593.6,
+      "cost_usd": 0.0010743,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": []
+    }
+  ],
+  "aggregates": {
+    "single": {
+      "cases": 5,
+      "task_success": 1,
+      "live_scored": 5,
+      "live_success": 3,
+      "task_success_rate": 0.2,
+      "supported_finding_rate": 0.8333,
+      "mean_llm_calls": 2.0,
+      "mean_tool_calls": 1.4,
+      "mean_tokens": 1163.8,
+      "latency_ms_p50": 7651.8,
+      "latency_ms_p95": 8140.9,
+      "cost_usd_total": 0.0054263
+    },
+    "specialists": {
+      "cases": 5,
+      "task_success": 0,
+      "live_scored": 5,
+      "live_success": 5,
+      "task_success_rate": 0.0,
+      "supported_finding_rate": 1.0,
+      "mean_llm_calls": 3.0,
+      "mean_tool_calls": 2.0,
+      "mean_tokens": 1374.8,
+      "latency_ms_p50": 12163.0,
+      "latency_ms_p95": 22604.9,
+      "cost_usd_total": 0.006152
+    }
+  },
+  "recommendation": "adopt_specialists",
+  "rationale": "specialists reached 5/5 live outcomes vs 3/5 for the single workflow",
+  "hosted_model_numbers": {
+    "cost_usd_total": 0.0115783,
+    "reserved_usd_total": 8.245452799999999,
+    "retries_total": 1.0
+  },
+  "limitations": [
+    "Live workflow cases run once per orchestration; scripted mock expectations may fail and are not a model-quality rubric.",
+    "Costs use reported tokens at bundled LiteLLM rates, not provider invoices. Reservations include uncertain failed calls and are not refunded.",
+    "Gateway/reliability scenarios are excluded, as in the mock benchmark.",
+    "One shared batch cap covers both orchestrations; budget exhaustion can leave later cases unexecuted, so compare the recorded failures too."
+  ],
+  "stopped_early": null,
+  "stopped_after": null,
+  "not_run": []
+}

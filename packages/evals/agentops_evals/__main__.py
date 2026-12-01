@@ -60,7 +60,21 @@ def main(argv: list[str] | None = None) -> int:
         default=0.0,
         help="live only: minimum seconds between model calls, to stay under provider rate limits",
     )
+    parser.add_argument(
+        "--case",
+        action="append",
+        default=[],
+        help="run or benchmark only this corpus case (repeatable)",
+    )
     args = parser.parse_args(argv)
+    corpus = load_corpus(args.corpus)
+    if args.case:
+        unknown = sorted(set(args.case) - {case.id for case in corpus.cases})
+        if unknown:
+            parser.error(f"unknown --case id: {', '.join(unknown)}")
+        corpus = corpus.model_copy(
+            update={"cases": [case for case in corpus.cases if case.id in args.case]}
+        )
 
     live_provider = None
     if args.live:
@@ -94,7 +108,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "benchmark":
         bench = run_benchmark(
-            load_corpus(args.corpus),
+            corpus,
             analytics_dsn=analytics,
             app_dsn=app,
             live_provider=live_provider,
@@ -115,7 +129,7 @@ def main(argv: list[str] | None = None) -> int:
             args.live and (bool(bench.stopped_early) or any(not run.success for run in bench.runs))
         )
     report = run_corpus(
-        load_corpus(args.corpus),
+        corpus,
         analytics_dsn=analytics,
         app_dsn=app,
         live_provider=live_provider,

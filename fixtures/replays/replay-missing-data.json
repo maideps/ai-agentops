@@ -41,18 +41,21 @@
   "llm_provider": "mock",
   "policy_decisions": [
     {
+      "citations": [],
       "decision": "allow",
       "policy_version": "2026-11-19.1",
       "reason_code": "KNOWN_PRINCIPAL",
       "subject": "principal:user-a-analyst"
     },
     {
+      "citations": [],
       "decision": "allow",
       "policy_version": "2026-11-19.1",
       "reason_code": "ALLOWLISTED",
       "subject": "tool_call:call-1:get_sales_summary"
     },
     {
+      "citations": [],
       "decision": "allow",
       "policy_version": "2026-11-19.1",
       "reason_code": "ALLOWLISTED",

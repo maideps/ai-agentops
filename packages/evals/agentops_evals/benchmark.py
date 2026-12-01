@@ -76,6 +76,7 @@ class CaseRun(BaseModel):
     retries: int = 0
     errors: list[str] = Field(default_factory=list)
     live_success: bool | None = None
+    rejected_citations: list[str] = Field(default_factory=list)
 
 
 class CaseRef(BaseModel):
@@ -205,6 +206,7 @@ def _run(
         retries=live_provider.retries(run_id) if live_provider else 0,
         errors=[e.code for e in detail.errors],
         live_success=live_success,
+        rejected_citations=[c for d in findings for c in d.citations],
     )
 
 

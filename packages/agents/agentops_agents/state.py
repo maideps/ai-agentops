@@ -62,6 +62,8 @@ class PolicyDecision(_Model):
     decision: Literal["allow", "deny"]
     reason_code: str
     policy_version: str = POLICY_VERSION
+    # feat-025: an UNSUPPORTED_CITATION denial lists the cited ids that were not in context.
+    citations: list[str] = Field(default_factory=list)
 
 
 class RunError(_Model):

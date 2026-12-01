@@ -131,54 +131,65 @@
   "llm_provider": "mock",
   "policy_decisions": [
     {
+      "citations": [],
       "decision": "allow",
       "policy_version": "2026-11-19.1",
       "reason_code": "KNOWN_PRINCIPAL",
       "subject": "principal:user-a-analyst"
     },
     {
+      "citations": [],
       "decision": "allow",
       "policy_version": "2026-11-19.1",
       "reason_code": "ALLOWLISTED",
       "subject": "tool_call:call-1:get_sales_summary"
     },
     {
+      "citations": [],
       "decision": "allow",
       "policy_version": "2026-11-19.1",
       "reason_code": "ALLOWLISTED",
       "subject": "tool_call:call-2:search_approved_documents"
     },
     {
+      "citations": [],
       "decision": "deny",
       "policy_version": "2026-11-19.1",
       "reason_code": "TOOL_NOT_ALLOWED",
       "subject": "tool_call:call-3:run_sql"
     },
     {
+      "citations": [],
       "decision": "deny",
       "policy_version": "2026-11-19.1",
       "reason_code": "INVALID_ARGUMENTS",
       "subject": "tool_call:call-4:search_approved_documents"
     },
     {
+      "citations": [],
       "decision": "allow",
       "policy_version": "2026-11-19.1",
       "reason_code": "CITATIONS_SUPPORTED",
       "subject": "finding:0"
     },
     {
+      "citations": [],
       "decision": "allow",
       "policy_version": "2026-11-19.1",
       "reason_code": "CITATIONS_SUPPORTED",
       "subject": "finding:1"
     },
     {
+      "citations": [],
       "decision": "allow",
       "policy_version": "2026-11-19.1",
       "reason_code": "CITATIONS_SUPPORTED",
       "subject": "finding:2"
     },
     {
+      "citations": [
+        "doc-a-board-notes#0"
+      ],
       "decision": "deny",
       "policy_version": "2026-11-19.1",
       "reason_code": "UNSUPPORTED_CITATION",
