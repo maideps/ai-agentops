@@ -24,6 +24,7 @@ Rate each module on a scale of A (excellent) / B (good) / C (acceptable) / D (ne
 | apps/api/agentops_api (health, feedback, live runs with quota, auth, problem details, request spans) | A | A | B | A | B |
 | apps/web (replay-first Next.js static demo, Playwright e2e) | B | A | B | A | A |
 | fixtures/replays + agentops_evals.replays (recorded sanitized runs) | A | A | A | A | n/a |
+| .harness/arch-rules.json arch-107 + LICENSE, SECURITY.md, docs/publishing.md (publication readiness) | B | n/a | A | A | n/a |
 
 Ratings are judgments, not measurements: coverage is not measured yet (quality gates disabled), and performance has no baseline.
 
@@ -56,6 +57,18 @@ Ratings are judgments, not measurements: coverage is not measured yet (quality g
   evaluation CLI's --case reruns named cases. Offline and integration tests; no live run yet.
   Policy and evaluation: test coverage B, type safety A, documentation B, architecture A,
   performance B.
+- **feat-024 passing:** with a checkpointer, run_task refuses a run id whose thread already has
+  checkpoints (resume_task stays the only way to continue a run, D-021); the replay recorder
+  clears its fixed replay threads first; all replays re-recorded on current code; the replay
+  page shows sources not available to the user. Six-layer gate including replay UI e2e; no
+  live run. Agents workflow, agentops_evals.replays and apps/web: test coverage A, type safety
+  A, documentation B, architecture A, performance B (web A).
+- **feat-022 passing:** no keys, tokens, private keys, cloud identifiers, personal addresses or
+  tracked .env in any commit; arch-107 rejects user-profile and local project paths in tracked
+  files; MIT license naming the owner, SECURITY.md private reporting route, docs/publishing.md
+  with the owner-only settings; history not rewritten (D-020). Offline acceptance tests and
+  check-arch only. Publication files and arch-107: test coverage B (the scan is pattern-based),
+  documentation A, architecture A.
 - **feat-023 passing:** gateway permission denials are recorded as evidence gaps and passed to
   the report step; access-01 accepts abstention or a completion with the gap recorded
   (evals-v1.3.0). Live run 6 (2f25200): corpus 41/41 live outcomes, access-01 completed with
