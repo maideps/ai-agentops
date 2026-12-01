@@ -2,12 +2,13 @@
 
 ## Current Objective
 
-- Goal: feat-025 (session 034) and feat-026 (session 035) on branch investigate-specialist-citations, based on main 51c48aa.
-- Current status: feat-001 through feat-024 passing on main; feat-025 and feat-026 passing on their branch. The repository is public, with private vulnerability reporting on.
-- Branch: investigate-specialist-citations; landing on main needs owner approval. Live run 6 (session 033) is on main as 51c48aa. The other agent's worktree still has an empty branch feat-022-publication-prep; it can be dropped.
+- Goal: feat-027 a task naming only quarters without data abstains before planning (session 036) on branch feat-027-named-quarters, based on main 1217dc4.
+- Current status: feat-001 through feat-024 passing on main; feat-025 and feat-026 passing on main (#7, re-verified on main in #8); feat-027 passing on its branch. The repository is public, with private vulnerability reporting on.
+- Branch: feat-027-named-quarters; landing on main needs owner approval. Merge feature PRs with a merge commit, not a squash: a squash leaves verify-feature evidence naming commits outside main and fails clean-check. The other agent's worktree still has an empty branch feat-022-publication-prep; it can be dropped.
 
 ## Completed
 
+- Session 036: feat-027 gate PASS (five layers at c31f977): a task naming only YYYY-Qn quarters without data abstains with NO_SALES_DATA before planning; missing-data replay re-recorded.
 - Session 035: five-case live rerun (specialists 5/5, single 3/5) showed the model copying brackets around evidence ids; feat-026 gate PASS (five layers at 5013444): the citation policy accepts one surrounding pair of brackets.
 - Session 034: feat-025 gate PASS (five layers at 12ad172). UNSUPPORTED_CITATION decisions list the missing citations; reports copy them as rejected_citations; --case reruns named cases; replays re-recorded.
 - Session 033: live run 6 on main 2f25200: corpus 41/41 live outcomes (was 37/41), access-01 completed with the gap recorded; benchmark 40/41 single, 37/41 specialists (keep_single_workflow). No early stop.
@@ -48,4 +49,4 @@
 
 ## Next Step
 
-- Land the branch with owner approval. Then, with owner approval of caps, run the live corpus and benchmark and compare with run 6 (41/41; 40/41 single, 37/41 specialists); decide missing-02.
+- Land feat-027 with owner approval. Then, with owner approval of caps after the quota reset, run the live corpus and benchmark and compare with run 6 (41/41; 40/41 single, 37/41 specialists), measuring feat-026 and feat-027.
