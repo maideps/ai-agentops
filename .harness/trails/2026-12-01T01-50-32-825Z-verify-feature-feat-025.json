@@ -1,0 +1,9 @@
+{
+  "kind": "verify-feature",
+  "recorded_at": "2026-12-01T01:50:32.886Z",
+  "git_commit": "3e1894c",
+  "active_feature": "",
+  "feature": "feat-025",
+  "commit": "3e1894c",
+  "checksHash": "06ea72b98e28b7fe"
+}
