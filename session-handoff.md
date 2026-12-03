@@ -2,12 +2,13 @@
 
 ## Current Objective
 
-- Goal: Record the GitHub Pages demo (#5) and clean up branches (session 037) on branch note-pages-demo, based on main 9447786.
+- Goal: Live run 7 (session 038, not a feature) on branch live-run-7, stacked on note-pages-demo (session 037, PR #11), based on main 9447786.
 - Current status: feat-001 through feat-024 passing on main; feat-025 and feat-026 passing on main (#7, re-verified on main in #8); feat-027 passing on main (#10). The repository is public, with private vulnerability reporting on.
-- Branch: note-pages-demo; landing on main needs owner approval. Merge feature PRs with a merge commit, not a squash: a squash leaves verify-feature evidence naming commits outside main and fails clean-check. The other agent's worktree still has an empty branch feat-022-publication-prep; it can be dropped.
+- Branch: live-run-7 (after #11); landing on main needs owner approval. Merge feature PRs with a merge commit, not a squash: a squash leaves verify-feature evidence naming commits outside main and fails clean-check. The other agent's worktree still has an empty branch feat-022-publication-prep; it can be dropped.
 
 ## Completed
 
+- Session 038: live run 7 at 9447786: corpus 38/41 live outcomes; benchmark single 40/41, specialists 41/41; no rejected citations, missing-01/02 abstained before planning in every run.
 - Session 037: note for the GitHub Pages replay demo (#5, deploys succeeding through 9447786); twelve merged local branches deleted.
 - Session 036: feat-027 gate PASS (five layers at c31f977): a task naming only YYYY-Qn quarters without data abstains with NO_SALES_DATA before planning; missing-data replay re-recorded.
 - Session 035: five-case live rerun (specialists 5/5, single 3/5) showed the model copying brackets around evidence ids; feat-026 gate PASS (five layers at 5013444): the citation policy accepts one surrounding pair of brackets.
@@ -28,6 +29,8 @@
 | feat-022 gate | PASS, four layers at 7dca999 | .harness/state/feat-022.json and trail |
 | feat-023 gate | PASS, five layers at 0f51fe2 | .harness/state/feat-023.json and trail |
 | Mock corpus evals-v1.3.0 | 50/50 (integration suite) | testsuite/acceptance/feat_007 |
+| Live corpus v1.3.0 at 9447786 (run 7) | live outcomes 38/41; 8 retries | benchmarks/evals/v1.3/live-run7/evals-live.json |
+| Live benchmark at 9447786 (run 7) | single 40/41, specialists 41/41 | benchmarks/orchestration/v1/live-run7/REPORT.md |
 | Live corpus v1.3.0 at 2f25200 (run 6) | live outcomes 41/41; 1 retry | benchmarks/evals/v1.3/live-merged-018-023/evals-live.json |
 | Live benchmark at 2f25200 (run 6) | single 40/41, specialists 37/41 | benchmarks/orchestration/v1/live-merged-018-023/REPORT.md |
 | Live corpus v1.2.0 at 92ac088 (feat-019) | live outcomes 37/41; no RATE_LIMITED | benchmarks/evals/v1.2/live-feat019/evals-live.json |
@@ -50,4 +53,4 @@
 
 ## Next Step
 
-- With owner approval of caps (the daily quota reset at midnight Pacific), run live corpus and benchmark run 7 and compare with run 6 (41/41; 40/41 single, 37/41 specialists), measuring feat-026 and feat-027.
+- Land #11 and run 7 with owner approval. Then make multi-source reports cite the policy documents in context every time, record live failure reasons in benchmark runs, and repeat the benchmark before deciding between orchestrations.
