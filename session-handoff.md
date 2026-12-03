@@ -2,12 +2,13 @@
 
 ## Current Objective
 
-- Goal: Live run 7 (session 038, not a feature) on branch live-run-7, stacked on note-pages-demo (session 037, PR #11), based on main 9447786.
+- Goal: none in progress. Live run 7 (session 038, #12) and the Pages demo note (session 037, #11) are on main at 2713e93.
 - Current status: feat-001 through feat-024 passing on main; feat-025 and feat-026 passing on main (#7, re-verified on main in #8); feat-027 passing on main (#10). The repository is public, with private vulnerability reporting on.
-- Branch: live-run-7 (after #11); landing on main needs owner approval. Merge feature PRs with a merge commit, not a squash: a squash leaves verify-feature evidence naming commits outside main and fails clean-check. The other agent's worktree still has an empty branch feat-022-publication-prep; it can be dropped.
+- Branch: main is the only branch, locally and on origin; no other worktrees. Landing on main needs owner approval. Merge feature PRs with a merge commit, not a squash: a squash leaves verify-feature evidence naming commits outside main and fails clean-check.
 
 ## Completed
 
+- 2026-12-03: #11 (b3f9b3c) and #12 (2713e93) merged with merge commits, CI passing on both; #11's failed push run was an Ubuntu mirror timeout and passed on rerun. All eleven merged branches and the two sibling worktrees deleted.
 - Session 038: live run 7 at 9447786: corpus 38/41 live outcomes; benchmark single 40/41, specialists 41/41; no rejected citations, missing-01/02 abstained before planning in every run.
 - Session 037: note for the GitHub Pages replay demo (#5, deploys succeeding through 9447786); twelve merged local branches deleted.
 - Session 036: feat-027 gate PASS (five layers at c31f977): a task naming only YYYY-Qn quarters without data abstains with NO_SALES_DATA before planning; missing-data replay re-recorded.
@@ -43,7 +44,7 @@
 
 ## Risks
 
-- Live cases run once per orchestration; run 5 and run 6 disagree on which orchestration wins. Specialist findings failed the citation check on four live cases (not investigated).
+- Live cases run once per orchestration; runs 5, 6 and 7 disagree on which orchestration wins (run 6 single, run 7 specialists). The specialist citation failures of run 6 were bracketed evidence ids (fixed by feat-026); run 7 had none.
 - The owner's .env had a second, empty GEMINI_API_KEY line that blanks the key when loaded line by line.
 - The scorer checks the recorded gap, not whether the summary's wording mentions it.
 - Each replay recording changes the approved-ticket replay's approval id, ticket id and expiry.
@@ -53,4 +54,4 @@
 
 ## Next Step
 
-- Land #11 and run 7 with owner approval. Then make multi-source reports cite the policy documents in context every time, record live failure reasons in benchmark runs, and repeat the benchmark before deciding between orchestrations.
+- Make multi-source reports cite the policy documents in context every time, record live failure reasons in benchmark runs, and repeat the benchmark before deciding between orchestrations.
