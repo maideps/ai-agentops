@@ -48,6 +48,12 @@ Ratings are judgments, not measurements: coverage is not measured yet (quality g
   1,024-token default output, OUTPUT_TRUNCATED. Live run: 22 of 42 workflows complete (was 5),
   27 retries; corpus 11/50 because expectations follow mock trajectories. LLM adapter: test
   coverage B, type safety A, documentation B, architecture A, performance B.
+- **feat-028 passing:** in the single workflow, an authorized plan with at least one call but
+  no document search gets one search with the task text (`platform-document-search`), through
+  the same allowlist and gateway, when the tool-call budget allows; specialists and prompts
+  unchanged (D-022). Offline and integration tests; mock corpus 50/50; no live run yet.
+  Agents workflow: test coverage A, type safety A, documentation B, architecture A,
+  performance A.
 - **feat-027 passing:** after the principal check, a task naming only YYYY-Qn quarters without
   sales data abstains with NO_SALES_DATA, before any model call, in both orchestrations;
   prompts unchanged. Offline and integration tests; mock corpus 50/50; no live run yet.

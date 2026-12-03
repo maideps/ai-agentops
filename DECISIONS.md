@@ -436,3 +436,24 @@ replays were re-recorded on the current code (feat-024), and the replay page sho
 gaps.
 **Consequences:** Recording is repeatable. Each recording changes the approved-ticket replay's
 approval id, ticket id and expiry, which are generated at run time.
+
+## D-022: The single workflow adds a document search its plan skipped
+
+**Date:** 2026-12-03
+**Status:** accepted
+**Context:** Every corpus task asks to consult company policies. In live run 7 the
+single-workflow multi-07 benchmark run made one tool call and its report cited no policy
+document; every multi-source run with two tool calls passed, and the specialists, whose
+research role always searches, passed all eight. Until now every tool call came from the
+model's plan. A planning-prompt change was the alternative, but the model could still skip the
+search, and only a live run would show whether it helped.
+**Decision:** In the single workflow, when the authorized plan has at least one call and none is
+the document search, `authorize_tools` adds one search with id `platform-document-search` and
+the task text (first 300 characters) as the query, if the tool-call budget allows one more
+call. It goes through the same allowlist check and tool gateway as model calls, so role
+permissions, evidence gaps and the policy log apply unchanged (feat-028). The specialists
+orchestration and the prompts are unchanged.
+**Consequences:** No model call is added. The task text may retrieve weaker passages than a
+query the model writes. The decision's subject names the platform call, so a run detail shows
+when the fallback ran. A viewer whose role cannot read documents now records the
+company-documents gap even when the model did not ask for documents.

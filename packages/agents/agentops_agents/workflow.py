@@ -12,7 +12,7 @@ import logging
 import re
 import time
 import uuid
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol, cast
 
@@ -320,7 +320,30 @@ class _Run:
         return update
 
     async def authorize_tools(self, state: AgentRunState) -> dict[str, Any]:
-        return self._authorize(state, self.deps.tools)
+        """Single workflow: a plan that skips the document search gets one (feat-028), unless
+        it would exceed the tool-call budget the plan itself stayed within."""
+        update = self._authorize(state, self.deps.tools)
+        authorized = update["authorized_tool_calls"]
+        fallback = document_search_fallback(
+            [ToolCall.model_validate(call) for call in authorized],
+            self.deps.tools,
+            state["task_text"],
+        )
+        within_budget = (
+            state.get("tool_calls_executed", 0) + len(authorized) < self.deps.limits.max_tool_calls
+        )
+        if update.get("status") or fallback is None or not within_budget:
+            return update
+        return self._authorize(
+            {
+                **state,
+                "proposed_tool_calls": [
+                    *state.get("proposed_tool_calls", []),
+                    fallback.model_dump(),
+                ],
+            },
+            self.deps.tools,
+        )
 
     async def _execute(self, state: AgentRunState) -> dict[str, Any]:
         """Run each authorized read through the tool gateway, which also applies the user's
@@ -662,6 +685,21 @@ _QUARTER = re.compile(r"\b\d{4}-Q[1-4]\b")
 def named_quarters(task_text: str) -> set[str]:
     """The quarters a task names in the form YYYY-Qn (feat-027)."""
     return set(_QUARTER.findall(task_text))
+
+
+DOCUMENT_SEARCH_FALLBACK_ID = "platform-document-search"
+
+
+def document_search_fallback(
+    authorized: Sequence[ToolCall], tools: Mapping[str, ToolSpec], task_text: str
+) -> ToolCall | None:
+    """feat-028: the document search a single-workflow plan skipped, queried with the task text
+    (the search tool accepts at most 300 characters). None when the plan authorized no call,
+    already searches documents, or the search is not offered."""
+    name = "search_approved_documents"
+    if not authorized or name not in tools or any(call.name == name for call in authorized):
+        return None
+    return ToolCall(id=DOCUMENT_SEARCH_FALLBACK_ID, name=name, arguments={"query": task_text[:300]})
 
 
 _RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
