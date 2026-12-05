@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 
-import { readFileSync, existsSync, statSync, writeFileSync, mkdirSync, readdirSync, renameSync, chmodSync, copyFileSync, rmSync } from "node:fs";
+import { readFileSync, existsSync, statSync, writeFileSync, mkdirSync, mkdtempSync, readdirSync, renameSync, chmodSync, copyFileSync, rmSync, openSync, closeSync } from "node:fs";
 import { execSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderHarnessDocs } from "./harness-docs.mjs";
 import { QUALITY_CONFIG, runQualityGates, validateQualityConfig } from "./quality-gates.mjs";
+import { skillNames, skillsUsedIn } from "./harness-report.mjs";
+import { applySkillWrappers, planSkillWrappers, skillDescription as skillDescriptionIn } from "./skill-wrappers.mjs";
 
 import {
   LAYERS,
@@ -44,6 +47,8 @@ const requiredDirs = ["docs", "templates", "scripts", ".harness", "skills"];
 // bracketed marker strings — those drift out of the templates' prose independently of whether
 // a doc was actually filled in, which is exactly how this check went silently vacuous before.
 const PLACEHOLDER_DOCS = ["README.md", "docs/PRODUCT.md", "docs/quality-document.md"];
+const FRAMEWORK_PACKAGE_DESCRIPTION =
+  "A general-purpose AI agent harness framework for building reliable, predictable multi-session engineering workflows";
 const requiredMakeTargets = [
   "check",
   "lint",
@@ -142,6 +147,13 @@ function getFeatureDependencies(feature) {
 const generatedProgressStart = "<!-- BEGIN GENERATED PROGRESS -->";
 const generatedProgressEnd = "<!-- END GENERATED PROGRESS -->";
 
+// Files the operating system or a file manager drops into any folder (.DS_Store, Thumbs.db,
+// desktop.ini) or hidden dotfiles: never content, so the folder checks skip them instead of
+// failing lint (#120).
+function isOsMetadata(name) {
+  return name.startsWith(".") || /^(thumbs\.db|desktop\.ini)$/i.test(name);
+}
+
 function progressSessions() {
   const directory = "progress";
   if (!existsSync(directory)) {
@@ -153,6 +165,7 @@ function progressSessions() {
 
   const sessions = [];
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    if (isOsMetadata(entry.name)) continue;
     const match = entry.name.match(/^(\d{3,})-(\d{4}-\d{2}-\d{2})\.md$/);
     if (!entry.isFile() || !match) {
       fail(`unexpected entry in progress/: ${entry.name} (expected NNN-YYYY-MM-DD.md)`);
@@ -274,6 +287,7 @@ const SESSION_NOTE_SECTIONS = [
   "Verification run",
   "Files or artifacts updated",
   "Mistakes caught",
+  "Skills used",
   "Known risk or unresolved issue",
   "Next best step",
 ];
@@ -295,7 +309,14 @@ function newProgressNote(title) {
   if (existsSync(file)) {
     fail(`${file} already exists; edit it instead`);
   }
-  const lines = [`### Session ${number} — ${date} — ${title.trim()}`, "", ...SESSION_NOTE_SECTIONS.map((section) => `- ${section}: `), ""];
+  // Skills used comes from the skill loads recorded since the previous note (feat-060).
+  const skillsUsed = sessionSkillsForNewNote(`progress/${number}-${date}.md`);
+  const lines = [
+    `### Session ${number} — ${date} — ${title.trim()}`,
+    "",
+    ...SESSION_NOTE_SECTIONS.map((section) => `- ${section}: ${section === "Skills used" ? skillsUsed : ""}`),
+    "",
+  ];
   writeFileSync(file, lines.join(EOL), "utf8");
   pass(`Created ${file.split(path.sep).join("/")} — fill in each section before the session ends`);
   if (["PROGRESS.md", "progress.md", "claude-progress.md"].some(existsSync)) {
@@ -313,13 +334,22 @@ function noteField(text, label) {
   return value.length > 400 ? `${value.slice(0, 397)}...` : value;
 }
 
-function sessionBrief() {
+// lookupPullRequest: false leaves out the open-pull-request line, which asks gh over the network;
+// context-cost measures the brief that way so lint stays offline (feat-069).
+function sessionBrief({ lookupPullRequest = true } = {}) {
   const clip = (text, length = 200) => (text && text.length > length ? `${text.slice(0, length - 3)}...` : text ?? "");
   const lines = ["=== Session brief ==="];
   if (isGitRepo()) {
     const status = gitCapture(["status", "--porcelain"]) ?? "";
     const changed = status.split(/\r?\n/).filter(Boolean).length;
     lines.push(`Branch ${getCurrentBranch() || "(detached)"} at ${gitCapture(["log", "-1", "--format=%h %s"]) ?? "(no commits)"}${changed ? `; ${changed} uncommitted change(s)` : ""}`);
+    // A session started by mistake on finished work notices it (feat-067). Only off the default
+    // branch and with an origin to ask about; a missing or failing gh prints nothing.
+    const branch = getCurrentBranch();
+    if (lookupPullRequest && branch && branch !== defaultBranchName() && gitCapture(["remote", "get-url", "origin"]) !== null) {
+      const { url } = openPullRequestFor(branch, { timeoutMs: 5000 });
+      if (url) lines.push(`Pull request already open for ${branch}: ${url} — its work is proposed; to start a new feature, use npm run next instead of continuing here`);
+    }
   }
 
   if (existsSync("feature_list.json")) {
@@ -329,6 +359,7 @@ function sessionBrief() {
     const counts = {};
     for (const feature of features) counts[stateOf(feature)] = (counts[stateOf(feature)] ?? 0) + 1;
     lines.push(`Features: ${features.length} (${Object.entries(counts).map(([state, count]) => `${count} ${state}`).join(", ")})`);
+    lines.push(autonomyLine());
 
     const active = features.filter((feature) => stateOf(feature) === "active");
     if (active.length === 0) lines.push("Active: none");
@@ -336,9 +367,10 @@ function sessionBrief() {
       lines.push(`Active: ${feature.id} — ${feature.name}`);
       lines.push(`  behavior: ${clip(feature.behavior, 300)}`);
       lines.push(`  layers: ${(feature.layers ?? []).map((layer) => layer.cmd).join(" | ")}`);
+      if (feature.clarifications === "skipped") lines.push("  clarifications: skipped — activated with --skip-clarify; its questions were never answered");
     }
 
-    const ready = (feature) => (feature.dependencies ?? []).every((id) => byId.has(id) && stateOf(byId.get(id)) === "passing" && !hasStaleEvidence(byId.get(id)));
+    const ready = (feature) => featureStartable(feature, byId);
     const planned = features.filter((feature) => stateOf(feature) === "planned");
     const startable = planned.filter(ready);
     const waiting = planned.filter((feature) => !ready(feature));
@@ -348,6 +380,8 @@ function sessionBrief() {
     if (blocked.length) lines.push(`Blocked: ${blocked.map((feature) => feature.id).join(", ")}`);
     const stale = features.filter(hasStaleEvidence);
     if (stale.length) lines.push(`Stale evidence (layers changed after passing — re-run verify-feature): ${stale.map((feature) => feature.id).join(", ")}`);
+    const unreviewed = features.filter((feature) => stateOf(feature) === "passing" && parseEvidence(feature)?.review === "skipped");
+    if (unreviewed.length) lines.push(`review: skipped (passed with verify-feature --skip-review, no fresh-context review): ${unreviewed.map((feature) => feature.id).join(", ")}`);
   }
 
   let latestDate = "";
@@ -374,7 +408,7 @@ function sessionBrief() {
     }
   }
   lines.push("Details: feature_list.json for the features above; progress/ for earlier sessions.");
-  console.log(lines.join(EOL));
+  return lines.join(EOL);
 }
 
 function updateProgress() {
@@ -480,6 +514,270 @@ function ensureProgressLog() {
   }
   pass(`Progress dashboard is current (${sessions.length} session${sessions.length === 1 ? "" : "s"})`);
   ensureMistakesCaught(sessions);
+  ensureSkillsUsed(sessions);
+}
+
+// Every skill a session note says it used must be a skill folder under skills/ (feat-059,
+// D-069), so npm run skill-usage counts real skills. Notes without the line are older notes;
+// a blank value is a note still being written.
+function ensureSkillsUsed(sessions) {
+  const known = new Set(skillNames("."));
+  const problems = [];
+  let checked = 0;
+  for (const session of sessions) {
+    const used = skillsUsedIn(readText(path.join("progress", session.filename)));
+    if (used === null) continue;
+    checked += 1;
+    for (const name of used) {
+      if (!known.has(name)) problems.push(`progress/${session.filename}: Skills used names ${name}, which is not a skill folder under skills/ (write the folder name, or none)`);
+    }
+  }
+  if (problems.length > 0) fail(problems.join("\n       "));
+  if (checked > 0) pass(`Session notes name only existing skills under Skills used (${checked} note${checked === 1 ? "" : "s"})`);
+}
+
+// AGENTS.md is how agents learn to load skills through the recording command (feat-060).
+function ensureAgentsLoadSkillsByCommand() {
+  if (!existsSync("AGENTS.md") || !existsSync("skills")) return;
+  if (!readText("AGENTS.md").includes("npm run skill")) {
+    fail("AGENTS.md must tell agents to load skills with npm run skill -- <name> (feat-060)");
+  }
+  pass("AGENTS.md tells agents to load skills with npm run skill");
+}
+
+// AGENTS.md's skills list repeats each shipped skill's description word for word, so an agent
+// reading only AGENTS.md sees the same "when" as `npm run skill` prints (feat-070, D-077).
+// Only the list under "## Skills" counts. Project skills an adopter adds are not required in it,
+// but every line it has must name an existing skill and repeat that skill's description.
+function ensureAgentsListsSkillDescriptions() {
+  if (!existsSync("AGENTS.md") || !existsSync("skills") || !existsSync(".harness/manifest.json")) return;
+  const shipped = readJson(".harness/manifest.json").shippedSkills;
+  if (!Array.isArray(shipped)) return;
+  const section = readText("AGENTS.md").split(/\r?\n## /).find((part) => part.startsWith("Skills\n") || part.startsWith("Skills\r\n")) ?? "";
+  const listed = new Map();
+  for (const line of section.split(/\r?\n/)) {
+    const match = line.match(/^- `([^`]+)` — /);
+    if (match) listed.set(match[1], [...(listed.get(match[1]) ?? []), line]);
+  }
+  const problems = [];
+  for (const [name, lines] of listed) {
+    if (!existsSync(path.join("skills", name, "SKILL.md"))) {
+      problems.push(`AGENTS.md skills list names ${name}, which is not a skill folder under skills/`);
+      continue;
+    }
+    const expected = `- \`${name}\` — ${skillDescription(name)}`;
+    if (lines.length > 1 || lines[0] !== expected) problems.push(`AGENTS.md skills list must have ${name} once, repeating its description: ${expected}`);
+  }
+  for (const name of shipped) {
+    if (!existsSync(path.join("skills", name, "SKILL.md")) || listed.has(name)) continue;
+    problems.push(`AGENTS.md skills list must repeat ${name}'s description: - \`${name}\` — ${skillDescription(name)}`);
+  }
+  if (problems.length > 0) fail(problems.join("\n       "));
+  pass(`AGENTS.md lists each shipped skill with its description (${shipped.length} skills)`);
+}
+
+// ---- Skills load through a harness command that records each use (feat-060, D-070) ----
+// Running a shell command is the one behavior every agent the harness supports shares, so
+// `npm run skill -- <name>` is how a skill is loaded: it prints SKILL.md unchanged and appends a
+// line to a local, uncommitted log. progress-new turns the session's loads into the note's
+// Skills used line, and clean-check warns when the latest note leaves one out.
+
+const SKILL_LOG = ".harness/logs/skill-usage.jsonl";
+
+function skillDescription(name) {
+  return skillDescriptionIn(".", name);
+}
+
+// ---- Claude Code native skill wrappers (feat-071, D-078) ----
+// .claude/skills/<name>/SKILL.md for every skill under skills/, written by skills-sync (see
+// scripts/skill-wrappers.mjs). Lint fails while one is missing, stale or extra.
+
+const WRAPPER_PROBLEM = {
+  add: "is missing",
+  update: "is stale (its skill's name or description changed)",
+  remove: "is extra (no skill folder under skills/ has its name)",
+};
+
+function skillWrapperPlan() {
+  return planSkillWrappers(".", skillNames("."), { prune: true });
+}
+
+function clashMessage(item) {
+  return `${item.file} was not written by npm run skills-sync but has the name of skills/${item.name}: rename one of them`;
+}
+
+function ensureSkillWrappers() {
+  const plan = skillWrapperPlan();
+  if (plan.length > 0) {
+    fail(plan.map((item) => (item.action === "clash" ? clashMessage(item) : `${item.file} ${WRAPPER_PROBLEM[item.action]}: run npm run skills-sync`)).join("\n       "));
+  }
+  pass(`Claude Code skill wrappers in .claude/skills/ match skills/ (${skillNames(".").length} skills)`);
+}
+
+function syncSkillWrappers() {
+  const plan = skillWrapperPlan();
+  applySkillWrappers(".", plan);
+  const verbs = { add: "wrote", update: "updated", remove: "removed" };
+  for (const item of plan) if (item.action !== "clash") console.log(`  ${verbs[item.action]} ${item.file}`);
+  const clashes = plan.filter((item) => item.action === "clash");
+  if (clashes.length > 0) fail(clashes.map(clashMessage).join("\n       "));
+  pass(`Claude Code skill wrappers in .claude/skills/ match skills/ (${plan.length} changed)`);
+}
+
+function printSkillList(stream) {
+  for (const name of skillNames(".")) stream(`  ${name} — ${skillDescription(name)}`);
+}
+
+function readSkillLog() {
+  if (!existsSync(SKILL_LOG)) return [];
+  return readText(SKILL_LOG)
+    .split(/\r?\n/)
+    .filter(Boolean)
+    .flatMap((line) => {
+      try {
+        const entry = JSON.parse(line);
+        return entry && typeof entry === "object" ? [entry] : [];
+      } catch {
+        return [];
+      }
+    });
+}
+
+function appendSkillLog(entry) {
+  try {
+    mkdirSync(path.dirname(SKILL_LOG), { recursive: true });
+    // The folder ignores itself, as verificationLogDir makes it, so the log is never committed
+    // even in a clone where no gate has run yet.
+    if (!existsSync(".harness/logs/.gitignore")) writeFileSync(".harness/logs/.gitignore", `*${EOL}`, "utf8");
+    writeFileSync(SKILL_LOG, `${JSON.stringify(entry)}${EOL}`, { encoding: "utf8", flag: "a" });
+  } catch (error) {
+    console.error(`WARN: could not record in ${SKILL_LOG}: ${error.message}`);
+  }
+}
+
+function loadSkill(name) {
+  const known = skillNames(".");
+  if (!name) {
+    console.log("Skills (load one with npm run skill -- <name>):");
+    printSkillList((line) => console.log(line));
+    return;
+  }
+  if (!known.includes(name)) {
+    console.error(`FAIL: no skill named ${name}. Available skills:`);
+    printSkillList((line) => console.error(line));
+    process.exit(1);
+  }
+  process.stdout.write(readFileSync(path.join("skills", name, "SKILL.md")));
+  let feature = null;
+  if (existsSync("feature_list.json")) {
+    try {
+      feature = loadFeaturesWithState().features.find((item) => getFeatureState(item) === "active")?.id ?? null;
+    } catch {
+      feature = null;
+    }
+  }
+  appendSkillLog({ at: new Date().toISOString(), skill: name, branch: getCurrentBranch() || null, feature });
+}
+
+// Distinct skills loaded after the boundary entry at index `after` (-1: from the start).
+function skillsLoadedAfter(log, after) {
+  return [...new Set(log.slice(after + 1).filter((entry) => typeof entry.skill === "string").map((entry) => entry.skill))];
+}
+
+function lastBoundaryIndex(log, before = log.length) {
+  for (let index = before - 1; index >= 0; index -= 1) {
+    if (typeof log[index].note === "string") return index;
+  }
+  return -1;
+}
+
+// The Skills used value for a note progress-new is creating, and its boundary in the log.
+function sessionSkillsForNewNote(notePath) {
+  const log = readSkillLog();
+  const loaded = skillsLoadedAfter(log, lastBoundaryIndex(log));
+  appendSkillLog({ at: new Date().toISOString(), note: notePath });
+  return loaded.length > 0 ? loaded.join(", ") : "none";
+}
+
+// clean-check: skills the log recorded in the latest note's session that its Skills used omits.
+function warnUnlistedSkills(latest) {
+  if (!latest) return;
+  const used = skillsUsedIn(readText(path.join("progress", latest.filename)));
+  if (used === null) return;
+  const log = readSkillLog();
+  if (log.length === 0) return;
+  const own = log.findIndex((entry) => entry.note === `progress/${latest.filename}`);
+  const start = own === -1 ? lastBoundaryIndex(log) : lastBoundaryIndex(log, own);
+  const missing = skillsLoadedAfter(log, start).filter((name) => !used.includes(name));
+  if (missing.length > 0) {
+    console.log(`  [WARN] progress/${latest.filename} Skills used leaves out skills loaded this session: ${missing.join(", ")}`);
+  }
+}
+
+// ---- What starting a session costs, and its cap (feat-069) ----
+// An estimate of the tokens an agent reads before its first change, following AGENTS.md's
+// startup steps: AGENTS.md, the entry file that sends the agent there, the session brief, the
+// latest session note and the skills list. About four characters per token, CRLF counted as LF
+// so every platform measures the same. Each part rounds up on its own and the total is their
+// sum, so the printed numbers always add up.
+
+const ENTRY_FILES = ["CLAUDE.md", "GEMINI.md", "codex.md"];
+const CHARS_PER_TOKEN = 4;
+
+function startupParts() {
+  const textOf = (file) => (existsSync(file) ? normalizeEol(readText(file)) : "");
+  const agents = textOf("AGENTS.md");
+  // An agent reads one entry file; the largest shim that sends it to AGENTS.md is the worst case.
+  // One with AGENTS.md's own text (a symlink or a copy) is AGENTS.md, already counted.
+  const entry = ENTRY_FILES.map((file) => ({ file, text: textOf(file) }))
+    .filter(({ text }) => text.includes("AGENTS.md") && text !== agents)
+    .sort((a, b) => b.text.length - a.text.length)[0];
+  const latest = progressSessions().at(-1);
+  const skillLines = [];
+  printSkillList((line) => skillLines.push(line));
+  const parts = [
+    { label: "AGENTS.md", text: agents },
+    { label: `entry file (${entry ? entry.file : "none"})`, text: entry?.text ?? "" },
+    { label: "session brief (npm run brief)", text: sessionBrief({ lookupPullRequest: false }) },
+    { label: `latest session note (${latest ? `progress/${latest.filename}` : "none"})`, text: latest ? textOf(path.join("progress", latest.filename)) : "" },
+    { label: `skills list (${skillLines.length} skills)`, text: skillLines.join(EOL) },
+  ];
+  return parts.map(({ label, text }) => ({ label, chars: text.length, tokens: Math.ceil(text.length / CHARS_PER_TOKEN) }));
+}
+
+function startupTokenBudget() {
+  if (!existsSync(".harness/manifest.json")) return null;
+  const manifest = readJson(".harness/manifest.json");
+  if (!("startupTokenBudget" in manifest)) return null;
+  if (!Number.isInteger(manifest.startupTokenBudget) || manifest.startupTokenBudget < 1) {
+    fail("manifest startupTokenBudget must be a positive integer");
+  }
+  return manifest.startupTokenBudget;
+}
+
+function printContextCost() {
+  const parts = startupParts();
+  const total = parts.reduce((sum, part) => sum + part.tokens, 0);
+  const width = Math.max(...parts.map((part) => part.label.length));
+  console.log(`=== Starting a session: about ${CHARS_PER_TOKEN} characters per token ===`);
+  for (const part of parts) {
+    console.log(`  ${part.label.padEnd(width)}  ${String(part.chars).padStart(7)} chars  ${String(part.tokens).padStart(6)} tokens`);
+  }
+  console.log(`Total: ${total} tokens`);
+  const budget = startupTokenBudget();
+  if (budget !== null) console.log(`Budget: ${budget} tokens (startupTokenBudget in .harness/manifest.json) — ${total > budget ? "over; npm run lint fails" : "within"}`);
+}
+
+function ensureStartupTokenBudget() {
+  const budget = startupTokenBudget();
+  if (budget === null) return;
+  const parts = startupParts();
+  const total = parts.reduce((sum, part) => sum + part.tokens, 0);
+  if (total > budget) {
+    const largest = [...parts].sort((a, b) => b.tokens - a.tokens).slice(0, 3);
+    fail(`starting a session reads about ${total} tokens, over startupTokenBudget ${budget} in .harness/manifest.json; largest parts: ${largest.map((part) => `${part.label} ${part.tokens}`).join(", ")} (npm run context-cost lists every part)`);
+  }
+  pass(`Starting a session reads about ${total} tokens, within startupTokenBudget ${budget}`);
 }
 
 // Every mistake caught in a session must become a check, or say why it cannot (feat-042,
@@ -553,6 +851,12 @@ function templateSourceFor(to) {
 
 function ensureNoPlaceholders({ warnOnly = false } = {}) {
   const problems = [];
+  if (!isFrameworkRepository() && existsSync("package.json")) {
+    const description = readJson("package.json").description;
+    if (description === FRAMEWORK_PACKAGE_DESCRIPTION) {
+      problems.push("package.json description is still the framework's description — fill it in for this project");
+    }
+  }
   for (const doc of PLACEHOLDER_DOCS) {
     if (!existsSync(doc)) {
       problems.push(`${doc} is missing — copy the skeleton from templates/ and fill it in for this project`);
@@ -580,7 +884,7 @@ function ensureSkills() {
     return;
   }
   const entries = readdirSync("skills", { withFileTypes: true });
-  const stray = entries.filter((entry) => !entry.isDirectory());
+  const stray = entries.filter((entry) => !entry.isDirectory() && !isOsMetadata(entry.name));
   if (stray.length > 0) {
     fail(`skills/ must contain only skill folders, found: ${stray.map((entry) => entry.name).join(", ")}`);
   }
@@ -605,6 +909,11 @@ function ensureSkills() {
     const descriptionMatch = frontmatter[1].match(/^description:\s*(.+)$/m);
     if (!descriptionMatch || !descriptionMatch[1].trim()) {
       fail(`skill ${dir.name} frontmatter is missing a description`);
+    }
+    // An agent opens a skill only when its one-line description matches the task in front of
+    // it, so the description says when the skill is needed (feat-070, D-077).
+    if (!/\bwhen\b/i.test(descriptionMatch[1])) {
+      fail(`skill ${dir.name} description must say when to use the skill (contain the word "when"), e.g. "Use when ...": see the write-skill skill`);
     }
     if (!/^## When to Use/m.test(contents)) {
       fail(`skill ${dir.name} SKILL.md is missing a "## When to Use" section`);
@@ -631,7 +940,15 @@ function loadFeatures() {
 
 const featureStateDir = ".harness/state";
 
+// A feature id names its state file, so it must be a plain file name whatever the manifest's
+// optional featureIdPattern says: "../x" escaped .harness/state, "a/b" crashed, and on Windows
+// "feat:1" wrote an NTFS alternate data stream git never stores (#103).
+const SAFE_FEATURE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+
 function featureStatePath(featureId) {
+  if (typeof featureId !== "string" || !SAFE_FEATURE_ID.test(featureId)) {
+    fail(`feature id ${JSON.stringify(featureId)} is not a safe file name: use letters, digits, ".", "_" and "-", starting with a letter or digit`);
+  }
   return path.join(featureStateDir, `${featureId}.json`);
 }
 
@@ -644,16 +961,35 @@ function readFeatureStateFrom(shardPath) {
   if (!existsSync(shardPath)) {
     return { state: "planned", evidence: "" };
   }
-  const shard = JSON.parse(readFileSync(shardPath, "utf8"));
+  let shard;
+  try {
+    shard = JSON.parse(readFileSync(shardPath, "utf8"));
+  } catch {
+    fail(`${shardPath} is not valid JSON — restore it from git (git checkout -- ${shardPath}) or fix it by hand`);
+  }
   return {
     state: getFeatureState(shard) ?? "planned",
     evidence: typeof shard.evidence === "string" ? shard.evidence : "",
+    ...("clarifications" in shard ? { clarifications: shard.clarifications } : {}),
   };
 }
 
-function writeFeatureState(featureId, { state, evidence }) {
+// Writes state and evidence; the feature's recorded clarifications (feat-054) are kept unless
+// the caller passes new ones, so activate and verify-feature never drop the clarify record.
+function writeFeatureState(featureId, { state, evidence, clarifications }) {
   mkdirSync(featureStateDir, { recursive: true });
-  writeFileSync(featureStatePath(featureId), `${JSON.stringify({ state, evidence }, null, 2)}${EOL}`, "utf8");
+  const kept = clarifications !== undefined ? clarifications : readFeatureState(featureId).clarifications;
+  const shard = { state, evidence, ...(kept !== undefined ? { clarifications: kept } : {}) };
+  writeFileAtomic(featureStatePath(featureId), `${JSON.stringify(shard, null, 2)}${EOL}`);
+}
+
+// Write a whole file or nothing: the content goes to a temporary file beside it, which then
+// replaces the target in one rename. An interrupted in-place write left a truncated state shard
+// or feature_list.json, losing the recorded state and breaking every command that reads it (#104).
+function writeFileAtomic(file, content) {
+  const tmp = `${file}.tmp-${process.pid}`;
+  writeFileSync(tmp, content, "utf8");
+  renameSync(tmp, file);
 }
 
 // The merged view every runtime consumer uses: declaration fields from
@@ -672,6 +1008,7 @@ function ensureFeatureShape() {
     if (!("id" in feature)) {
       fail("feature <unknown> is missing required key id");
     }
+    featureStatePath(feature.id); // fails on an id that is not a safe file name (#103)
     declaredIds.add(feature.id);
     if (!("name" in feature) && !("title" in feature)) {
       fail(`feature ${feature.id} must define name or title`);
@@ -741,6 +1078,12 @@ function ensureShardedStateShape(declaredIds) {
     if (typeof shard.evidence !== "string") {
       fail(`${featureStateDir}/${entry} evidence must be a string`);
     }
+    if ("clarifications" in shard) {
+      const problem = clarificationsProblem(shard.clarifications);
+      if (problem) {
+        fail(`${featureStateDir}/${entry} clarifications ${problem}`);
+      }
+    }
   }
 }
 
@@ -802,6 +1145,7 @@ function parseAddFeatureArgs(args) {
 }
 
 function validateFeatureId(featureId) {
+  featureStatePath(featureId); // fails on an id that is not a safe file name (#103)
   if (!existsSync(".harness/manifest.json")) {
     return;
   }
@@ -828,13 +1172,15 @@ function validateFeatureId(featureId) {
 // (feat-038, D-049). Only a plain `&&` chain of `npm run` steps that contains both is reduced;
 // anything else keeps `npm run check`, so a customised setup never loses a check.
 function confirmationLayerCommand(packageJsonPath = "package.json") {
-  const fallback = "npm run check";
-  let check;
+  let scripts;
   try {
-    check = JSON.parse(readFileSync(packageJsonPath, "utf8")).scripts?.check;
+    scripts = JSON.parse(readFileSync(packageJsonPath, "utf8")).scripts ?? {};
   } catch {
-    return fallback;
+    return "npm run check";
   }
+  // Since feat-056 the full chain lives in check-full and check is the scoping runner mode.
+  const fallback = typeof scripts["check-full"] === "string" ? "npm run check-full" : "npm run check";
+  const check = typeof scripts["check-full"] === "string" ? scripts["check-full"] : scripts.check;
   if (typeof check !== "string" || /\|\||;|\||[<>`$]/.test(check)) return fallback;
   const steps = check.split("&&").map((step) => step.trim());
   if (steps.some((step) => !/^npm run [\w:-]+$/.test(step))) return fallback;
@@ -872,15 +1218,147 @@ function addFeature(featureId, featureArgs) {
       ...options.layers,
     ],
   });
-  writeFileSync("feature_list.json", `${JSON.stringify(data, null, 2)}${EOL}`, "utf8");
+  writeFileAtomic("feature_list.json", `${JSON.stringify(data, null, 2)}${EOL}`);
   pass(`Added ${featureId} to feature_list.json`);
   refreshProgressDashboard();
 }
 
-function activateFeature(featureId) {
-  if (!featureId) {
-    fail("usage: node scripts/framework-check.mjs activate <feature-id>");
+// ---- Clarify before activating (feat-054, D-064) ---------------------------
+// Adapted from the clarify step of spec-driven development: before a feature is activated its
+// declaration is read for ambiguity, every open question is answered from the repository or by
+// the human, and the answers are recorded in the feature's state shard. The declaration itself
+// is never rewritten here: an answer that changes what done means belongs in feature_list.json.
+
+const CLARIFY_QUESTIONS = [
+  "Which terms does the behavior use without defining them, and what does each one mean here?",
+  "Which inputs and edge cases does the behavior not cover (empty, missing, duplicate, very large, other platforms)?",
+  "What happens on each error case: what is reported, and what is left unchanged?",
+  "Which files and docs will the change touch, and which must stay untouched?",
+  "Is every sentence of the behavior checked by something the verification names?",
+];
+
+const VAGUE_WORDS = /\b(etc|appropriately|properly|as needed|should handle|tbd|todo)\b/gi;
+const NAMES_A_CHECK = /\btests?\b|\bnpm\b|\bpnpm\b|\byarn\b|\bmake\b|\bnode\b|\bcommand\b|`/i;
+const COMMON_WORDS = new Set(["feature", "before", "should", "which", "their", "every", "would", "there", "these", "those", "other", "where", "while", "about", "after", "without", "within", "through", "instead", "itself", "always", "never"]);
+
+// Mechanical flags on a declaration; advisory — the checklist questions still need answers.
+function clarifyFlags(feature) {
+  const behavior = String(feature.behavior ?? feature.user_visible_behavior ?? "");
+  const verification = String(feature.verification ?? "");
+  const flags = [];
+  for (const [label, text] of [["behavior", behavior], ["verification", verification]]) {
+    for (const match of text.matchAll(VAGUE_WORDS)) {
+      flags.push(`vague wording in ${label}: "${match[0]}"`);
+    }
   }
+  if (!NAMES_A_CHECK.test(verification)) {
+    flags.push("verification names no test or command");
+  }
+  const checked = verification.toLowerCase();
+  for (const sentence of behavior.split(/(?<=[.!?])\s+/).map((entry) => entry.trim()).filter(Boolean)) {
+    const words = (sentence.toLowerCase().match(/[a-z][a-z0-9-]{5,}/g) ?? []).filter((word) => !COMMON_WORDS.has(word));
+    if (words.length > 0 && !words.some((word) => checked.includes(word.slice(0, Math.max(5, word.length - 2))))) {
+      flags.push(`behavior sentence with no counterpart in the verification: "${sentence.length > 120 ? `${sentence.slice(0, 117)}...` : sentence}"`);
+    }
+  }
+  return flags;
+}
+
+// "" when the value is a valid clarifications record, else what is wrong with it.
+function clarificationsProblem(value) {
+  if (value === "none" || value === "skipped") return "";
+  if (!Array.isArray(value) || value.length === 0) {
+    return 'must be "none", "skipped" or a non-empty list of {question, answer, source}';
+  }
+  for (const [index, entry] of value.entries()) {
+    for (const key of ["question", "answer", "source"]) {
+      if (!entry || typeof entry[key] !== "string" || !entry[key].trim()) {
+        return `entry ${index + 1} is missing ${key}`;
+      }
+    }
+  }
+  return "";
+}
+
+function clarifyFeature(featureId, clarifyArgs) {
+  const usage = "usage: node scripts/framework-check.mjs clarify <feature-id> [--record <answers.json>]";
+  if (!featureId || featureId.startsWith("--")) {
+    fail(usage);
+  }
+  const { features } = loadFeaturesWithState();
+  const feature = features.find((item) => item.id === featureId);
+  if (!feature) {
+    fail(`feature ${featureId} not found in feature_list.json`);
+  }
+  if (clarifyArgs.length > 0) {
+    if (clarifyArgs[0] !== "--record" || !clarifyArgs[1] || clarifyArgs.length > 2) {
+      fail(usage);
+    }
+    recordClarifications(feature, clarifyArgs[1]);
+    return;
+  }
+  const flags = clarifyFlags(feature);
+  const recorded = feature.clarifications;
+  const lines = [
+    `=== Clarify ${feature.id} — ${feature.name ?? feature.title ?? ""} (${feature.state}) ===`,
+    "Behavior:",
+    `  ${feature.behavior ?? feature.user_visible_behavior ?? ""}`,
+    "Verification:",
+    `  ${feature.verification ?? ""}`,
+    `Dependencies: ${(feature.dependencies ?? []).join(", ") || "none"}`,
+    "Questions — answer each from the repository (cite the file) or ask the human:",
+    ...CLARIFY_QUESTIONS.map((question, index) => `  ${index + 1}. ${question}`),
+    flags.length ? "Flags:" : "Flags: none",
+    ...flags.map((flag) => `  - ${flag}`),
+    `Recorded: ${recorded === undefined ? "nothing yet" : Array.isArray(recorded) ? `${recorded.length} clarification(s)` : recorded}`,
+    `Record the answers: npm run clarify -- ${feature.id} --record <answers.json>  (a JSON list of {"question", "answer", "source"}, source a repository path or "human"; [] records none)`,
+    "If an answer changes what done means, stop: ask for the behavior in feature_list.json to be edited first, then clarify again.",
+  ];
+  console.log(lines.join(EOL));
+}
+
+function recordClarifications(feature, answersFile) {
+  if (feature.state !== "planned" && feature.state !== "active") {
+    fail(`feature ${feature.id} is ${feature.state} — only a planned or active feature takes clarifications`);
+  }
+  if (!existsSync(answersFile)) {
+    fail(`answers file ${answersFile} not found`);
+  }
+  let answers;
+  try {
+    answers = JSON.parse(readFileSync(answersFile, "utf8"));
+  } catch {
+    fail(`answers file ${answersFile} is not valid JSON`);
+  }
+  const clarifications = Array.isArray(answers) && answers.length === 0 ? "none" : answers;
+  if (clarifications === "skipped") {
+    fail('"skipped" is recorded only by activate --skip-clarify');
+  }
+  const problem = clarificationsProblem(clarifications);
+  if (problem) {
+    fail(`answers file ${answersFile}: ${problem}`);
+  }
+  if (Array.isArray(clarifications)) {
+    for (const [index, entry] of clarifications.entries()) {
+      const source = entry.source.trim();
+      if (source !== "human" && !existsSync(source.replace(/#.*$/, "").replace(/:\d+(?::\d+)?$/, ""))) {
+        fail(`answers file ${answersFile}: entry ${index + 1} source ${source} is neither "human" nor a path in this repository`);
+      }
+    }
+  }
+  writeFeatureState(feature.id, { state: feature.state, evidence: feature.evidence, clarifications });
+  pass(`Recorded ${Array.isArray(clarifications) ? `${clarifications.length} clarification(s)` : "clarifications: none"} for ${feature.id}`);
+}
+
+function activateFeature(featureId, activateArgs = []) {
+  if (!featureId || featureId.startsWith("--")) {
+    fail("usage: node scripts/framework-check.mjs activate <feature-id> [--skip-clarify]");
+  }
+  const unknown = activateArgs.filter((arg) => arg !== "--skip-clarify");
+  if (unknown.length > 0) {
+    fail(`activate: unknown option ${unknown[0]} (only --skip-clarify is accepted)`);
+  }
+  const skipClarify = activateArgs.includes("--skip-clarify");
   const { features } = loadFeaturesWithState();
   const feature = features.find((item) => item.id === featureId);
   if (!feature) {
@@ -911,9 +1389,121 @@ function activateFeature(featureId) {
   if (laneFeatureId && laneFeatureId !== featureId) {
     fail(`lane branch lane/${laneFeatureId} may only activate feature ${laneFeatureId}`);
   }
-  writeFeatureState(featureId, { state: "active", evidence: "" });
-  pass(`Activated ${featureId}`);
+  if (feature.clarifications === undefined && !skipClarify) {
+    fail(
+      `feature ${featureId} has no clarifications recorded — run npm run clarify -- ${featureId}, answer its questions and record them with npm run clarify -- ${featureId} --record <answers.json> (or activate with --skip-clarify)`,
+    );
+  }
+  const skipped = feature.clarifications === undefined;
+  writeFeatureState(featureId, { state: "active", evidence: "", ...(skipped ? { clarifications: "skipped" } : {}) });
+  pass(`Activated ${featureId}${skipped ? " without clarification (recorded clarifications: skipped)" : ""}`);
   refreshProgressDashboard();
+}
+
+// ---- Shape an idea into a declaration (feat-068) --------------------------------------
+// The step before add-feature and clarify: an idea is matched against the declared features,
+// the decision log and the tracked files, so the agent interviews the human from the code,
+// and the fixed questions say what a declaration must settle. Read-only: it writes no file.
+
+const SHAPE_QUESTIONS = [
+  "What problem does it solve, and for whom?",
+  "What does done look like from outside: what can a user do or see afterwards?",
+  "What is out of scope?",
+  "What must not change?",
+  "How will it be verified: which tests or commands?",
+  "What does it depend on: declared features or other work?",
+];
+const SHAPE_ITEM_LIMIT = 10;
+const SHAPE_FILE_LIMIT = 20;
+const SHORT_COMMON_WORDS = new Set(["that", "with", "from", "this", "when", "what", "into", "have", "they", "them", "then", "than", "each", "make", "only", "more", "some", "also", "will", "does", "want", "need", "your", "like", "just", "been", "were", "could"]);
+
+// The idea's main words: four letters or more, lowercased, common words dropped, each once.
+function ideaWords(idea) {
+  const words = idea.toLowerCase().match(/[a-z][a-z0-9-]{3,}/g) ?? [];
+  return [...new Set(words.filter((word) => !COMMON_WORDS.has(word) && !SHORT_COMMON_WORDS.has(word)))];
+}
+
+// The idea words a text contains: a word in the text starts with the idea word's stem
+// (clarifyFlags' prefix rule, five letters kept at least), so invoices matches invoice but
+// turn does not match return, nor status state. A word starts after any character that is
+// not a letter or digit (invoice_export) and at a camelCase hump (exportInvoice).
+function matchedWords(words, text) {
+  const lower = text.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase();
+  return words.filter((word) => new RegExp(`(?<![a-z0-9])${word.slice(0, Math.max(5, word.length - 2))}`).test(lower));
+}
+
+// Items with the words each matches, the rarest matches first (feat-073): an item scores the
+// sum of log(N/df) over its words, N the list's item count and df how many items contain the
+// word, so a word every item contains adds nothing and an item with only such words is
+// dropped. Stable, so ties keep the list's order. The sum is the log of N^k over the product
+// of the k words' df, so items are compared as those fractions, exactly, in BigInt: summed
+// floating-point logs can split equal scores in the last digit, log(5) + log(5/4) against
+// 2 × log(5/2), and break a tie.
+function rankMatches(items, words, textOf) {
+  const matches = items.map((item) => ({ item, words: matchedWords(words, textOf(item)) }));
+  const count = BigInt(matches.length);
+  const itemsWith = new Map(words.map((word) => [word, BigInt(matches.filter((match) => match.words.includes(word)).length)]));
+  return matches
+    .map((match) => ({ ...match, top: count ** BigInt(match.words.length), bottom: match.words.reduce((product, word) => product * itemsWith.get(word), 1n) }))
+    .filter((match) => match.top > match.bottom)
+    .sort((left, right) => {
+      const rightOverLeft = right.top * left.bottom - left.top * right.bottom;
+      return rightOverLeft > 0n ? 1 : rightOverLeft < 0n ? -1 : 0;
+    })
+    .map(({ item, words: hits }) => ({ item, words: hits }));
+}
+
+// DECISIONS.md's "### D-NNN: title" entries, each with its body.
+function decisionEntries() {
+  if (!existsSync("DECISIONS.md")) return [];
+  return readFileSync("DECISIONS.md", "utf8").split(/^(?=### D-\d+)/m)
+    .filter((chunk) => chunk.startsWith("### D-"))
+    .map((chunk) => ({ heading: chunk.split(/\r?\n/)[0].replace(/^###\s*/, "").trim(), text: chunk }));
+}
+
+function shapeIdea(ideaArgs) {
+  const idea = ideaArgs.join(" ").trim();
+  if (!idea) {
+    fail('usage: node scripts/framework-check.mjs shape "<idea>"');
+  }
+  const words = ideaWords(idea);
+  const { features } = loadFeatures();
+  const featureMatches = rankMatches(features, words, (feature) => `${feature.id} ${feature.name ?? ""} ${feature.behavior ?? feature.user_visible_behavior ?? ""}`);
+  const decisionMatches = rankMatches(decisionEntries(), words, (decision) => decision.text);
+  const tracked = listTrackedFiles();
+  const fileMatches = tracked === null ? [] : rankMatches(
+    tracked.filter((file) => file !== "feature_list.json" && file !== "DECISIONS.md"),
+    words,
+    (file) => {
+      let content = "";
+      try {
+        content = readFileSync(file, "utf8");
+      } catch {
+        // Deleted or unreadable: matched on its path alone.
+      }
+      return `${file} ${content.includes("\0") ? "" : content}`;
+    },
+  );
+  const list = (matches, limit, label) => [
+    ...(matches.length ? matches.slice(0, limit).map(({ item, words: hits }) => `  - ${label(item)} (${hits.join(", ")})`) : ["  none"]),
+    ...(matches.length > limit ? [`  … and ${matches.length - limit} more`] : []),
+  ];
+  const lines = [
+    `=== Shape: ${idea} ===`,
+    `Main words: ${words.join(", ") || "none"}`,
+    `Related features (at most ${SHAPE_ITEM_LIMIT}):`,
+    ...list(featureMatches, SHAPE_ITEM_LIMIT, (feature) => `${feature.id} ${feature.name ?? ""}`.trim()),
+    `Related decisions (DECISIONS.md, at most ${SHAPE_ITEM_LIMIT}):`,
+    ...list(decisionMatches, SHAPE_ITEM_LIMIT, (decision) => decision.heading),
+    `Related files (tracked, at most ${SHAPE_FILE_LIMIT}):`,
+    ...(tracked === null ? ["  none — not a git repository, so no tracked files"] : list(fileMatches, SHAPE_FILE_LIMIT, (file) => file)),
+    "Questions — answer from the repository (cite the file), ask the human the rest in one message with the option you would pick:",
+    ...SHAPE_QUESTIONS.map((question, index) => `  ${index + 1}. ${question}`),
+    "Then: write the behavior and verification; the human approves the declaration before it is added;",
+    "  npm run add-feature -- <id> <name> --behavior <text> --verification <text> [--depends a,b];",
+    "  record any architectural choice in DECISIONS.md; continue with npm run clarify -- <id> (the shape skill).",
+  ];
+  console.log(lines.join(EOL));
 }
 
 function migrateFeatureState() {
@@ -941,7 +1531,7 @@ function migrateFeatureState() {
     console.log("Nothing to migrate — feature_list.json already declares no inline state.");
     return;
   }
-  writeFileSync("feature_list.json", `${JSON.stringify(data, null, 2)}${EOL}`, "utf8");
+  writeFileAtomic("feature_list.json", `${JSON.stringify(data, null, 2)}${EOL}`);
   pass(`Migrated ${migrated} feature(s) to ${featureStateDir}/`);
 }
 
@@ -967,6 +1557,19 @@ function ensureFeatureGraph() {
       }
     }
   }
+
+  // A cycle (or a self-dependency) passed every other check, yet none of its features can
+  // ever be activated: each waits on another that waits on it (#118).
+  const byId = new Map(features.map((feature) => [feature.id, feature]));
+  const done = new Set();
+  const visit = (id, trail) => {
+    if (done.has(id)) return;
+    const loop = trail.indexOf(id);
+    if (loop !== -1) fail(`dependency cycle: ${[...trail.slice(loop), id].join(" -> ")}`);
+    for (const dependency of getFeatureDependencies(byId.get(id))) visit(dependency, [...trail, id]);
+    done.add(id);
+  };
+  for (const feature of features) visit(feature.id, []);
 
   if (active.length === 1) {
     const notPassingDeps = getFeatureDependencies(active[0]).filter((dependency) => {
@@ -1008,7 +1611,9 @@ function ensureCommandSurfaces() {
   }
   const agents = readText("AGENTS.md");
   for (const target of requiredMakeTargets) {
-    if (!agents.includes(`make ${target}`) && !agents.includes(`\`${target}\``)) {
+    // A whole target, not a prefix: "make check-arch" does not document "make check" (#119).
+    const named = new RegExp(`make ${target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`);
+    if (!named.test(agents) && !agents.includes(`\`${target}\``)) {
       fail(`AGENTS.md does not mention the ${target} command`);
     }
   }
@@ -1126,14 +1731,27 @@ function readmeContractProblems(text, { scripts = null, targets = null, exists =
     for (const span of line.matchAll(/`([^`]+)`/g)) {
       for (const word of span[1].split(/\s+/)) {
         const candidate = word.replace(/[,;:)]+$/, "");
-        if (!/^\.{0,2}\/?[\w.-]+(\/[\w.-]*)+$/.test(candidate) || README_PLACEHOLDER.test(candidate) || candidate.includes("://")) continue;
+        if (!/^(?:\.{1,2}\/)?[\w.-]+(?:\/[\w.-]*)+$/.test(candidate) || README_PLACEHOLDER.test(candidate) || candidate.includes("://")) continue;
+        // Routes (/health/live) never match above. A term whose first segment is not in the
+        // repository (application/json, openai/gpt-4o-mini) is still a path claim when it reads as
+        // one: explicitly relative, a directory with a trailing slash, or a file with an extension.
+        // A typo or a renamed root directory is then reported instead of skipped (#65).
+        const pathLike = /^\.{1,2}\/|\/$|\.[A-Za-z][A-Za-z0-9]*$/.test(candidate);
+        if (!pathLike && !exists(candidate.replace(/^\.\//, "").split("/")[0])) continue;
         if (!exists(candidate.replace(/\/$/, ""))) at(index, `\`${candidate}\` does not exist in the repository`);
       }
     }
     for (const link of line.matchAll(/\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
       const target = link[1];
       if (/^([a-z]+:|#)/i.test(target) || README_PLACEHOLDER.test(target)) continue;
-      const file = decodeURI(target.replace(/[#?].*$/, ""));
+      let file;
+      try {
+        file = decodeURI(target.replace(/[#?].*$/, ""));
+      } catch {
+        // A stray "%" made decodeURI throw and lint die with a stack trace (#120).
+        at(index, `the link ${target} is not a valid URL (escape a literal % as %25)`);
+        continue;
+      }
       if (file && !exists(file)) at(index, `the link to ${file} points to a file that does not exist`);
     }
   }
@@ -1217,6 +1835,10 @@ function ensureManifest() {
   if ("frameworkRepository" in manifest && typeof manifest.frameworkRepository !== "boolean") {
     fail("manifest frameworkRepository must be true or false");
   }
+  // A lane's 10-port block must fit below 65536 (feat-057).
+  if ("lanePortBase" in manifest && !(Number.isInteger(manifest.lanePortBase) && manifest.lanePortBase >= 1024 && manifest.lanePortBase <= 65526)) {
+    fail("manifest lanePortBase must be an integer from 1024 to 65526");
+  }
   const templates = templateEntries(manifest.templates);
   if (templates.some((entry) => entry === null)) {
     fail("manifest template entries must be paths or { from, to | keep } objects");
@@ -1270,11 +1892,9 @@ function ensureManifest() {
   // INSTANCE and TEMPLATES is an error.
   let tracked = [];
   try {
-    tracked = execSync("git ls-files", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
-      .split(/\r?\n/)
-      .filter(Boolean);
-  } catch {
-    // not a git repository — coverage cannot be checked
+    tracked = listTrackedFiles() ?? []; // null: not a git repository — coverage cannot be checked
+  } catch (err) {
+    fail(err.message);
   }
   if (tracked.length > 0) {
     const category = (file) => {
@@ -1362,19 +1982,25 @@ function isFrameworkRepository() {
   }
 }
 
-// The harness's own unit tests (tests/*.test.mjs, CORE). Files are enumerated and passed
+// The harness's own unit tests (.harness/selftest/*.selftest.mjs, CORE). Files are enumerated and passed
 // explicitly: glob patterns in --test args are expanded by Node on Windows but passed
 // literally on Linux.
-function runSelfTests() {
-  const testFiles = existsSync("tests")
-    ? readdirSync("tests")
-        .filter((name) => name.endsWith(".test.mjs"))
-        .map((name) => path.join("tests", name))
+// The smoke test (*.smoke.mjs) checks what differs between machines in seconds; the full
+// suite adds every *.selftest.mjs (feat-063, D-072). An adopter's ./init.sh runs the smoke
+// test; this repository's test layer and `selftest --full` run both.
+function runSelfTests({ full = true } = {}) {
+  const selfTestDir = path.join(".harness", "selftest");
+  const wanted = (name) => name.endsWith(".smoke.mjs") || (full && name.endsWith(".selftest.mjs"));
+  const testFiles = existsSync(selfTestDir)
+    ? readdirSync(selfTestDir)
+        .filter(wanted)
+        .map((name) => path.join(selfTestDir, name))
     : [];
   if (testFiles.length === 0) {
-    console.log("[SKIP] No harness self-tests found (tests/*.test.mjs)");
+    console.log(`[SKIP] No harness self-tests found (.harness/selftest/${full ? "*.selftest.mjs, *.smoke.mjs" : "*.smoke.mjs"})`);
     return;
   }
+  console.log(full ? `Harness self-tests: full suite (${testFiles.length} files)` : `Harness self-tests: environment smoke test (${testFiles.length} file${testFiles.length === 1 ? "" : "s"}; selftest --full runs the whole suite)`);
   const result = spawnSync(process.execPath, ["--test", ...testFiles], { stdio: "inherit" });
   const exit = result.error ? 1 : (result.status ?? 1);
   if (exit !== 0) {
@@ -1460,8 +2086,12 @@ function runLayer(layer) {
     return;
   }
   // Guard against a layer script that delegates straight back to the runner
-  // (e.g. a generator that injected `run-layer` as the script itself).
-  if (cmd.includes("run-layer")) {
+  // (e.g. a generator that injected `run-layer` as the script itself), or back to this
+  // same layer, which would recurse. A script that runs real commands and also delegates to
+  // another layer still runs: `vitest run && … run-layer e2e` skipped vitest entirely (#119).
+  const steps = cmd.split(/&&|\|\||;/).map((step) => step.trim()).filter(Boolean);
+  const delegation = /^node\s+\S*framework-check\.mjs\s+run-layer(?:\s+([\w-]+))?/;
+  if (steps.every((step) => delegation.test(step)) || steps.some((step) => delegation.exec(step)?.[1] === layer)) {
     console.log("  [SKIP] layer script delegates back to the harness runner without a direct layer command");
     return;
   }
@@ -1479,10 +2109,10 @@ function runLayer(layer) {
     execSync(cmd, { stdio: "inherit", shell: true, env });
     console.log(`  [PASS] ${banner} complete (${cmd})`);
   } catch (err) {
-    // pytest exits 5 when no tests were collected — not a failure.
-    const allowed = stack === "python" && layer === "test" ? [0, 5] : [0];
-    if (allowed.includes(err.status ?? 1)) {
-      console.log(`  [PASS] ${banner} complete (${cmd})`);
+    // pytest exits 5 when no tests were collected — not a failure, but nothing was verified
+    // either, so it reports SKIP, never PASS (#97).
+    if (stack === "python" && layer === "test" && err.status === 5) {
+      console.log(`  [SKIP] ${banner}: pytest collected no tests (${cmd})`);
     } else {
       console.log(`  [FAIL] ${banner} failed (exit ${err.status ?? 1})`);
       process.exit(1);
@@ -1499,11 +2129,13 @@ function runLayer(layer) {
 function warnUntrackedFiles() {
   let untracked = [];
   try {
-    untracked = execSync("git ls-files --others --exclude-standard", {
+    // -z: paths unquoted, so a non-ASCII name is shown as itself, as coverage now sees it (#102).
+    untracked = execSync("git ls-files --others --exclude-standard -z", {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
+      maxBuffer: GIT_MAX_BUFFER,
     })
-      .split(/\r?\n/)
+      .split("\0")
       .filter(Boolean);
   } catch {
     return; // not a git repository — nothing to warn about
@@ -1566,11 +2198,22 @@ function checkArch() {
       }
       continue;
     }
+    // A command rule passes only when its check exits 0 AND its output matches expect (#93):
+    // output alone let a failing check pass when its FAIL message contained "PASS", and a
+    // missing expect compiled to a regex that matches everything.
+    if (typeof rule.check !== "string" || !rule.check.trim() || typeof rule.expect !== "string" || !rule.expect) {
+      console.log(`  [FAIL] rule ${rule.id}: a command rule needs a non-empty check and expect`);
+      console.log("");
+      passing = false;
+      continue;
+    }
     let output = "";
+    let exitCode = 0;
     try {
       output = execSync(rule.check, { encoding: "utf8", shell: true });
     } catch (err) {
       output = `${err.stdout ?? ""}${err.stderr ?? ""}`;
+      exitCode = err.status ?? 1;
     }
 
     let matched = false;
@@ -1580,7 +2223,13 @@ function checkArch() {
       fail(`rule ${rule.id} has an invalid expect pattern: ${rule.expect}`);
     }
 
-    if (matched) {
+    if (exitCode !== 0) {
+      console.log(`  [FAIL] ${rule.what} (check exited ${exitCode})`);
+      console.log(`  Why: ${rule.why}`);
+      console.log(`  Fix: ${rule.fix}`);
+      console.log("");
+      passing = false;
+    } else if (matched) {
       console.log("  [PASS]");
     } else {
       console.log(`  [FAIL] ${rule.what}`);
@@ -1614,14 +2263,19 @@ function findForbiddenPattern(rule) {
   const globList = (value) => Array.isArray(value) && value.every((item) => typeof item === "string" && item);
   if (!globList(rule.paths) || rule.paths.length === 0) return { error: "a forbid rule needs a non-empty paths list of globs" };
   if (rule.allow !== undefined && !globList(rule.allow)) return { error: "allow must be a list of globs" };
-  const listed = spawnSync("git", ["ls-files", "-z"], { encoding: "utf8" });
+  let tracked;
+  try {
+    tracked = listTrackedFiles();
+  } catch (err) {
+    return { error: err.message };
+  }
   // Like arch-005's classification coverage, the search needs git's index; a project that is
   // not a repository yet (a fresh adopter) reports SKIP instead of failing.
-  if (listed.error || (listed.status ?? 1) !== 0) return { skip: "not a git repository — forbid rules search tracked files" };
+  if (tracked === null) return { skip: "not a git repository — forbid rules search tracked files" };
   const included = rule.paths.map(globToRegExp);
   const allowed = (rule.allow ?? []).map(globToRegExp);
   const hits = [];
-  for (const file of listed.stdout.split("\0").filter(Boolean).sort()) {
+  for (const file of tracked.sort()) {
     if (!included.some((glob) => glob.test(file)) || allowed.some((glob) => glob.test(file))) continue;
     let text;
     try {
@@ -1708,6 +2362,330 @@ function preCommit() {
   console.log("[pre-commit] lint and architecture rules pass (the full npm run check is still yours to run)");
 }
 
+// ---- Autonomy policy and npm run pr (feat-065, D-074) ---------------------------------
+// .harness/autonomy.json says how far an agent goes without asking. Merging is never done here:
+// with merge auto, npm run pr enables GitHub's auto-merge, which waits for the base branch's
+// required checks and merges only when they pass.
+
+const AUTONOMY_PATH = ".harness/autonomy.json";
+const AUTONOMY_STOPS = ["spend", "redeclare", "gate-fails-twice", "ci-fails-twice", "destructive"];
+const AUTONOMY_REQUIRED_STOPS = ["spend", "destructive"];
+// freshSessionPerFeature (feat-067): each feature starts in a new conversation; absent means true.
+const AUTONOMY_DEFAULT = { merge: "ask", continue: "ask", stopFor: AUTONOMY_STOPS, freshSessionPerFeature: true };
+
+// The validated policy; the safe default when the file is absent.
+function loadAutonomy() {
+  if (!existsSync(AUTONOMY_PATH)) return { ...AUTONOMY_DEFAULT, source: "default" };
+  let policy;
+  try {
+    policy = readJson(AUTONOMY_PATH);
+  } catch (error) {
+    fail(`${AUTONOMY_PATH} is not valid JSON: ${error.message}`);
+  }
+  // Valid JSON that is not an object (null, an array) crashed on policy.merge below (#120).
+  if (!policy || typeof policy !== "object" || Array.isArray(policy)) fail(`${AUTONOMY_PATH} must be a JSON object`);
+  const unknown = Object.keys(policy).filter((key) => !["$comment", "merge", "continue", "stopFor", "freshSessionPerFeature"].includes(key));
+  if (unknown.length > 0) fail(`${AUTONOMY_PATH} has unknown key(s): ${unknown.join(", ")}`);
+  if (!["ask", "auto"].includes(policy.merge)) fail(`${AUTONOMY_PATH} merge must be "ask" or "auto"`);
+  if (!["ask", "next-feature"].includes(policy.continue)) fail(`${AUTONOMY_PATH} continue must be "ask" or "next-feature"`);
+  if (policy.freshSessionPerFeature !== undefined && typeof policy.freshSessionPerFeature !== "boolean") fail(`${AUTONOMY_PATH} freshSessionPerFeature must be true or false`);
+  if (!Array.isArray(policy.stopFor)) fail(`${AUTONOMY_PATH} stopFor must be an array`);
+  const unknownStops = policy.stopFor.filter((stop) => !AUTONOMY_STOPS.includes(stop));
+  if (unknownStops.length > 0) fail(`${AUTONOMY_PATH} stopFor has unknown case(s): ${unknownStops.join(", ")} (known: ${AUTONOMY_STOPS.join(", ")})`);
+  const missing = AUTONOMY_REQUIRED_STOPS.filter((stop) => !policy.stopFor.includes(stop));
+  if (missing.length > 0) fail(`${AUTONOMY_PATH} stopFor must keep ${missing.join(" and ")}: an agent always stops before spending money or destroying data`);
+  return { merge: policy.merge, continue: policy.continue, stopFor: policy.stopFor, freshSessionPerFeature: policy.freshSessionPerFeature ?? true, source: AUTONOMY_PATH };
+}
+
+function ensureAutonomyPolicy() {
+  if (!existsSync(AUTONOMY_PATH)) return;
+  const policy = loadAutonomy();
+  pass(`${AUTONOMY_PATH} is valid (merge ${policy.merge}, continue ${policy.continue}); freshSessionPerFeature ${policy.freshSessionPerFeature}`);
+}
+
+function autonomyLine() {
+  const policy = loadAutonomy();
+  return `Autonomy (${policy.source === "default" ? "default policy" : policy.source}): merge ${policy.merge}, continue ${policy.continue}; always stop for ${policy.stopFor.join(", ")}; freshSessionPerFeature ${policy.freshSessionPerFeature}`;
+}
+
+function defaultBranchName() {
+  const head = gitCapture(["symbolic-ref", "--short", "refs/remotes/origin/HEAD"]);
+  if (head) return head.replace(/^origin\//, "");
+  for (const name of ["master", "main"]) {
+    if (gitCapture(["rev-parse", "--verify", "--quiet", `refs/heads/${name}`]) !== null) return name;
+    if (gitCapture(["rev-parse", "--verify", "--quiet", `refs/remotes/origin/${name}`]) !== null) return name;
+  }
+  return null;
+}
+
+// The pull request's title and body: the latest session note, else the last commit.
+function pullRequestText() {
+  const latest = existsSync("progress") ? progressSessions().at(-1) : undefined;
+  if (latest) {
+    const [heading, ...rest] = readText(path.join("progress", latest.filename)).split(/\r?\n/);
+    const title = heading.split(" — ").slice(2).join(" — ").trim() || heading.replace(/^#+\s*/, "");
+    return { title, body: rest.join("\n").trim() };
+  }
+  return { title: gitCapture(["log", "-1", "--format=%s"]) ?? "Changes", body: gitCapture(["log", "-1", "--format=%b"]) ?? "" };
+}
+
+// timeoutMs bounds a call that must not hold up its caller (the session brief, feat-067); a
+// timed-out call reads as a failed one.
+function runGh(args, { timeoutMs } = {}) {
+  const bin = process.env.GH_BIN || "gh";
+  const [command, prefix] = /\.(mjs|js)$/.test(bin) ? [process.execPath, [bin]] : [bin, []];
+  const result = spawnSync(command, [...prefix, ...args], { encoding: "utf8", ...(timeoutMs ? { timeout: timeoutMs } : {}) });
+  return { missing: result.error?.code === "ENOENT", exit: result.error ? 1 : (result.status ?? 1), stdout: (result.stdout ?? "").trim(), stderr: (result.stderr ?? "").trim() };
+}
+
+// The open pull request whose head is `branch`, through gh. Looked up by head branch: `gh pr view
+// <branch>` reads a numeric branch name ("123") as a pull request number, and merge then enabled
+// auto-merge on that unrelated pull request (#121). A failing call or odd output is no URL.
+function openPullRequestFor(branch, options) {
+  const existing = runGh(["pr", "list", "--head", branch, "--state", "open", "--json", "number,url"], options);
+  if (existing.missing || existing.exit !== 0) return { missing: existing.missing, url: null };
+  try {
+    const open = JSON.parse(existing.stdout);
+    return { missing: false, url: Array.isArray(open) && typeof open[0]?.url === "string" ? open[0].url : null };
+  } catch {
+    return { missing: false, url: null };
+  }
+}
+
+function openPullRequest() {
+  const policy = loadAutonomy();
+  const branch = getCurrentBranch();
+  const base = defaultBranchName();
+  if (!branch) fail("pr: not on a branch");
+  if (!base) fail("pr: cannot tell the default branch (no origin/HEAD, master or main)");
+  if (branch === base) fail(`pr: ${branch} is the default branch; work on a feature branch and run npm run pr there`);
+  const push = spawnSync("git", ["push", "-u", "origin", branch], { encoding: "utf8" });
+  if (push.error || push.status !== 0) fail(`pr: git push failed, so no pull request was opened: ${(push.stderr ?? push.error?.message ?? "").trim()}`);
+  pass(`Pushed ${branch} to origin`);
+
+  const existing = openPullRequestFor(branch);
+  if (existing.missing) {
+    console.log(`NOTE: gh not found (set GH_BIN, or install the GitHub CLI): ${branch} is pushed; open its pull request against ${base} yourself`);
+    printContinue(policy);
+    return;
+  }
+  let url = existing.url;
+  if (url) {
+    pass(`Pull request already open: ${url}`);
+  } else {
+    const { title, body } = pullRequestText();
+    const scratch = mkdtempSync(path.join(os.tmpdir(), "harness-pr-"));
+    const bodyFile = path.join(scratch, "body.md");
+    writeFileSync(bodyFile, `${body}${EOL}`, "utf8");
+    const created = runGh(["pr", "create", "--base", base, "--head", branch, "--title", title, "--body-file", bodyFile]);
+    rmSync(scratch, { recursive: true, force: true });
+    if (created.exit !== 0) fail(`pr: gh pr create failed: ${created.stderr || created.stdout}`);
+    url = created.stdout.split(/\r?\n/).filter(Boolean).at(-1);
+    pass(`Opened ${url}`);
+  }
+
+  if (policy.merge !== "auto") {
+    console.log(`Autonomy: merge is "ask" (${policy.source}) — the pull request waits for a person to merge it`);
+  } else {
+    const auto = runGh(["pr", "merge", url, "--auto", "--merge"]);
+    if (auto.exit === 0) {
+      pass("Auto-merge enabled: GitHub merges the pull request when its required checks pass");
+    } else {
+      console.log(`NOTE: GitHub refused auto-merge (${auto.stderr || auto.stdout}); the pull request stays open. Auto-merge needs required checks on ${base} (branch protection) and auto-merge allowed in the repository settings.`);
+    }
+  }
+  printContinue(policy);
+}
+
+// What comes after the pull request: the continue policy, then the next session's prompt
+// (feat-067). Printed on every path that pushed the branch, gh or not.
+function printContinue(policy) {
+  // continue is independent of merge: the merge "ask" path returned before saying it (#122).
+  console.log(policy.continue === "next-feature"
+    ? "Autonomy: continue is next-feature — start the next unblocked planned feature on a branch stacked on this one"
+    : `Autonomy: continue is "ask" (${policy.source}) — stop here and report; a person decides what comes next`);
+  if (!existsSync("feature_list.json")) return;
+  const status = nextFeatureStatus();
+  if (!status.next || status.active) {
+    console.log(nextStatusMessage(status));
+  } else if (policy.continue !== "next-feature") {
+    console.log("For a person: the prompt that starts the next feature's session:");
+    printNextPrompt(status.next);
+  } else if (policy.freshSessionPerFeature) {
+    console.log("Autonomy: freshSessionPerFeature — end this conversation and start the next feature in a new session (a new session or a new chat) with this prompt:");
+    printNextPrompt(status.next);
+  } else {
+    console.log("Autonomy: freshSessionPerFeature is false — start the next feature in this conversation:");
+    printNextPrompt(status.next);
+  }
+}
+
+// ---- One session per feature (feat-067) ---------------------------------------------
+// A long conversation degrades an agent's attention, so each feature starts from a fresh
+// context: npm run next names the next unblocked planned feature and prints the prompt that
+// starts its session; npm run pr ends with the same prompt.
+
+// Startable: planned, and every dependency passing without stale evidence (the brief's
+// "Can start next" uses the same test).
+function featureStartable(feature, byId) {
+  return (feature.dependencies ?? []).every((id) => byId.has(id) && (getFeatureState(byId.get(id)) ?? "planned") === "passing" && !hasStaleEvidence(byId.get(id)));
+}
+
+function nextFeatureStatus() {
+  const { features } = loadFeaturesWithState();
+  const byId = new Map(features.map((feature) => [feature.id, feature]));
+  const stateOf = (feature) => getFeatureState(feature) ?? "planned";
+  const planned = features.filter((feature) => stateOf(feature) === "planned");
+  return {
+    active: features.find((feature) => stateOf(feature) === "active"),
+    next: planned.find((feature) => featureStartable(feature, byId)),
+    // Each waiting feature with the dependencies it still needs; a passing one with stale
+    // evidence says so, since it reads as passing everywhere else.
+    waiting: planned.filter((feature) => !featureStartable(feature, byId)).map((feature) => ({
+      feature,
+      needs: (feature.dependencies ?? []).filter((id) => !featureStartable({ dependencies: [id] }, byId))
+        .map((id) => (byId.has(id) && hasStaleEvidence(byId.get(id)) ? `${id} (passing, stale evidence: re-run verify-feature)` : id)),
+    })),
+  };
+}
+
+// What npm run next says when it has no prompt to print.
+function nextStatusMessage({ active, waiting }) {
+  if (active) return `${active.id} — ${active.name} is active: finish it before starting another feature (WIP=1)`;
+  if (waiting.length) return `No planned feature can start: ${waiting.map(({ feature, needs }) => `${feature.id} (needs ${needs.join(", ")})`).join("; ")}`;
+  return "No planned feature left: the plan is done";
+}
+
+function nextSessionPrompt(feature) {
+  const branch = isGitRepo() ? getCurrentBranch() : "";
+  return [
+    `Work on ${feature.id} — ${feature.name} in this repository, and only on that feature.`,
+    "Read AGENTS.md, run ./init.sh and read the session brief it prints.",
+    ...(branch ? [`Create ${feature.id}'s branch from ${branch}.`] : []),
+    `Then follow the feature cycle for ${feature.id}: clarify, activate, implement, review, verify-feature, npm run pr.`,
+  ].join(" ");
+}
+
+function printNextPrompt(feature) {
+  console.log("--- prompt for the next session ---");
+  console.log(nextSessionPrompt(feature));
+  console.log("--- end of prompt ---");
+}
+
+function printNext() {
+  const status = nextFeatureStatus();
+  if (!status.next || status.active) {
+    console.log(nextStatusMessage(status));
+    return;
+  }
+  console.log(`Next: ${status.next.id} — ${status.next.name}`);
+  printNextPrompt(status.next);
+}
+
+// ---- Opt-in push and commit-message hooks (feat-058, D-068) ------------------------
+// Installed with pre-commit (they live in the same core.hooksPath folder). pre-push refuses a
+// push to the default branch unless HARNESS_ALLOW_DEFAULT_PUSH=1; commit-msg applies the rules
+// in .harness/commit-rules.json, which ship disabled.
+
+const HOOK_FILES = ["pre-commit", "pre-push", "commit-msg"];
+const COMMIT_RULES_PATH = ".harness/commit-rules.json";
+const COMMIT_RULE_KEYS = new Set(["$comment", "enabled", "subjectPattern", "maxSubjectLength", "forbid"]);
+const ZERO_SHA = /^0+$/;
+
+function prePush(remote) {
+  const remoteHead = gitCapture(["symbolic-ref", "--short", `refs/remotes/${remote}/HEAD`]);
+  const defaults = remoteHead ? [remoteHead.slice(remote.length + 1)] : ["master", "main"];
+  const lines = readFileSync(0, "utf8").split(/\r?\n/).filter(Boolean);
+  const hits = [];
+  for (const line of lines) {
+    const [, , remoteRef] = line.split(" ");
+    const branch = remoteRef?.startsWith("refs/heads/") ? remoteRef.slice("refs/heads/".length) : null;
+    if (branch && defaults.includes(branch)) hits.push(branch);
+  }
+  if (hits.length === 0) return;
+  if (process.env.HARNESS_ALLOW_DEFAULT_PUSH === "1") {
+    console.log(`[pre-push] Pushing to ${hits.join(", ")} on ${remote}: allowed by HARNESS_ALLOW_DEFAULT_PUSH=1`);
+    return;
+  }
+  console.error(`[pre-push] Push blocked: ${[...new Set(hits)].join(", ")} is the default branch of ${remote}.`);
+  console.error("[pre-push] Push a feature branch and open a pull request instead. To push anyway, run the push with HARNESS_ALLOW_DEFAULT_PUSH=1.");
+  process.exit(1);
+}
+
+// The rules file, validated; null when it is absent. Lint calls this too.
+function loadCommitRules() {
+  if (!existsSync(COMMIT_RULES_PATH)) return null;
+  let rules;
+  try {
+    rules = readJson(COMMIT_RULES_PATH);
+  } catch (error) {
+    fail(`${COMMIT_RULES_PATH} is not valid JSON: ${error.message}`);
+  }
+  if (!rules || typeof rules !== "object" || Array.isArray(rules)) fail(`${COMMIT_RULES_PATH} must be a JSON object`);
+  const unknown = Object.keys(rules).filter((key) => !COMMIT_RULE_KEYS.has(key));
+  if (unknown.length > 0) fail(`${COMMIT_RULES_PATH} has unknown key(s): ${unknown.join(", ")}`);
+  if (typeof rules.enabled !== "boolean") fail(`${COMMIT_RULES_PATH} enabled must be true or false`);
+  const asRegExp = (source, label) => {
+    if (typeof source !== "string") fail(`${COMMIT_RULES_PATH} ${label} must be a regular expression string`);
+    try {
+      return new RegExp(source);
+    } catch {
+      fail(`${COMMIT_RULES_PATH} ${label} is not a valid regular expression: ${source}`);
+    }
+  };
+  if ("subjectPattern" in rules) asRegExp(rules.subjectPattern, "subjectPattern");
+  if ("maxSubjectLength" in rules && !(Number.isInteger(rules.maxSubjectLength) && rules.maxSubjectLength > 0)) {
+    fail(`${COMMIT_RULES_PATH} maxSubjectLength must be a positive integer`);
+  }
+  if ("forbid" in rules) {
+    if (!Array.isArray(rules.forbid)) fail(`${COMMIT_RULES_PATH} forbid must be an array of regular expression strings`);
+    rules.forbid.forEach((source, index) => asRegExp(source, `forbid[${index}]`));
+  }
+  return rules;
+}
+
+function ensureCommitRules() {
+  const rules = loadCommitRules();
+  if (rules) pass(`${COMMIT_RULES_PATH} is valid (${rules.enabled ? "enabled" : "disabled"})`);
+}
+
+const GIT_GENERATED_SUBJECT = /^(Merge (branch|branches|pull request|remote-tracking branch|tag|commit|lane) |Revert ")/;
+
+function commitMsg(messageFile) {
+  if (!messageFile) fail("usage: node scripts/framework-check.mjs commit-msg <message-file>");
+  const rules = loadCommitRules();
+  if (!rules || !rules.enabled) return;
+  // The hook sees the message before git cleans it up. With `git commit -v` (or commit.verbose)
+  // it ends in a scissors line followed by the staged diff, whose lines are code, not message,
+  // so forbid rules matched the code being committed (#107). Cut there, and drop comment lines
+  // in git's own comment character.
+  const configured = gitCapture(["config", "core.commentChar"]);
+  const comment = configured && configured !== "auto" ? configured : "#";
+  const raw = readFileSync(messageFile, "utf8").split(/\r?\n/);
+  const scissors = raw.findIndex((line) => line.startsWith(comment) && / -+ >8 -+$/.test(line));
+  const lines = (scissors === -1 ? raw : raw.slice(0, scissors)).filter((line) => !line.startsWith(comment));
+  while (lines.length > 0 && lines[0].trim() === "") lines.shift();
+  const subject = lines[0] ?? "";
+  if (GIT_GENERATED_SUBJECT.test(subject)) return;
+  const problems = [];
+  if (rules.subjectPattern !== undefined && !new RegExp(rules.subjectPattern).test(subject)) {
+    problems.push(`subjectPattern ${rules.subjectPattern} does not match the first line: "${subject}"`);
+  }
+  if (rules.maxSubjectLength !== undefined && subject.length > rules.maxSubjectLength) {
+    problems.push(`maxSubjectLength ${rules.maxSubjectLength}: the first line has ${subject.length} characters: "${subject}"`);
+  }
+  for (const source of rules.forbid ?? []) {
+    const pattern = new RegExp(source);
+    const line = lines.find((entry) => pattern.test(entry));
+    if (line !== undefined) problems.push(`forbid ${source} matches the line: "${line}"`);
+  }
+  if (problems.length === 0) return;
+  console.error(`[commit-msg] Commit blocked by ${COMMIT_RULES_PATH}:`);
+  for (const problem of problems) console.error(`[commit-msg]   ${problem}`);
+  console.error("[commit-msg] Your message is kept in .git/COMMIT_EDITMSG: fix it and commit again.");
+  process.exit(1);
+}
+
 // core.hooksPath relative to the top of the working tree, where git runs hooks from.
 function harnessHooksPath() {
   const prefix = gitCapture(["rev-parse", "--show-prefix"]);
@@ -1717,8 +2695,9 @@ function harnessHooksPath() {
 
 function hooksInstall() {
   const target = harnessHooksPath();
-  const hook = `${HOOKS_DIR}/pre-commit`;
-  if (!existsSync(hook)) fail(`hooks-install: ${hook} is missing — restore it with harness-upgrade`);
+  const hooks = HOOK_FILES.map((name) => `${HOOKS_DIR}/${name}`);
+  const missing = hooks.filter((hook) => !existsSync(hook));
+  if (missing.length > 0) fail(`hooks-install: ${missing.join(", ")} missing — restore with harness-upgrade`);
   const chain = `call the harness hook from yours instead: add the line  "${target}/pre-commit" || exit 1  to your pre-commit hook`;
   const current = gitCapture(["config", "--get", "core.hooksPath"]);
   if (current === target) {
@@ -1735,10 +2714,10 @@ function hooksInstall() {
   if (own.length > 0) {
     fail(`hooks-install: ${defaultDir} has hooks of your own (${own.join(", ")}) that core.hooksPath would switch off. To keep them, ${chain}`);
   }
-  chmodSync(hook, 0o755); // git skips a hook that is not executable on Linux and macOS
+  for (const hook of hooks) chmodSync(hook, 0o755); // git skips a hook that is not executable on Linux and macOS
   const set = spawnSync("git", ["config", "--local", "core.hooksPath", target], { encoding: "utf8" });
   if (set.error || (set.status ?? 1) !== 0) fail(`hooks-install: git config failed: ${set.stderr ?? set.error}`);
-  pass(`Installed the pre-commit hook: core.hooksPath = ${target}; every commit now runs npm run lint and npm run check-arch. Remove it with npm run hooks-uninstall`);
+  pass(`Installed the harness hooks: core.hooksPath = ${target}; every commit now runs npm run lint and npm run check-arch and the rules in ${COMMIT_RULES_PATH} (when enabled), and a push to the default branch is refused. Remove them with npm run hooks-uninstall`);
 }
 
 function hooksUninstall() {
@@ -1759,11 +2738,13 @@ function hooksUninstall() {
 // Files the harness itself writes during a feature cycle (activate, verify-feature,
 // session traces, progress notes). They may be uncommitted when verify-feature runs:
 // they record the verification, they are not what is being verified (feat-030, D-041).
+// A review file (feat-066) records a review of the code, so it is bookkeeping too.
 const BOOKKEEPING_PATHS = [
   ".harness/state/",
   ".harness/logs/",
   ".harness/traces/",
   ".harness/trails/",
+  ".harness/reviews/",
   "progress/",
   "PROGRESS.md",
   "progress.md",
@@ -1895,9 +2876,410 @@ function warnStaleEvidence() {
   }
 }
 
-function verifyFeature(featureId, { allowDirty = false } = {}) {
+// ---- Evidence matches the commit a pull request merges (feat-055, D-065) ---------------
+// verify-feature binds evidence to a commit, but nothing stopped code from changing after it.
+// evidence-check runs at the pull request: every feature that became passing on the branch must
+// have evidence for a commit after which the branch changed only bookkeeping.
+
+// After the gate, AGENTS.md requires README.md and the quality document to change too.
+const POST_GATE_PATHS = ["README.md", "docs/quality-document.md"];
+
+function isEvidenceBookkeeping(file) {
+  return isBookkeepingPath(file) || POST_GATE_PATHS.includes(file);
+}
+
+const DEFAULT_BASE_REFS = ["origin/HEAD", "origin/master", "origin/main", "master", "main"];
+
+// The merge-base of HEAD with the first default-branch ref that exists, or null.
+function findDefaultBase() {
+  for (const ref of DEFAULT_BASE_REFS) {
+    if (gitCapture(["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]) === null) continue;
+    const base = gitCapture(["merge-base", ref, "HEAD"]);
+    if (base) return { ref, base };
+  }
+  return null;
+}
+
+function resolveEvidenceBase(explicitBase) {
+  const candidates = explicitBase ? [explicitBase] : DEFAULT_BASE_REFS;
+  for (const ref of candidates) {
+    if (gitCapture(["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]) === null) continue;
+    const base = gitCapture(["merge-base", ref, "HEAD"]);
+    if (base) return { ref, base };
+    if (explicitBase) fail(`evidence-check: ${ref} shares no history with HEAD — fetch full history (fetch-depth: 0 in CI)`);
+  }
+  if (explicitBase) fail(`evidence-check: base ${explicitBase} is not a commit in this repository`);
+  fail("evidence-check: cannot find the base branch (tried origin/HEAD, origin/master, origin/main, master, main) — pass --base <ref>");
+}
+
+// A feature's state at a commit, read from its shard there; no shard means planned.
+function featureStateAtCommit(commit, featureId) {
+  const content = gitCapture(["show", `${commit}:./${featureStateDir}/${featureId}.json`]);
+  if (content === null) return "planned";
+  try {
+    return getFeatureState(JSON.parse(content)) ?? "planned";
+  } catch {
+    return "planned";
+  }
+}
+
+// Files touched by the branch's own commits after `commit`: non-merge commits reachable from
+// HEAD but not from `commit` nor the base. Merging the base in, and the merge commit a pull
+// request's CI checks out, bring no change of the branch's own — but a merge commit can hold
+// changes made by hand (conflict resolution, merge --no-commit plus edits), which --no-merges
+// missed (#124). --remerge-diff lists exactly those: what differs from git's automatic merge.
+// Paths come unquoted (core.quotePath=false), so a non-ASCII bookkeeping file is matched as itself.
+function filesChangedAfter(commit, base) {
+  const range = ["--name-only", "--relative", "--format=", `${commit}..HEAD`, `^${base}`];
+  const output = gitCapture(["-c", "core.quotePath=false", "log", "--no-merges", ...range]);
+  if (output === null) return null;
+  let merged = gitCapture(["-c", "core.quotePath=false", "log", "--merges", "--remerge-diff", ...range]);
+  if (merged === null) {
+    console.log("NOTE: this git has no --remerge-diff (git 2.36+): changes made inside merge commits are not checked");
+    merged = "";
+  }
+  return [...new Set(`${output}\n${merged}`.split(/\r?\n/).map((line) => line.trim()).filter(Boolean))].sort();
+}
+
+function evidenceCheck(args) {
+  let explicitBase = null;
+  for (let index = 0; index < args.length; index += 1) {
+    if (args[index] === "--base") {
+      explicitBase = args[index + 1];
+      if (!explicitBase) fail("evidence-check --base requires a ref");
+      index += 1;
+    } else {
+      fail(`unknown evidence-check option ${args[index]} (expected --base <ref>)`);
+    }
+  }
+  if (gitCapture(["rev-parse", "--show-prefix"]) === null) fail("evidence-check needs a git repository");
+  const { ref, base } = resolveEvidenceBase(explicitBase);
+  const { features } = loadFeaturesWithState();
+  const newlyPassing = features.filter(
+    (feature) => getFeatureState(feature) === "passing" && featureStateAtCommit(base, feature.id) !== "passing",
+  );
+  console.log(`Base: ${ref} (merge-base ${base.slice(0, 7)})`);
+  if (newlyPassing.length === 0) {
+    pass("No feature became passing on this branch — nothing to check");
+    return;
+  }
+  const problems = [];
+  for (const feature of newlyPassing) {
+    const evidence = parseEvidence(feature);
+    const rerun = `rerun npm run verify-feature -- ${feature.id} on a committed tree`;
+    if (!evidence || typeof evidence.commit !== "string" || evidence.bound !== true) {
+      problems.push(`${feature.id}: its evidence is not bound to a commit (recorded outside git or with --allow-dirty) — ${rerun}`);
+      continue;
+    }
+    const known = gitCapture(["rev-parse", "--verify", "--quiet", `${evidence.commit}^{commit}`]);
+    if (known === null || spawnSync("git", ["merge-base", "--is-ancestor", known, "HEAD"]).status !== 0) {
+      problems.push(`${feature.id}: evidence commit ${evidence.commit} is not an ancestor of HEAD — ${rerun}`);
+      continue;
+    }
+    const changed = filesChangedAfter(known, base);
+    if (changed === null) fail(`evidence-check: git log failed for ${feature.id}`);
+    const code = changed.filter((file) => !isEvidenceBookkeeping(file));
+    if (code.length > 0) {
+      problems.push(
+        `${feature.id}: changed after its evidence commit ${evidence.commit} — ${rerun}:\n${code.map((file) => `         ${file}`).join("\n")}`,
+      );
+    }
+    // The review the gate checked is committed with the feature, still settled (feat-066).
+    // Evidence from before feat-066 has no review field; review: skipped was a person's call.
+    if (evidence.review && typeof evidence.review === "object") {
+      const file = reviewPath(feature.id);
+      const text = gitCapture(["show", `HEAD:./${file}`]);
+      const unsettled = text === null ? null : unsettledReview(file, parseReview(text));
+      if (text === null) problems.push(`${feature.id}: ${file} is not committed — commit the review with the feature`);
+      else if (unsettled) problems.push(`${feature.id}: ${unsettled.map((line) => line.trim()).join(" ")}`);
+    }
+  }
+  if (problems.length > 0) {
+    fail(`evidence does not match the code this branch merges:\n       ${problems.join("\n       ")}`);
+  }
+  pass(`Evidence matches the merged code for ${newlyPassing.map((feature) => feature.id).join(", ")}`);
+}
+
+// ---- An independent review in a fresh context (feat-066, D-075) -----------------------
+// The agent that wrote a change used to review it too, so its blind spots went through the gate.
+// A context that did not write the change (a fresh session, a subagent, a person) reads the
+// brief npm run review prints and writes .harness/reviews/<id>.md; lint checks the file's shape
+// and verify-feature refuses a feature without one, or with a finding still open.
+
+const REVIEW_DIR = ".harness/reviews";
+const REVIEWER_KINDS = ["fresh session", "subagent", "person"];
+const REVIEW_FORMAT = [
+  "Reviewer: <fresh session|subagent|person>",
+  "",
+  "## Findings",
+  "",
+  "- [open] <file:line — what is wrong and why>",
+  "(or the single line: none)",
+];
+
+function reviewPath(featureId) {
+  return `${REVIEW_DIR}/${featureId}.md`;
+}
+
+// A review file's reviewer, its findings ({ status, commit, reason, text, line }) and the shape
+// problems that make it invalid. Findings are the list items of its "## Findings" section (any
+// marker, any indent: a list item never escapes the check), each marked exactly [fixed <commit>],
+// [accepted: <reason>] or [open]; a section with no items is the single line none.
+function parseReview(text) {
+  const lines = normalizeEol(text).split("\n");
+  const problems = [];
+  const reviewerLine = lines.find((line) => /^Reviewer:/i.test(line));
+  const reviewerValue = reviewerLine ? reviewerLine.slice("Reviewer:".length).trim().toLowerCase() : "";
+  // The kind alone, or followed by free text after a dash: "person — the maintainer".
+  const reviewer = REVIEWER_KINDS.find((kind) => reviewerValue === kind || new RegExp(`^${kind}\\s+[—–-]\\s`).test(reviewerValue)) ?? null;
+  if (!reviewerLine) problems.push(`no "Reviewer: <${REVIEWER_KINDS.join("|")}>" line`);
+  else if (!reviewer) problems.push(`reviewer "${reviewerLine.slice("Reviewer:".length).trim()}" is not one of: ${REVIEWER_KINDS.join(", ")}`);
+
+  const start = lines.findIndex((line) => /^##\s+Findings\s*$/i.test(line));
+  const findings = [];
+  if (start === -1) {
+    problems.push('no "## Findings" section');
+    return { reviewer, findings, problems };
+  }
+  let end = lines.findIndex((line, index) => index > start && /^#{1,2}\s/.test(line));
+  if (end === -1) end = lines.length;
+  let noneLine = 0;
+  for (let index = start + 1; index < end; index += 1) {
+    const item = lines[index].match(/^\s*(?:[-*+]|\d+[.)])\s+(.*)$/);
+    const content = (item ? item[1] : lines[index]).trim();
+    if (/^none\.?$/i.test(content)) {
+      noneLine = index + 1;
+      continue;
+    }
+    if (!item) continue; // blank lines, prose and continuation lines that are not list items
+    const fixed = content.match(/^\[fixed\s+([^\]\s]+)\]\s*(.*)$/i);
+    const accepted = content.match(/^\[accepted:\s*([^\]]*)\]\s*(.*)$/i);
+    const open = content.match(/^\[open\]\s*(.*)$/i);
+    const finding = { line: index + 1 };
+    if (fixed) {
+      Object.assign(finding, { status: "fixed", commit: fixed[1], text: fixed[2].trim() });
+      if (!/^[0-9a-f]{7,40}$/i.test(fixed[1])) problems.push(`line ${index + 1}: [fixed] needs the commit that fixed it, as [fixed <commit>]`);
+    } else if (accepted) {
+      Object.assign(finding, { status: "accepted", reason: accepted[1].trim(), text: accepted[2].trim() });
+      if (!finding.reason) problems.push(`line ${index + 1}: [accepted] needs the reason, as [accepted: <reason>]`);
+    } else if (open) {
+      Object.assign(finding, { status: "open", text: open[1].trim() });
+    } else if (/^\[fixed\]/i.test(content)) {
+      problems.push(`line ${index + 1}: [fixed] needs the commit that fixed it, as [fixed <commit>]`);
+      continue;
+    } else if (/^\[accepted\b/i.test(content)) {
+      problems.push(`line ${index + 1}: [accepted] needs the reason, as [accepted: <reason>]`);
+      continue;
+    } else {
+      problems.push(`line ${index + 1}: a finding starts with [fixed <commit>], [accepted: <reason>] or [open]`);
+      continue;
+    }
+    findings.push(finding);
+  }
+  if (noneLine && findings.length > 0) problems.push(`line ${noneLine}: none stands alone; a review with findings does not also say none`);
+  if (findings.length === 0 && !noneLine && !problems.some((problem) => problem.startsWith("line "))) problems.push('"## Findings" lists no finding: list them, or write the single line none');
+  return { reviewer, findings, problems };
+}
+
+// Lint: every review file has the shape verify-feature reads, and names a declared feature.
+function ensureReviewFiles() {
+  if (!existsSync(REVIEW_DIR)) return;
+  const declared = new Set((loadFeatures().features ?? []).map((feature) => feature.id));
+  const files = readdirSync(REVIEW_DIR).filter((name) => name.endsWith(".md")).sort();
+  const problems = [];
+  for (const name of files) {
+    const file = `${REVIEW_DIR}/${name}`;
+    if (!declared.has(name.slice(0, -3))) problems.push(`${file}: ${name.slice(0, -3)} is not a feature declared in feature_list.json`);
+    for (const problem of parseReview(readText(file)).problems) problems.push(`${file}: ${problem}`);
+  }
+  if (problems.length > 0) fail(`review files are malformed:\n       ${problems.join("\n       ")}`);
+  if (files.length > 0) pass(`Review files are well-formed (${files.length})`);
+}
+
+// The feature's review as the gate reads it, and why it refuses (lines to print) or null.
+function reviewGate(featureId) {
+  const file = reviewPath(featureId);
+  if (!existsSync(file)) return { problem: [`${file} is missing — ${featureId} has not been reviewed by a context that did not write it`], review: null };
+  const review = parseReview(readText(file));
+  return { problem: unsettledReview(file, review), review };
+}
+
+// Why a parsed review does not let its feature pass (malformed, an open finding, a fixed commit
+// that does not exist), as lines to print, or null when every finding is settled.
+function unsettledReview(file, review) {
+  if (review.problems.length > 0) return [`${file} is not a valid review:`, ...review.problems.map((problem) => `  ${problem}`)];
+  const inGit = isGitRepo();
+  const unresolved = review.findings.filter((finding) => {
+    if (finding.status === "open") return true;
+    return finding.status === "fixed" && inGit && gitCapture(["rev-parse", "--verify", "--quiet", `${finding.commit}^{commit}`]) === null;
+  });
+  if (unresolved.length === 0) return null;
+  return [
+    `${file} has ${unresolved.length} open finding(s) — mark each [fixed <commit>] or [accepted: <reason>]:`,
+    ...unresolved.map((finding) => `  line ${finding.line}: ${finding.text}${finding.status === "fixed" ? ` (fixed in ${finding.commit}, which is not a commit in this repository)` : ""}`),
+  ];
+}
+
+function sectionOf(markdown, heading) {
+  const lines = normalizeEol(markdown).split("\n");
+  const start = lines.findIndex((line) => line.trim() === `## ${heading}`);
+  if (start === -1) return null;
+  const end = lines.findIndex((line, index) => index > start && /^##\s/.test(line));
+  return lines.slice(start + 1, end === -1 ? lines.length : end).join("\n").trim();
+}
+
+// npm run review -- <id>: everything a reviewer who did not write the change needs, and nothing
+// from the author's conversation.
+function reviewBrief(featureId) {
+  if (!featureId || featureId.startsWith("--")) fail("usage: node scripts/framework-check.mjs review <feature-id>");
+  const { features } = loadFeaturesWithState();
+  const feature = features.find((item) => item.id === featureId);
+  if (!feature) fail(`feature ${featureId} not found in feature_list.json`);
+  const file = reviewPath(featureId);
+  const out = [
+    `=== Review brief: ${feature.id} — ${feature.name ?? ""} (${getFeatureState(feature) ?? "planned"}) ===`,
+    "You review a change you did not write. Work from this brief and the repository only: the",
+    "author's conversation is not part of the review. Assume the change is wrong until the evidence",
+    "says otherwise.",
+    "",
+    "## Declared behavior",
+    feature.behavior ?? "",
+    "",
+    "## Verification",
+    feature.verification ?? "",
+    "",
+    "## Clarifications",
+  ];
+  const recorded = feature.clarifications;
+  if (Array.isArray(recorded)) {
+    for (const entry of recorded) out.push(`- Q: ${entry.question}`, `  A: ${entry.answer} (source: ${entry.source})`);
+  } else if (recorded === "skipped") {
+    out.push("skipped — activated with --skip-clarify; its questions were never answered");
+  } else {
+    out.push(recorded === "none" ? "none — nothing was open" : "nothing recorded");
+  }
+  out.push("", "## Checklist (skills/review/SKILL.md)");
+  const skillFile = "skills/review/SKILL.md";
+  const checklist = existsSync(skillFile) ? sectionOf(readText(skillFile), "Quick Reference") : null;
+  out.push(checklist ?? `${skillFile} ${existsSync(skillFile) ? "has no Quick Reference section" : "is missing"}`);
+  out.push(
+    "",
+    "## Write the review",
+    `Write it to ${file}:`,
+    "",
+    ...REVIEW_FORMAT.map((line) => (line ? `    ${line}` : "")),
+    "",
+    "Mark every finding [open]. The author fixes or accepts each one and marks it [fixed <commit>] or",
+    `[accepted: <reason>]; verify-feature refuses ${featureId} while ${file} is missing or a finding is open.`,
+    "",
+  );
+  const inGit = isGitRepo();
+  const uncommitted = inGit ? (uncommittedCodePaths() ?? []) : [];
+  if (uncommitted.length > 0) {
+    out.push(`NOTE: ${uncommitted.length} uncommitted change(s) are not in the diff below; the author commits them before the review:`);
+    for (const changed of uncommitted) out.push(`  ${changed}`);
+    out.push("");
+  }
+  const found = inGit ? findDefaultBase() : null;
+  if (!found) {
+    out.push("## Diff", inGit ? "No default-branch base found (origin/HEAD, origin/master, origin/main, master, main): no diff to show." : "Not a git repository: no diff to show.");
+  } else {
+    const diff = spawnSync("git", ["diff", "--relative", `${found.base}..HEAD`], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+    if (diff.error || (diff.status ?? 1) !== 0) fail(`review: git diff failed: ${(diff.stderr ?? diff.error?.message ?? "").trim()}`);
+    out.push(`## Diff (git diff ${found.base.slice(0, 7)}..HEAD — the merge-base with ${found.ref})`);
+    out.push((diff.stdout ?? "").trimEnd() || "(no committed changes since the merge-base)");
+  }
+  console.log(out.join(EOL));
+}
+
+// ---- Checks scoped to what the change touched (feat-056, D-066) -----------------------
+// `npm run check` is this runner mode; the full chain lives in the check-full script. A change
+// that touches only documentation runs lint (which validates the README, AGENTS.md rules,
+// command surfaces and progress log) and reports every other step as SKIP, never as PASS.
+
+function isDocumentationPath(file) {
+  if (file.startsWith("docs/")) return true;
+  return file.endsWith(".md") && !file.startsWith("skills/") && !file.startsWith("templates/");
+}
+
+// Changed files relative to the current directory: the branch's diff from its merge-base with
+// the default branch, plus uncommitted and untracked files. null when no base can be found.
+function changedFilesForScope() {
+  if (gitCapture(["rev-parse", "--show-prefix"]) === null) return null;
+  const found = findDefaultBase();
+  if (!found) return null;
+  const committed = gitCapture(["diff", "--name-only", "--relative", `${found.base}..HEAD`]);
+  const working = gitCapture(["diff", "--name-only", "--relative", "HEAD"]);
+  const untracked = gitCapture(["ls-files", "--others", "--exclude-standard"]);
+  if (committed === null || working === null || untracked === null) return null;
+  const files = [committed, working, untracked].flatMap((text) => text.split(/\r?\n/)).map((line) => line.trim()).filter(Boolean);
+  return { ref: found.ref, files: [...new Set(files)].sort() };
+}
+
+// The steps of check-full when it is a plain `&&` chain of `npm run` steps, else null.
+function checkFullSteps() {
+  let script;
+  try {
+    script = readJson("package.json").scripts?.["check-full"];
+  } catch {
+    return null;
+  }
+  if (typeof script !== "string" || /\|\||;|\||[<>`$]/.test(script)) return null;
+  const steps = script.split("&&").map((step) => step.trim());
+  return steps.every((step) => /^npm run [\w:-]+$/.test(step)) ? steps : null;
+}
+
+function runNpmScript(command) {
+  const result = spawnSync(command, { stdio: "inherit", shell: true });
+  return result.error ? 1 : (result.status ?? 1);
+}
+
+function scopedCheck(args) {
+  const unknown = args.filter((arg) => arg !== "--full");
+  if (unknown.length > 0) fail(`unknown check option ${unknown[0]} (expected --full)`);
+  if (!existsSync("package.json") || typeof readJson("package.json").scripts?.["check-full"] !== "string") {
+    fail('check needs a "check-full" script in package.json holding the full chain (see docs/USAGE.md)');
+  }
+  let reason = null;
+  if (args.includes("--full")) reason = "--full";
+  else if (process.env.HARNESS_CHECK_FULL === "1") reason = "HARNESS_CHECK_FULL=1";
+  const steps = checkFullSteps();
+  const scope = reason ? null : changedFilesForScope();
+  if (!reason) {
+    if (!scope) reason = "no default-branch base to compare with";
+    else if (scope.files.length === 0) reason = "no changed files";
+    else if (!scope.files.every(isDocumentationPath)) reason = `${scope.files.filter((file) => !isDocumentationPath(file)).length} non-documentation file(s) changed`;
+    else if (!steps || !steps.includes("npm run lint")) reason = "check-full is not a plain chain of npm run steps with npm run lint";
+  }
+  if (reason) {
+    console.log(`=== check scope: full (${reason}) — running npm run check-full ===`);
+    process.exit(runNpmScript("npm run check-full"));
+  }
+  const skipped = steps.filter((step) => step !== "npm run lint");
+  console.log(`=== check scope: docs-only change (${scope.files.length} file(s) against ${scope.ref}) — running npm run lint; ${skipped.length} other step(s) SKIP ===`);
+  const status = runNpmScript("npm run lint");
+  if (status !== 0) process.exit(status);
+  for (const step of skipped) console.log(`[SKIP] ${step} — docs-only change (not verified)`);
+  console.log(`=== check: lint passed; ${skipped.length} step(s) skipped for a docs-only change and not verified — npm run check -- --full runs them ===`);
+}
+
+// The framework's own workflow and the one it ships run evidence-check on pull requests
+// (feat-055). Only checked here: an adopter's ci.yml is theirs and never rewritten.
+function ensureCiRunsEvidenceCheck() {
+  if (!isFrameworkRepository()) return;
+  for (const file of [".github/workflows/ci.yml", "templates/ci.yml"]) {
+    if (!existsSync(file)) fail(`${file} is missing`);
+    const text = readText(file);
+    if (!/^\s*pull_request\s*:/m.test(text)) fail(`${file} must run on pull_request`);
+    if (!/npm run evidence-check\b/.test(text)) fail(`${file} must run npm run evidence-check on pull requests`);
+    if (!/fetch-depth:\s*0\b/.test(text)) fail(`${file} must check out full history (fetch-depth: 0) for evidence-check`);
+  }
+  pass("CI workflows run evidence-check on pull requests");
+}
+
+function verifyFeature(featureId, { allowDirty = false, skipReview = false } = {}) {
   if (!featureId) {
-    fail("usage: node scripts/framework-check.mjs verify-feature <feature-id> [--allow-dirty]");
+    fail("usage: node scripts/framework-check.mjs verify-feature <feature-id> [--allow-dirty] [--skip-review]");
   }
 
   console.log(`=== Verifying feature: ${featureId} ===`);
@@ -1912,6 +3294,15 @@ function verifyFeature(featureId, { allowDirty = false } = {}) {
 
   console.log(`Feature: ${feature.name}`);
   console.log("");
+
+  // With no layers the loop below never runs and nothing is verified, yet "passing" was recorded (#109).
+  if (!Array.isArray(feature.layers) || feature.layers.length === 0) {
+    console.log(`[FAIL] Feature ${featureId} declares no verification layers — nothing to verify`);
+    console.log("Declare at least one layer for it in feature_list.json (npm run typecheck checks the shape).");
+    console.log("");
+    console.log(`=== Feature ${featureId}: VERIFICATION FAILED ===`);
+    process.exit(1);
+  }
 
   const unmet = (feature.dependencies ?? []).filter((dependencyId) => {
     const dependency = features.find((item) => item.id === dependencyId);
@@ -1935,6 +3326,21 @@ function verifyFeature(featureId, { allowDirty = false } = {}) {
     process.exit(1);
   }
 
+  // A context that did not write the change reviewed it (feat-066, D-075).
+  // The parsed review is kept for the evidence: a layer may rewrite the bookkeeping file later.
+  const { problem: reviewProblem, review: checkedReview } = skipReview ? { problem: null, review: null } : reviewGate(featureId);
+  if (reviewProblem) {
+    console.log(`[FAIL] ${reviewProblem[0]}`);
+    for (const line of reviewProblem.slice(1)) console.log(`       ${line}`);
+    console.log("");
+    console.log(`Get a review from a context that did not write the change: run npm run review -- ${featureId} and give`);
+    console.log(`its output to a fresh session, a subagent or a person, who writes ${reviewPath(featureId)}.`);
+    console.log(`A person may pass the gate without one: verify-feature ${featureId} --skip-review (recorded as review: skipped).`);
+    console.log("");
+    console.log(`=== Feature ${featureId}: VERIFICATION FAILED ===`);
+    process.exit(1);
+  }
+
   // Evidence names a commit, so the commit must hold the code that passed (feat-030, D-041).
   const uncommittedBefore = uncommittedCodePaths();
   if (uncommittedBefore === null) {
@@ -1953,6 +3359,9 @@ function verifyFeature(featureId, { allowDirty = false } = {}) {
     process.exit(1);
   }
 
+  // The commit the layers test. Read after them, a commit made meanwhile (by a layer, or from
+  // another terminal) would be named in the evidence though no layer tested it (#106).
+  const headBefore = uncommittedBefore === null ? null : gitCapture(["rev-parse", "HEAD"]);
   const skippedLayers = [];
   const layerResults = [];
   const logDir = verificationLogDir(featureId);
@@ -1965,10 +3374,16 @@ function verifyFeature(featureId, { allowDirty = false } = {}) {
     // and a pass can be audited; the evidence names the log, the command and the duration.
     const logFile = `${logDir}/${String(index + 1).padStart(2, "0")}-${slugify(layer.label)}.log`;
     const started = Date.now();
+    // A gate never scopes: a Layer 3 of npm run check runs every step (feat-056). And a gate
+    // started from inside a `node --test` run must not pass on its NODE_TEST_CONTEXT, which
+    // makes every `node --test` a layer runs skip its files and exit 0 (#101).
+    const layerEnv = { ...process.env, HARNESS_CHECK_FULL: "1" };
+    delete layerEnv.NODE_TEST_CONTEXT;
     const run = spawnSync(layer.cmd, {
       encoding: "utf8",
       stdio: ["inherit", "pipe", "pipe"],
       shell: true,
+      env: layerEnv,
       maxBuffer: 256 * 1024 * 1024,
     });
     const durationMs = Date.now() - started;
@@ -2043,6 +3458,15 @@ function verifyFeature(featureId, { allowDirty = false } = {}) {
     }
   }
 
+  const headAfter = uncommittedBefore === null ? null : gitCapture(["rev-parse", "HEAD"]);
+  if (headBefore !== headAfter) {
+    console.log(`[FAIL] HEAD moved from ${headBefore?.slice(0, 7) ?? "nothing"} to ${headAfter?.slice(0, 7) ?? "nothing"} while the layers ran — the evidence would name a commit no layer tested`);
+    console.log("Stop committing while the gate runs (or keep layers from committing), then re-run verify-feature.");
+    console.log("");
+    console.log(`=== Feature ${featureId}: VERIFICATION FAILED ===`);
+    process.exit(1);
+  }
+
   // A layer that writes files (a formatter, a generated file, a coverage report that is not
   // ignored) leaves a tree the recorded commit does not contain.
   const uncommittedAfter = uncommittedBefore === null ? null : uncommittedCodePaths();
@@ -2081,7 +3505,9 @@ function verifyFeature(featureId, { allowDirty = false } = {}) {
     bound,
     checksHash: featureChecksHash(feature),
     layers: layerResults,
+    review: skipReview ? "skipped" : { file: reviewPath(featureId), reviewer: checkedReview.reviewer },
   });
+  if (skipReview) console.log("Note: no fresh-context review — evidence records review: skipped (--skip-review), and the session brief shows it");
   recordFeaturePass(featureId, evidence);
   console.log(`Evidence recorded in ${featureStatePath(featureId)}`);
   // The trail the end-of-session steps ask for, written by the gate itself: across five
@@ -2175,6 +3601,21 @@ function isGitRepo() {
   }
 }
 
+// Git's file lists outgrow the 1 MiB child-output default in large repositories, and the
+// overflow (ENOBUFS) used to read as "not a git repository", so checks passed unchecked (#94).
+const GIT_MAX_BUFFER = 256 * 1024 * 1024;
+
+// Tracked paths, unquoted (-z), or null outside a git repository. Any other failure throws:
+// a listing that could not be read must never look like an empty one.
+function listTrackedFiles() {
+  if (!isGitRepo()) return null;
+  const listed = spawnSync("git", ["ls-files", "-z"], { encoding: "utf8", maxBuffer: GIT_MAX_BUFFER });
+  if (listed.error || (listed.status ?? 1) !== 0) {
+    throw new Error(`git ls-files failed: ${listed.error?.message ?? (listed.stderr ?? "").trim()}`);
+  }
+  return listed.stdout.split("\0").filter(Boolean);
+}
+
 // ---- Worktree lanes (feat-010, D-017) -----------------------------------
 // A lane is a sibling git worktree checked out on branch `lane/<feature-id>`.
 // Git's own branch-checkout exclusivity — a branch can only be checked out
@@ -2183,7 +3624,7 @@ function isGitRepo() {
 // so worktree paths containing spaces are never reinterpreted.
 
 function gitCapture(args) {
-  const result = spawnSync("git", args, { encoding: "utf8" });
+  const result = spawnSync("git", args, { encoding: "utf8", maxBuffer: GIT_MAX_BUFFER });
   if (result.error || (result.status ?? 1) !== 0) {
     return null;
   }
@@ -2250,6 +3691,160 @@ function laneWorktreePath(featureId) {
   return path.join(path.dirname(root), `${path.basename(root)}-lane-${featureId}`);
 }
 
+// The harness's directory inside a worktree: the worktree root plus the harness's path in the
+// repository, which is not empty when the harness sits in a subdirectory (a monorepo package).
+// The lane's state shard and .env.lane belong there, not at the worktree root (#105).
+function laneHarnessDir(worktreeDir) {
+  return path.join(worktreeDir, gitCapture(["rev-parse", "--show-prefix"]) ?? "");
+}
+
+// ---- Lanes get their own ports and environment (feat-057, D-067) ----------------------
+// Each lane reserves a block of ports in a registry in the repository's common git directory,
+// which every worktree of the clone shares and which is never committed. The lane's .env.lane
+// tells its dev server and database which ports and suffix are its own.
+
+const LANE_PORT_BLOCK = 10;
+const DEFAULT_LANE_PORT_BASE = 4100;
+const LANE_ENV_FILE = ".env.lane";
+
+function laneCommonDir() {
+  const dir = gitCapture(["rev-parse", "--git-common-dir"]);
+  if (!dir) fail("not a git repository — worktree lanes require git");
+  return path.resolve(dir);
+}
+
+function lanePortBase() {
+  if (!existsSync(".harness/manifest.json")) return DEFAULT_LANE_PORT_BASE;
+  const base = readJson(".harness/manifest.json").lanePortBase;
+  return base === undefined ? DEFAULT_LANE_PORT_BASE : base;
+}
+
+function laneRegistryPath() {
+  return path.join(laneCommonDir(), "harness-lane-ports.json");
+}
+
+// { "<feature-id>": <first port> }; a missing file is an empty registry. An unreadable one is
+// empty too, but says so: it forgets every reservation (#123).
+function readLaneRegistry() {
+  const file = laneRegistryPath();
+  if (!existsSync(file)) return {};
+  try {
+    const registry = JSON.parse(readFileSync(file, "utf8"));
+    if (registry && typeof registry === "object" && !Array.isArray(registry)) return registry;
+  } catch {
+    // reported below
+  }
+  console.log(`[WARN] ${file} is not a valid lane port registry — starting from an empty one; running lanes may need new ports`);
+  return {};
+}
+
+// Written whole or not at all: a torn write left a registry that read as empty (#123).
+function writeLaneRegistry(registry) {
+  writeFileAtomic(laneRegistryPath(), `${JSON.stringify(registry, null, 2)}${EOL}`);
+}
+
+// Two lane-new runs at once (parallel agents) read the same registry and could take the same
+// block, so a read-modify-write of the registry holds a lock file beside it (#123). A lock
+// older than a minute is left over from a killed run and is taken over.
+function withLaneRegistryLock(action) {
+  const lock = `${laneRegistryPath()}.lock`;
+  const deadline = Date.now() + 10000;
+  let fd;
+  for (;;) {
+    try {
+      fd = openSync(lock, "wx");
+      break;
+    } catch (error) {
+      if (error.code !== "EEXIST") throw error;
+      try {
+        if (Date.now() - statSync(lock).mtimeMs > 60000) rmSync(lock, { force: true });
+      } catch {
+        // released meanwhile
+      }
+      if (Date.now() > deadline) fail(`lane port registry is locked by another lane command (${lock}); retry, or delete the lock if no lane command is running`);
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+    }
+  }
+  try {
+    return action();
+  } finally {
+    closeSync(fd);
+    rmSync(lock, { force: true });
+  }
+}
+
+// Reserves (or returns the held) port block for a lane, first releasing blocks whose lane
+// branch no longer exists. A block never overlaps another lane's.
+function reserveLanePorts(featureId) {
+  return withLaneRegistryLock(() => reserveLanePortsLocked(featureId));
+}
+
+function reserveLanePortsLocked(featureId) {
+  const registry = readLaneRegistry();
+  for (const id of Object.keys(registry)) {
+    if (id !== featureId && !branchExists(laneBranchName(id))) delete registry[id];
+  }
+  if (!Number.isInteger(registry[featureId])) {
+    const held = Object.entries(registry).filter(([id]) => id !== featureId).map(([, port]) => port);
+    let candidate = lanePortBase();
+    while (held.some((port) => Math.abs(port - candidate) < LANE_PORT_BLOCK)) candidate += LANE_PORT_BLOCK;
+    if (candidate + LANE_PORT_BLOCK - 1 > 65535) fail("no free lane port block left below 65535 — drop or land a lane first");
+    registry[featureId] = candidate;
+  }
+  writeLaneRegistry(registry);
+  return registry[featureId];
+}
+
+function releaseLanePorts(featureId) {
+  withLaneRegistryLock(() => {
+    const registry = readLaneRegistry();
+    if (!(featureId in registry)) return;
+    const port = registry[featureId];
+    delete registry[featureId];
+    writeLaneRegistry(registry);
+    console.log(`Released lane ports ${port}-${port + LANE_PORT_BLOCK - 1}`);
+  });
+}
+
+// Ignores .env.lane in every worktree through the shared info/exclude file, so the project's
+// own .gitignore is never edited.
+function excludeLaneEnvFile() {
+  const excludePath = path.join(laneCommonDir(), "info", "exclude");
+  const current = existsSync(excludePath) ? readFileSync(excludePath, "utf8") : "";
+  if (current.split(/\r?\n/).includes(LANE_ENV_FILE)) return;
+  mkdirSync(path.dirname(excludePath), { recursive: true });
+  const prefix = current && !current.endsWith("\n") ? "\n" : "";
+  writeFileSync(excludePath, `${current}${prefix}# Harness lane environment (feat-057)${EOL}${LANE_ENV_FILE}${EOL}`, "utf8");
+}
+
+function writeLaneEnvironment(featureId, worktreeDir, port) {
+  const lines = [
+    "# Written by lane-new (feat-057): this lane's own ports and database suffix.",
+    `HARNESS_LANE=${featureId}`,
+    `HARNESS_PORT_BASE=${port}`,
+    `HARNESS_DB_SUFFIX=_${featureId.replace(/-/g, "_")}`,
+  ];
+  writeFileSync(path.join(worktreeDir, LANE_ENV_FILE), `${lines.join(EOL)}${EOL}`, "utf8");
+  excludeLaneEnvFile();
+}
+
+// Copies the main checkout's .env into a new lane only when git ignores it there, so secrets
+// never become an untracked file in the lane that a commit could pick up.
+function copyMainEnvToLane(mainRoot, worktreeDir) {
+  const source = path.join(mainRoot, ".env");
+  if (!existsSync(source)) return;
+  const destination = path.join(worktreeDir, ".env");
+  if (existsSync(destination)) return;
+  const ignored = spawnSync("git", ["check-ignore", "-q", ".env"], { cwd: mainRoot }).status === 0;
+  const tracked = spawnSync("git", ["ls-files", "--error-unmatch", ".env"], { cwd: mainRoot, stdio: "ignore" }).status === 0;
+  if (!ignored || tracked) {
+    console.log("NOTE: .env was not copied into the lane — git does not ignore it here, so a lane commit could pick up its secrets. Add .env to .gitignore to have lanes copy it.");
+    return;
+  }
+  writeFileSync(destination, readFileSync(source));
+  console.log("Copied .env from the main checkout into the lane (yours to change there).");
+}
+
 function laneNew(featureId) {
   if (!featureId) {
     fail("usage: node scripts/framework-check.mjs lane-new <feature-id>");
@@ -2281,6 +3876,16 @@ function laneNew(featureId) {
     fail(`feature ${featureId} has unmet dependencies: ${unmet.join(", ")} — complete those first`);
   }
 
+  // The lane is checked out from HEAD, so its committed shards are the lane's starting state:
+  // another feature active there would leave the lane with two active features and fail
+  // WIP=1 inside it (#108).
+  const otherActive = features
+    .filter((item) => item.id !== featureId && readFeatureStateAtRef("HEAD", item.id).state === "active")
+    .map((item) => item.id);
+  if (otherActive.length > 0) {
+    fail(`${otherActive.join(", ")} is active in HEAD's committed state — a lane started here would inherit it and break WIP=1. Finish it (or commit it back to planned) before starting a lane for ${featureId}`);
+  }
+
   const worktreeDir = laneWorktreePath(featureId);
   const addArgs = branchExists(branch)
     ? ["worktree", "add", worktreeDir, branch]
@@ -2291,32 +3896,39 @@ function laneNew(featureId) {
     fail(`git worktree add failed for ${branch}`);
   }
 
-  if (currentState !== "active") {
-    const shardDir = path.join(worktreeDir, featureStateDir);
-    mkdirSync(shardDir, { recursive: true });
-    writeFileSync(
-      path.join(shardDir, `${featureId}.json`),
-      `${JSON.stringify({ state: "active", evidence: feature.evidence }, null, 2)}${EOL}`,
-      "utf8",
-    );
-  }
+  // Always written: the lane starts from HEAD, where the feature may still be planned even when
+  // this checkout's uncommitted shard already says active (#108).
+  const laneDir = laneHarnessDir(worktreeDir);
+  const shardDir = path.join(laneDir, featureStateDir);
+  mkdirSync(shardDir, { recursive: true });
+  writeFileSync(
+    path.join(shardDir, `${featureId}.json`),
+    `${JSON.stringify({ state: "active", evidence: feature.evidence }, null, 2)}${EOL}`,
+    "utf8",
+  );
+
+  const port = reserveLanePorts(featureId);
+  writeLaneEnvironment(featureId, laneDir, port);
+  copyMainEnvToLane(laneHarnessDir(repoRoot()), laneDir);
 
   console.log("");
-  console.log(`Lane ready: ${worktreeDir}`);
+  console.log(`Lane ready: ${laneDir}`);
   console.log(`Branch: ${branch}`);
+  console.log(`Ports: ${port}-${port + LANE_PORT_BLOCK - 1} (HARNESS_PORT_BASE in the lane's ${LANE_ENV_FILE})`);
   console.log(`Feature ${featureId} marked active in the lane's ${featureStateDir}/${featureId}.json (uncommitted).`);
   console.log("Next: work the feature inside that worktree, verify, commit, then run lane-land from the branch you want to merge into.");
 }
 
 function readFeatureStateAt(worktreePath, featureId) {
-  return readFeatureStateFrom(path.join(worktreePath, featureStatePath(featureId)));
+  return readFeatureStateFrom(path.join(laneHarnessDir(worktreePath), featureStatePath(featureId)));
 }
 
 function readFeatureStateAtRef(branch, featureId) {
   // git object pathspecs are always forward-slash, regardless of host OS —
   // featureStatePath() uses path.join (backslashes on Windows), so build the
-  // pathspec directly instead of reusing it here.
-  const content = gitCapture(["show", `${branch}:${featureStateDir}/${featureId}.json`]);
+  // pathspec directly instead of reusing it here. "./" makes it relative to this
+  // directory rather than the repository root, for a harness in a subdirectory (#105).
+  const content = gitCapture(["show", `${branch}:./${featureStateDir}/${featureId}.json`]);
   if (!content) {
     return { state: "planned", evidence: "" };
   }
@@ -2338,13 +3950,16 @@ function laneList() {
   }
   console.log("=== Lanes ===");
   console.log("");
+  const registry = readLaneRegistry();
   for (const branch of laneRefs) {
     const featureId = laneFeatureIdFromBranch(branch);
     const worktreePath = findWorktreeForBranch(branch);
     const { state } = worktreePath
       ? readFeatureStateAt(worktreePath, featureId)
       : readFeatureStateAtRef(branch, featureId);
-    console.log(`  ${branch}  feature=${featureId}  state=${state}  worktree=${worktreePath ?? "(none)"}`);
+    const port = registry[featureId];
+    const ports = Number.isInteger(port) ? `${port}-${port + LANE_PORT_BLOCK - 1}` : "(none)";
+    console.log(`  ${branch}  feature=${featureId}  state=${state}  ports=${ports}  worktree=${worktreePath ?? "(none)"}`);
   }
 }
 
@@ -2373,14 +3988,18 @@ function laneLand(featureId) {
   if ((merge.status ?? 1) !== 0) {
     fail(`merge of ${branch} failed — resolve conflicts, then finish the merge manually`);
   }
-
+  // Ports are released only once the worktree is gone: a worktree that stays (removal failed)
+  // may still be running on its block (#123).
   const worktreePath = findWorktreeForBranch(branch);
+  let removed = true;
   if (worktreePath) {
     const remove = spawnSync("git", ["worktree", "remove", worktreePath], { stdio: "inherit" });
     if ((remove.status ?? 1) !== 0) {
-      console.log(`[WARN] could not remove worktree ${worktreePath} automatically — remove it manually once clean`);
+      removed = false;
+      console.log(`[WARN] could not remove worktree ${worktreePath} automatically — remove it manually once clean; its ports stay reserved until then (lane-drop or the next lane-new releases them)`);
     }
   }
+  if (removed) releaseLanePorts(featureId);
   const deleteBranch = spawnSync("git", ["branch", "-d", branch], { stdio: "inherit" });
   if ((deleteBranch.status ?? 1) !== 0) {
     console.log(`[WARN] could not delete branch ${branch} automatically — delete it manually if no longer needed`);
@@ -2406,6 +4025,7 @@ function laneDrop(featureId) {
       `could not remove worktree ${worktreePath} — commit, stash, or discard its changes first (git worktree remove --force will discard them, run it yourself if that is what you intend)`,
     );
   }
+  releaseLanePorts(featureId);
   console.log("");
   console.log(`Worktree removed. Branch ${branch} still exists — delete it manually (git branch -D ${branch}) if it's no longer needed.`);
 }
@@ -2483,7 +4103,12 @@ function laneSuggest() {
 
 function collectModifiedFiles() {
   const files = new Set();
-  for (const cmd of ["git diff --name-only --relative", "git ls-files --others --exclude-standard"]) {
+  // Unstaged, staged and untracked: a staged-only change was missing from files_modified (#124).
+  for (const cmd of [
+    "git -c core.quotePath=false diff --name-only --relative",
+    "git -c core.quotePath=false diff --cached --name-only --relative",
+    "git -c core.quotePath=false ls-files --others --exclude-standard",
+  ]) {
     try {
       const output = execSync(cmd, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
       for (const line of output.split(/\r?\n/)) {
@@ -2765,6 +4390,13 @@ function cleanStateCheck() {
       `progress/${latest.filename} leaves "- Mistakes caught:" blank. Write "none", or one entry per mistake ending in → ${MISTAKE_FORMS}.`,
     );
   }
+  // A warning only: the log is local, and a note may be right to leave out a skill opened by
+  // mistake (feat-060).
+  if (latest && skillsUsedIn(readText(path.join("progress", latest.filename))) !== null && readSkillLog().length > 0) {
+    console.log("");
+    console.log("--- Skills Used ---");
+    warnUnlistedSkills(latest);
+  }
 
   console.log("");
   console.log("--- OS Artifacts ---");
@@ -2833,8 +4465,8 @@ function runVerifyAll() {
 function runVerifyChain() {
   runProjectChain();
   if (!isFrameworkRepository()) {
-    console.log("--- Running: harness self-tests (node scripts/framework-check.mjs selftest) ---");
-    runSelfTests();
+    console.log("--- Running: harness environment smoke test (node scripts/framework-check.mjs selftest; --full for the whole suite) ---");
+    runSelfTests({ full: false });
   }
 }
 
@@ -2849,23 +4481,26 @@ function runProjectChain() {
     const display = step.args ? `${step.cmd} ${step.args.join(" ")}` : step.cmd;
     console.log(`--- Running: ${display} ---`);
     const allowed = step.allowedExitCodes ?? [0];
+    let code = 0;
     if (Array.isArray(step.args)) {
       // Run without a shell so argument characters (|, quotes, $) are never
       // reinterpreted — cmd.exe treats single quotes as literal and `|` as a
       // pipe, which broke python's compileall regex on Windows.
       const result = spawnSync(step.cmd, step.args, { stdio: "inherit" });
-      const code = result.error ? 1 : (result.status ?? 1);
-      if (!allowed.includes(code)) {
-        process.exit(1);
-      }
+      code = result.error ? 1 : (result.status ?? 1);
     } else {
       try {
         execSync(step.cmd, { stdio: "inherit", shell: true });
       } catch (err) {
-        if (!allowed.includes(err.status ?? 1)) {
-          process.exit(1);
-        }
+        code = err.status ?? 1;
       }
+    }
+    // An exit code the step marks as "nothing to verify" (pytest's 5: no tests collected)
+    // is reported as SKIP rather than passing silently (#97).
+    if (step.skipExitCodes?.[code]) {
+      console.log(`[SKIP] ${step.skipExitCodes[code]} — not verified`);
+    } else if (!allowed.includes(code)) {
+      process.exit(1);
     }
   }
 }
@@ -2883,8 +4518,14 @@ function printHelp() {
   console.log("  e2e            Layer 3b: end-to-end tests");
   console.log("  quality        Opt-in metric gates from .harness/quality.json (coverage, mutation, …)");
   console.log("  check-arch     Architecture constraint enforcement");
-  console.log("  verify-feature F=<id>  Run all verification layers for a feature (commit its code first)");
-  console.log("  activate F=<id>        Activate a feature when dependencies allow");
+  console.log("  verify-feature F=<id> [SKIP_REVIEW=1]  Run all verification layers for a feature (commit its code first; needs .harness/reviews/<id>.md)");
+  console.log("  review F=<id>          Print the brief a reviewer who did not write the change needs, and where the review goes");
+  console.log("  shape IDEA=\"<idea>\"     Before a feature is declared: related features, decisions and files, and the questions to ask");
+  console.log("  clarify F=<id> [RECORD=<file>]  Print a feature's clarify checklist and flags, or record the answers");
+  console.log("  activate F=<id>        Activate a feature when dependencies allow and its clarifications are recorded");
+  console.log("  check [FULL=1]   Run check-full, or only lint when the change touches only documentation (other layers SKIP)");
+  console.log("  check-full       Every layer in order: lint, check-arch, typecheck, test, build, e2e, verify-all, quality");
+  console.log("  evidence-check [BASE=<ref>]  Fail if a feature passing on this branch changed code after its evidence commit");
   console.log("  lane-new F=<id>   Create a sibling git worktree lane on branch lane/<id>");
   console.log("  lane-list         List local lane/* branches, their feature, state, worktree");
   console.log("  lane-land F=<id>  Merge a passing lane back and clean up its worktree/branch");
@@ -2895,14 +4536,19 @@ function printHelp() {
   console.log("  vcr            check (architecture rules included) + record trail");
   console.log("  session-start  Record session start");
   console.log("  session-end    Record session end");
-  console.log("  selftest       Harness self-tests (the runner's unit tests); ./init.sh runs them in adopters");
+  console.log("  selftest [--full]  Environment smoke test (./init.sh runs it in adopters); --full runs every harness self-test");
+  console.log("  pr               Push this branch and open its pull request; with merge auto in .harness/autonomy.json, enable auto-merge");
+  console.log("  next             The next unblocked planned feature and the prompt that starts its session (or: the plan is done)");
+  console.log("  context-cost     About how many tokens an agent reads to start a session, part by part; lint caps it at startupTokenBudget");
+  console.log("  skill [NAME=<name>]  Print a skill's SKILL.md and record the load (no name lists the skills)");
+  console.log("  skills-sync      Write .claude/skills/<name>/SKILL.md for every skill, so Claude Code offers it as /name");
   console.log("  brief            Start-of-session summary: active feature, what can start, stale evidence, last session's risks and next step");
   console.log("  progress-new \"<title>\"  Start this session's note in progress/ (number, date, heading, sections)");
   console.log("  progress-update  Regenerate the progress state and session index");
   console.log("  progress-migrate  Move a single-file PROGRESS.md into progress/ and generate the dashboard");
   console.log("  clean-check    Pre-commit clean state verification");
-  console.log("  hooks-install  Opt in to the git pre-commit hook (lint + check-arch on every commit)");
-  console.log("  hooks-uninstall  Remove the harness pre-commit hook (git's default hooks folder again)");
+  console.log("  hooks-install  Opt in to the harness git hooks (lint + check-arch on commit, commit-message rules, no push to the default branch)");
+  console.log("  hooks-uninstall  Remove the harness git hooks (git's default hooks folder again)");
   console.log("  help           Show this help");
   console.log("");
   console.log("Make form:  make <target>            npm form:  npm run <target>");
@@ -2937,6 +4583,16 @@ switch (mode) {
     ensureReadmeContract();
     ensureMustRulesEnforced();
     ensureProgressLog();
+    ensureCiRunsEvidenceCheck();
+    ensureCommitRules();
+    ensureAgentsLoadSkillsByCommand();
+    ensureAgentsListsSkillDescriptions();
+    ensureSkillWrappers();
+    ensureAutonomyPolicy();
+    ensureReviewFiles();
+    // Last: the brief it measures reads the progress log and the autonomy policy, whose own
+    // checks above report a malformed file better.
+    ensureStartupTokenBudget();
     pass("Harness files, JSON manifests, and framework docs are present");
     break;
   }
@@ -2956,7 +4612,7 @@ switch (mode) {
     // The runner's unit tests are this repository's product tests, so they run in Layer 2
     // here. An adopter runs them once per session from ./init.sh instead (feat-029, D-040).
     if (isFrameworkRepository()) {
-      runSelfTests();
+      runSelfTests({ full: true });
     } else {
       console.log(
         "NOTE: harness self-tests are not part of this layer in an adopting project — ./init.sh runs them once per session; node scripts/framework-check.mjs selftest runs them on demand",
@@ -2965,7 +4621,9 @@ switch (mode) {
     break;
   }
   case "selftest": {
-    runSelfTests();
+    const unknown = args.filter((arg) => arg !== "--full");
+    if (unknown.length > 0) fail(`unknown selftest option ${unknown[0]} (usage: node scripts/framework-check.mjs selftest [--full])`);
+    runSelfTests({ full: args.includes("--full") });
     break;
   }
   case "build": {
@@ -3008,8 +4666,49 @@ switch (mode) {
     newProgressNote(args.join(" "));
     break;
   }
+  case "pr": {
+    openPullRequest();
+    break;
+  }
+  case "next": {
+    printNext();
+    break;
+  }
+  case "lint:autonomy": {
+    ensureAutonomyPolicy();
+    break;
+  }
+  case "skill": {
+    loadSkill(args[0]);
+    break;
+  }
+  case "lint:agents-skill-command": {
+    ensureAgentsLoadSkillsByCommand();
+    break;
+  }
+  case "lint:skills": {
+    ensureSkills();
+    ensureAgentsListsSkillDescriptions();
+    break;
+  }
+  case "lint:skill-wrappers": {
+    ensureSkillWrappers();
+    break;
+  }
+  case "skills-sync": {
+    syncSkillWrappers();
+    break;
+  }
   case "brief": {
-    sessionBrief();
+    console.log(sessionBrief());
+    break;
+  }
+  case "context-cost": {
+    printContextCost();
+    break;
+  }
+  case "lint:context-cost": {
+    ensureStartupTokenBudget();
     break;
   }
   case "progress-migrate": {
@@ -3026,6 +4725,10 @@ switch (mode) {
   }
   case "lint:readme": {
     ensureReadmeContract();
+    break;
+  }
+  case "lint:ci-evidence": {
+    ensureCiRunsEvidenceCheck();
     break;
   }
   case "arch:sharded-state": {
@@ -3066,11 +4769,19 @@ switch (mode) {
     break;
   }
   case "verify-feature": {
-    const unknown = args.filter((arg) => arg.startsWith("--") && arg !== "--allow-dirty");
+    const unknown = args.filter((arg) => arg.startsWith("--") && arg !== "--allow-dirty" && arg !== "--skip-review");
     if (unknown.length > 0) {
-      fail(`unknown verify-feature option ${unknown[0]} (expected --allow-dirty)`);
+      fail(`unknown verify-feature option ${unknown[0]} (expected --allow-dirty or --skip-review)`);
     }
-    verifyFeature(args.find((arg) => !arg.startsWith("--")), { allowDirty: args.includes("--allow-dirty") });
+    verifyFeature(args.find((arg) => !arg.startsWith("--")), { allowDirty: args.includes("--allow-dirty"), skipReview: args.includes("--skip-review") });
+    break;
+  }
+  case "review": {
+    reviewBrief(args[0]);
+    break;
+  }
+  case "lint:reviews": {
+    ensureReviewFiles();
     break;
   }
   case "session-trace": {
@@ -3083,6 +4794,18 @@ switch (mode) {
   }
   case "pre-commit": {
     preCommit();
+    break;
+  }
+  case "pre-push": {
+    prePush(args[0] ?? "origin");
+    break;
+  }
+  case "commit-msg": {
+    commitMsg(args[0]);
+    break;
+  }
+  case "lint:commit-rules": {
+    ensureCommitRules();
     break;
   }
   case "hooks-install": {
@@ -3134,7 +4857,23 @@ switch (mode) {
     break;
   }
   case "activate": {
-    activateFeature(args[0]);
+    activateFeature(args[0], args.slice(1));
+    break;
+  }
+  case "clarify": {
+    clarifyFeature(args[0], args.slice(1));
+    break;
+  }
+  case "shape": {
+    shapeIdea(args);
+    break;
+  }
+  case "evidence-check": {
+    evidenceCheck(args);
+    break;
+  }
+  case "check": {
+    scopedCheck(args);
     break;
   }
   case "verify-chain": {

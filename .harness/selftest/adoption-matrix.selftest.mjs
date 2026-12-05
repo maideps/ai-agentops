@@ -4,9 +4,9 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { cellEnv, normalizeFixtureScripts, spawnRunner } from "../scripts/adoption-matrix.mjs";
-import { adopt, HARNESS_ROOT, loadManifest } from "../scripts/create-harness.mjs";
-import { upgrade } from "../scripts/harness-upgrade.mjs";
+import { cellEnv, normalizeFixtureScripts, spawnRunner } from "../../scripts/adoption-matrix.mjs";
+import { adopt, HARNESS_ROOT, loadManifest } from "../../scripts/create-harness.mjs";
+import { upgrade } from "../../scripts/harness-upgrade.mjs";
 
 test("adopter scaffold has project CI and an editable Node version", () => {
   const root = mkdtempSync(path.join(os.tmpdir(), "cw-adopter-test-"));
@@ -63,8 +63,9 @@ test("normalizeFixtureScripts: resets customised layer scripts to the canonical 
     for (const layer of ["lint", "typecheck", "test", "build", "e2e", "dev"]) {
       assert.equal(scripts[layer], `node scripts/framework-check.mjs ${layer}`, `${layer} is canonical`);
     }
+    assert.equal(scripts.check, "node scripts/framework-check.mjs check");
     assert.equal(
-      scripts.check,
+      scripts["check-full"],
       "npm run lint && npm run check-arch && npm run typecheck && npm run test && npm run build && npm run e2e && npm run verify-all && npm run quality",
     );
   } finally {
