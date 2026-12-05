@@ -68,7 +68,8 @@
     "skills-sync": "node scripts/framework-check.mjs skills-sync",
     "pr": "node scripts/framework-check.mjs pr",
     "next": "node scripts/framework-check.mjs next",
-    "context-cost": "node scripts/framework-check.mjs context-cost"
+    "context-cost": "node scripts/framework-check.mjs context-cost",
+    "run-plan": "node scripts/framework-check.mjs run-plan"
   },
   "bin": {
     "create-harness": "scripts/create-harness.mjs",

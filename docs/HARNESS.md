@@ -51,5 +51,6 @@
 | `make pr` | `npm run pr` |
 | `make next` | `npm run next` |
 | `make context-cost` | `npm run context-cost` |
+| `make run-plan` | `npm run run-plan` |
 | — | `npm run harness-docs` |
 | — | `npm run prepublishOnly` |
