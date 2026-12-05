@@ -955,6 +955,43 @@
           "repair": "Start Docker, check the compose healthcheck and migrations, fix failing integration tests and rerun."
         }
       ]
+    },
+    {
+      "id": "feat-028",
+      "name": "Phase 2: the single workflow searches documents when its plan skips them",
+      "behavior": "In the single workflow, when the authorized plan calls at least one tool but none of them is the document search, and the document search is among the offered tools, the run adds one document search with the task text (its first 300 characters) as the query and the default k. The call has the id platform-document-search, is authorized by the same allowlist check and runs through the tool gateway, so role permissions apply: a role without document access gets PERMISSION_DENIED and the company-documents evidence gap (feat-023). A plan that already searches documents, authorizes no call, or has no tool-call budget left for one more call is unchanged, as is the specialists orchestration, whose research role always plans a search. Every corpus task asks to consult company policies, but in live run 7 the single-workflow multi-07 benchmark run made one tool call and its report cited no policy document, while every multi-source run with two tool calls passed; the corpus run does not record tool calls, so multi-02 and multi-03 are likely the same cause. No model call is added and prompts are unchanged. Requirements: FR-012.",
+      "verification": "Offline acceptance tests: the fallback call is added only when the authorized calls are non-empty, contain no document search and the search is offered; its query is the task text cut to 300 characters. Integration tests with the mock model against the seeded database: a single-workflow plan that calls only the sales tool runs two tools, records an ALLOWLISTED decision for tool_call:platform-document-search:search_approved_documents and puts document evidence in the report context; a plan that already searches runs no extra call, nor does a run whose tool-call budget the plan used up; the specialists orchestration is unchanged; the mock corpus stays 50/50.",
+      "dependencies": [
+        "feat-018",
+        "feat-023"
+      ],
+      "layers": [
+        {
+          "label": "Layer 1: Harness and architecture checks",
+          "cmd": "node scripts/framework-check.mjs lint && npm run check-arch && node scripts/framework-check.mjs typecheck",
+          "repair": "Fix the harness lint, arch-rule (file:line) or feature-schema error and rerun."
+        },
+        {
+          "label": "Layer 2: Python static checks",
+          "cmd": "uv run ruff check . && uv run ruff format --check . && uv run mypy",
+          "repair": "Fix Ruff findings (or run uv run ruff format .) and mypy errors, then rerun."
+        },
+        {
+          "label": "Layer 3: Offline acceptance tests feat-028",
+          "cmd": "uv run pytest testsuite/acceptance/feat_028 -q -m \"not integration\"",
+          "repair": "Fix the code until the declared behavior holds; a test that contradicts the behavior is fixed in the same commit."
+        },
+        {
+          "label": "Layer 4: Default regression suite (no network, no Docker)",
+          "cmd": "uv run pytest testsuite -q -m \"not live and not integration\"",
+          "repair": "Fix the regression this feature introduced; do not mark tests skipped to pass."
+        },
+        {
+          "label": "Layer 5: Integration suite (stubbed provider, local Postgres)",
+          "cmd": "docker compose up -d --wait postgres && uv run pytest testsuite -q -m \"integration and not live\"",
+          "repair": "Start Docker, check the compose healthcheck and migrations, fix failing integration tests and rerun."
+        }
+      ]
     }
   ]
 }
