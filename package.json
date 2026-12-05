@@ -20,7 +20,8 @@
     "README.md"
   ],
   "scripts": {
-    "check": "npm run lint && npm run check-arch && npm run typecheck && npm run test && npm run build && npm run e2e && npm run verify-all && npm run quality",
+    "check": "node scripts/framework-check.mjs check",
+    "check-full": "npm run lint && npm run check-arch && npm run typecheck && npm run test && npm run build && npm run e2e && npm run verify-all && npm run quality",
     "lint": "node scripts/framework-check.mjs lint && uv run ruff check . && uv run ruff format --check .",
     "typecheck": "node scripts/framework-check.mjs typecheck && uv run mypy",
     "test": "node scripts/framework-check.mjs test && uv run pytest testsuite -q -m \"not live and not integration\"",
@@ -57,7 +58,17 @@
     "sweep": "node scripts/harness-sweep.mjs",
     "setup": "node scripts/framework-check.mjs setup",
     "help": "node scripts/framework-check.mjs help",
-    "prepublishOnly": "npm run check && npm run check-arch"
+    "prepublishOnly": "npm run check && npm run check-arch",
+    "shape": "node scripts/framework-check.mjs shape",
+    "clarify": "node scripts/framework-check.mjs clarify",
+    "review": "node scripts/framework-check.mjs review",
+    "evidence-check": "node scripts/framework-check.mjs evidence-check",
+    "skill-usage": "node scripts/harness-report.mjs skill-usage",
+    "skill": "node scripts/framework-check.mjs skill",
+    "skills-sync": "node scripts/framework-check.mjs skills-sync",
+    "pr": "node scripts/framework-check.mjs pr",
+    "next": "node scripts/framework-check.mjs next",
+    "context-cost": "node scripts/framework-check.mjs context-cost"
   },
   "bin": {
     "create-harness": "scripts/create-harness.mjs",
