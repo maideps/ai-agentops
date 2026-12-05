@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { adopt, HARNESS_ROOT, placeTemplates } from "../scripts/create-harness.mjs";
+import { adopt, copyCore, HARNESS_ROOT, placeTemplates } from "../../scripts/create-harness.mjs";
 
 function fixture(name) {
   return mkdtempSync(path.join(os.tmpdir(), `cw-create-harness-${name}-`));
@@ -20,7 +20,7 @@ function cleanup(root) {
 // same npm name, same publishConfig.access=public, same repository URL —
 // so a fresh instance was indistinguishable from the framework itself.
 
-test("adopt: a brand-new target gets an instance-specific, private package.json", () => {
+test("adopt: a brand-new target gets an instance-specific, private, unlicensed package.json without bin (#130)", () => {
   const root = fixture("fresh");
   try {
     adopt(root, { skipExisting: true });
@@ -32,8 +32,16 @@ test("adopt: a brand-new target gets an instance-specific, private package.json"
     assert.equal(pkg.publishConfig, undefined);
     assert.equal(pkg.repository, undefined);
     assert.equal(pkg.version, "0.1.0");
+    assert.equal(pkg.description, "TODO: describe your project");
+    assert.equal(pkg.files, undefined);
+    // #130: the framework's license, bin commands and publish gate are not the adopter's.
+    assert.equal(pkg.license, "UNLICENSED");
+    assert.equal(pkg.bin, undefined);
+    assert.equal(pkg.scripts.prepublishOnly, undefined);
     // The reusable command surface must still come from the framework.
-    assert.deepEqual(pkg.scripts, frameworkPkg.scripts);
+    const frameworkScripts = { ...frameworkPkg.scripts };
+    delete frameworkScripts.prepublishOnly;
+    assert.deepEqual(pkg.scripts, frameworkScripts);
   } finally {
     cleanup(root);
   }
@@ -55,19 +63,21 @@ test("adopt: an already-customized package.json is never rewritten", () => {
   }
 });
 
-// feat-027: the framework's own productRoots (publish.yml, repo-completion-plan.md) used to
-// land in every new adopter's manifest, exempting files the adopter does not have.
-test("adopt: a brand-new target starts with empty productRoots and the framework's classification", () => {
+// feat-027: the framework's own productRoots do not land in every new adopter's manifest;
+// tests/ is included because it is a conventional product test directory.
+test("adopt: a brand-new target starts with tests/ product-owned and the framework's classification", () => {
   const root = fixture("manifest");
   try {
     adopt(root, { skipExisting: true });
     const manifest = JSON.parse(readFileSync(path.join(root, ".harness", "manifest.json"), "utf8"));
     const frameworkManifest = JSON.parse(readFileSync(path.join(HARNESS_ROOT, ".harness", "manifest.json"), "utf8"));
 
-    assert.deepEqual(manifest.productRoots, []);
+    assert.deepEqual(manifest.productRoots, ["tests/"]);
     // feat-029: frameworkRepository marks the framework's own repository only.
     const expected = { ...frameworkManifest };
     delete expected.frameworkRepository;
+    // feat-069: the startup token budget was measured on the framework's files, not the adopter's.
+    delete expected.startupTokenBudget;
     assert.deepEqual({ ...manifest, productRoots: frameworkManifest.productRoots }, expected);
   } finally {
     cleanup(root);
@@ -83,6 +93,8 @@ test("adopt: a brand-new target's manifest does not mark it as the framework rep
     adopt(root, { skipExisting: true });
     const manifest = JSON.parse(readFileSync(path.join(root, ".harness", "manifest.json"), "utf8"));
     assert.ok(!("frameworkRepository" in manifest), JSON.stringify(manifest.frameworkRepository));
+    // feat-069: nor does it inherit the framework's startupTokenBudget; an adopter sets its own.
+    assert.ok(!("startupTokenBudget" in manifest), JSON.stringify(manifest.startupTokenBudget));
   } finally {
     cleanup(root);
   }
@@ -114,6 +126,26 @@ test("adopt: the sanitized name is derived from the target directory name", () =
     assert.equal(pkg.name, "my-cool-project");
   } finally {
     cleanup(parent);
+  }
+});
+
+// D-063: an adopter that activated multi-repo has scripts/verify-all in its own tree, and its
+// self-tests and adoption matrix run create-harness from that tree. copyCore must not carry it.
+test("copyCore: leaves an optional component's files out even when the source tree has them", () => {
+  const source = fixture("core-source");
+  const root = fixture("core-target");
+  try {
+    for (const rel of ["scripts/framework-check.mjs", "scripts/verify-all", "scripts/verify-all.mjs"]) {
+      mkdirSync(path.dirname(path.join(source, rel)), { recursive: true });
+      writeFileSync(path.join(source, rel), "// fixture\n", "utf8");
+    }
+    copyCore(root, { source });
+    assert.ok(existsSync(path.join(root, "scripts", "framework-check.mjs")));
+    assert.ok(!existsSync(path.join(root, "scripts", "verify-all")));
+    assert.ok(!existsSync(path.join(root, "scripts", "verify-all.mjs")));
+  } finally {
+    cleanup(source);
+    cleanup(root);
   }
 });
 
@@ -345,6 +377,20 @@ test("adopt: the CI workflow takes the Python version from .python-version when 
   }
 });
 
+test("adopt: uv Python products install uv before running project setup", () => {
+  const root = fixture("ci-python-uv");
+  try {
+    writeFileSync(path.join(root, "pyproject.toml"), "[project]\nname = \"x\"\n\n[tool.uv]\n", "utf8");
+    adopt(root, { skipExisting: true });
+    const workflow = ciWorkflowOf(root);
+    assert.ok(workflow.indexOf("setup-python") < workflow.indexOf("setup-uv"));
+    assert.ok(workflow.indexOf("setup-uv") < workflow.indexOf("npm run setup --if-present"));
+    assert.match(workflow, /astral-sh\/setup-uv@v7\n/);
+  } finally {
+    cleanup(root);
+  }
+});
+
 test("adopt: other stacks and an existing CI workflow get no setup-python step", () => {
   const goRoot = fixture("ci-go");
   const existingRoot = fixture("ci-existing");
@@ -362,5 +408,128 @@ test("adopt: other stacks and an existing CI workflow get no setup-python step",
   } finally {
     cleanup(goRoot);
     cleanup(existingRoot);
+  }
+});
+
+test("create-harness: a new project ignores .env and .env.*, not .env.example; an existing .gitignore is kept (feat-061)", () => {
+  const root = fixture("env-ignore");
+  try {
+    adopt(root);
+    spawnSync("git", ["init", "-q"], { cwd: root });
+    const ignored = (file) => spawnSync("git", ["check-ignore", "--no-index", "-q", file], { cwd: root }).status === 0;
+    assert.ok(ignored(".env"));
+    assert.ok(ignored(".env.local"));
+    assert.ok(!ignored(".env.example"));
+  } finally {
+    cleanup(root);
+  }
+  const existing = fixture("env-ignore-existing");
+  try {
+    writeFileSync(path.join(existing, ".gitignore"), "dist/\n", "utf8");
+    adopt(existing, { skipExisting: true }); // as the create-harness CLI always calls it
+    assert.equal(readFileSync(path.join(existing, ".gitignore"), "utf8"), "dist/\n", "create-harness never overwrites a .gitignore");
+  } finally {
+    cleanup(existing);
+  }
+});
+
+// #129: harness-docs parsed an existing package.json with a BOM after CORE and the templates were
+// copied, so adoption stopped halfway; a malformed one did the same.
+test("adopt: an existing package.json with a UTF-8 BOM is kept and adoption completes (#129)", () => {
+  const root = fixture("bom");
+  const pkg = `﻿${JSON.stringify({ name: "with-bom", scripts: { build: "echo hi" } }, null, 2)}\n`;
+  try {
+    writeFileSync(path.join(root, "package.json"), pkg, "utf8");
+    adopt(root, { skipExisting: true });
+    assert.equal(readFileSync(path.join(root, "package.json"), "utf8"), pkg);
+    assert.match(readFileSync(path.join(root, "docs", "HARNESS.md"), "utf8"), /`npm run build`/);
+    assert.ok(existsSync(path.join(root, ".harness", "state")));
+    assert.ok(existsSync(path.join(root, "claude-progress.md")));
+  } finally {
+    cleanup(root);
+  }
+});
+
+test("adopt: a package.json that is not valid JSON is refused before anything is copied (#129)", () => {
+  const root = fixture("bad-package");
+  try {
+    writeFileSync(path.join(root, "package.json"), "{ \"name\": \"broken\",\n", "utf8");
+    assert.throws(() => adopt(root, { skipExisting: true }), /package\.json is not valid JSON .*nothing was copied/);
+    assert.deepEqual(readdirSync(root), ["package.json"]);
+  } finally {
+    cleanup(root);
+  }
+});
+
+const cli = (cwd, ...args) =>
+  spawnSync(process.execPath, [path.join(HARNESS_ROOT, "scripts", "create-harness.mjs"), ...args], { cwd, encoding: "utf8" });
+
+// #128: every argument but --with was the target, so --help scaffolded into ./--help.
+test("create-harness CLI: --help and -h print usage; unknown options and a --with without a name fail, creating nothing (#128)", () => {
+  const cwd = fixture("cli-args");
+  try {
+    for (const flag of ["--help", "-h"]) {
+      const result = cli(cwd, flag);
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(result.stdout, /usage: node scripts\/create-harness\.mjs <target-dir>/);
+    }
+    for (const args of [["--bogus", "mydir"], ["mydir", "--with"], ["--with=", "mydir"], ["mydir", "--with", "--dry-run"]]) {
+      const result = cli(cwd, ...args);
+      assert.equal(result.status, 1, `${args.join(" ")}: ${result.stdout}`);
+      assert.deepEqual(readdirSync(cwd), [], args.join(" "));
+    }
+  } finally {
+    cleanup(cwd);
+  }
+});
+
+test("create-harness CLI: --with=<component> activates the component and keeps the target (#128)", () => {
+  const cwd = fixture("cli-with-equals");
+  try {
+    const result = cli(cwd, "--with=mcp", "mydir");
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(readdirSync(cwd), ["mydir"]);
+    assert.ok(existsSync(path.join(cwd, "mydir", ".mcp.json")));
+  } finally {
+    cleanup(cwd);
+  }
+});
+
+test("create-harness: places the autonomy policy with the safe default (feat-065)", () => {
+  const root = fixture("autonomy");
+  try {
+    adopt(root);
+    const policy = JSON.parse(readFileSync(path.join(root, ".harness", "autonomy.json"), "utf8"));
+    assert.equal(policy.merge, "ask");
+    assert.equal(policy.continue, "ask");
+    assert.deepEqual(policy.stopFor, ["spend", "redeclare", "gate-fails-twice", "ci-fails-twice", "destructive"]);
+  } finally {
+    cleanup(root);
+  }
+});
+
+test("create-harness: writes a Claude Code wrapper for every skill and never overwrites an existing .claude/skills file (feat-071)", async () => {
+  const { wrapperText, skillDescription } = await import("../../scripts/skill-wrappers.mjs");
+  const root = fixture("skill-wrappers");
+  try {
+    const mine = "---\nname: review\ndescription: our own review\n---\nOurs.\n";
+    mkdirSync(path.join(root, ".claude", "skills", "review"), { recursive: true });
+    writeFileSync(path.join(root, ".claude", "skills", "review", "SKILL.md"), mine);
+    const result = adopt(root, { skipExisting: true });
+    const skills = readdirSync(path.join(root, "skills"));
+    assert.ok(skills.length > 0);
+    for (const name of skills) {
+      const file = path.join(root, ".claude", "skills", name, "SKILL.md");
+      if (name === "review") {
+        assert.equal(readFileSync(file, "utf8"), mine);
+        continue;
+      }
+      assert.equal(readFileSync(file, "utf8"), wrapperText(name, skillDescription(root, name)));
+    }
+    assert.equal(result.skillWrappers.length, skills.length - 1);
+    assert.ok(!result.skillWrappers.includes(".claude/skills/review/SKILL.md"));
+    assert.deepEqual(result.skillWrapperClashes, [".claude/skills/review/SKILL.md"]);
+  } finally {
+    cleanup(root);
   }
 });

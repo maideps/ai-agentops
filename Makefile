@@ -1,4 +1,4 @@
-.PHONY: check lint typecheck test build e2e quality check-arch verify-feature vcr session-start session-end clean-check hooks-install hooks-uninstall setup dev help lane-new lane-list lane-land lane-drop lane-suggest migrate-feature-state add-feature activate backup-list backup-pin backup-unpin backup-restore
+.PHONY: check lint typecheck test build e2e quality check-arch verify-feature vcr session-start session-end clean-check hooks-install hooks-uninstall setup dev help lane-new lane-list lane-land lane-drop lane-suggest migrate-feature-state add-feature activate backup-list backup-pin backup-unpin backup-restore check-full shape clarify review evidence-check skill-usage skill skills-sync pr next context-cost run-plan
 
 # Every target delegates to the Node runner (scripts/framework-check.mjs) and is
 # mirrored 1:1 by an npm script, so `make check` ≡ `npm run check`.
@@ -156,3 +156,60 @@ dev:
 ## Help
 help:
 	@node scripts/framework-check.mjs help
+
+## Full verification — all layers in order, architecture rules right after lint.
+## Layers that are not configured report SKIP and do not count as verified.
+check-full: lint check-arch typecheck test build e2e verify-all quality
+	@echo "=== make check-full: complete ==="
+	@echo "  Any layer that reported SKIP was not configured and does not count as verified."
+
+## Before a feature is declared: the features, decisions and tracked files related to an idea, and the questions to ask (feat-068).
+## Usage: make shape IDEA="<idea>"
+shape:
+	@node scripts/framework-check.mjs shape "$(IDEA)"
+
+## Print a feature's clarify checklist and ambiguity flags, or record the answers in its state shard.
+## Usage: make clarify F=<feature-id> [RECORD=<answers.json>]
+clarify:
+	@node scripts/framework-check.mjs clarify $(F) $(if $(RECORD),--record $(RECORD))
+
+## Print the brief a reviewer who did not write the change needs, and where the review goes (feat-066).
+## Usage: make review F=<feature-id>
+review:
+	@node scripts/framework-check.mjs review $(F)
+
+## Fail if a feature that became passing on this branch changed code after its evidence commit (run on pull requests).
+## Usage: make evidence-check [BASE=<ref>]
+evidence-check:
+	@node scripts/framework-check.mjs evidence-check $(if $(BASE),--base $(BASE))
+
+## How many sessions used each skill, and which were not used in the last DAYS days (default 30, feat-059).
+## Usage: make skill-usage [DAYS=<n>]
+skill-usage:
+	@node scripts/harness-report.mjs skill-usage $(if $(DAYS),--days $(DAYS))
+
+## Load a skill: print skills/NAME/SKILL.md and record the load for the session note (feat-060).
+## Usage: make skill NAME=<name>   (no NAME lists the skills)
+skill:
+	@node scripts/framework-check.mjs skill $(NAME)
+
+## Write .claude/skills/NAME/SKILL.md for every skill, so Claude Code offers it as /name (feat-071).
+skills-sync:
+	@node scripts/framework-check.mjs skills-sync
+
+## Push this branch and open its pull request; with merge auto in .harness/autonomy.json, enable GitHub auto-merge (feat-065).
+pr:
+	@node scripts/framework-check.mjs pr
+
+## The next unblocked planned feature and the prompt that starts its session in a fresh context (feat-067).
+next:
+	@node scripts/framework-check.mjs next
+
+## About how many tokens an agent reads to start a session, part by part, and the budget if set (feat-069).
+context-cost:
+	@node scripts/framework-check.mjs context-cost
+
+## For a person: run up to MAX headless Claude Code sessions, one per feature, with the next prompt; each spends tokens (feat-072).
+## Usage: make run-plan MAX=<n> [BUDGET=<usd per session>]
+run-plan:
+	@node scripts/framework-check.mjs run-plan $(if $(MAX),--max $(MAX)) $(if $(BUDGET),--budget-usd $(BUDGET))

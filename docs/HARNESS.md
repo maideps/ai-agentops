@@ -40,5 +40,17 @@
 | `make setup` | `npm run setup` |
 | `make dev` | `npm run dev` |
 | `make help` | `npm run help` |
+| `make check-full` | `npm run check-full` |
+| `make shape` | `npm run shape` |
+| `make clarify` | `npm run clarify` |
+| `make review` | `npm run review` |
+| `make evidence-check` | `npm run evidence-check` |
+| `make skill-usage` | `npm run skill-usage` |
+| `make skill` | `npm run skill` |
+| `make skills-sync` | `npm run skills-sync` |
+| `make pr` | `npm run pr` |
+| `make next` | `npm run next` |
+| `make context-cost` | `npm run context-cost` |
+| `make run-plan` | `npm run run-plan` |
 | — | `npm run harness-docs` |
 | — | `npm run prepublishOnly` |
