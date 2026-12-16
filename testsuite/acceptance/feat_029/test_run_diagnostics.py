@@ -53,6 +53,13 @@ def test_each_call_appears_once_in_order_with_its_last_reason_code() -> None:
     ]
 
 
+def test_a_thought_signature_is_not_recorded_with_the_call_id() -> None:
+    subject = f"tool_call:call_1a2b__thought__{'QUJD+/' * 200}==:{SALES}"
+    decisions = [_decision(subject, "ALLOWLISTED", allow=True)]
+
+    assert _rows(tool_decisions(decisions)) == [("call_1a2b", SALES, "ALLOWLISTED")]
+
+
 # --- REPORT.md -----------------------------------------------------------------------------
 
 
@@ -207,6 +214,41 @@ def test_a_denied_search_is_recorded_as_permission_denied(
     ]
     assert observed["tool_calls"] == 1
     assert not any(item.startswith("doc-") for item in observed["context_evidence"])
+
+
+@pytest.mark.integration
+def test_a_failed_report_call_keeps_the_context_it_was_given(
+    seeded_db: str, analytics_dsn: str, app_dsn: str
+) -> None:
+    case = _case("multi-07")
+    timed_out = case.model_copy(update={"turns": [case.turns[0], {"error": "TIMEOUT"}]})
+    no_plan = case.model_copy(update={"id": "no-plan", "turns": [{"error": "TIMEOUT"}]})
+    corpus = Corpus(dataset_version="evals-test-v1", cases=[timed_out, no_plan])
+
+    report, plan = (
+        r.observed
+        for r in runner.run_corpus(corpus, analytics_dsn=analytics_dsn, app_dsn=app_dsn).results
+    )
+
+    assert report["errors"] == plan["errors"] == ["TIMEOUT"]
+    assert "doc-a-pricing-guidelines#2" in report["context_evidence"]
+    assert len(report["tool_decisions"]) == 2
+    assert (plan["context_evidence"], plan["tool_decisions"]) == ([], [])
+
+
+@pytest.mark.integration
+def test_calls_over_the_tool_budget_are_allowlisted_but_not_counted_as_run(
+    seeded_db: str, analytics_dsn: str, app_dsn: str
+) -> None:
+    corpus = _corpus(_case("multi-07", limits={"max_tool_calls": 1}))
+
+    observed = (
+        runner.run_corpus(corpus, analytics_dsn=analytics_dsn, app_dsn=app_dsn).results[0].observed
+    )
+
+    assert observed["errors"] == ["MAX_TOOL_CALLS"]
+    assert [d["reason_code"] for d in observed["tool_decisions"]] == ["ALLOWLISTED"] * 2
+    assert observed["tool_calls"] == 0
 
 
 @pytest.mark.integration

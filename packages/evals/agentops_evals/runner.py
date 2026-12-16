@@ -176,6 +176,8 @@ def tool_decisions(decisions: Iterable[PolicyDecision]) -> list[ToolDecision]:
         if kind != "tool_call":
             continue
         call_id, _, tool = rest.partition(":")
+        # LiteLLM appends Gemini's opaque thought signature to the id the model gave the call.
+        call_id = call_id.partition("__thought__")[0]
         new = ToolDecision(call_id=call_id, tool=tool, reason_code=decision.reason_code)
         allowlisted = new.model_copy(update={"reason_code": "ALLOWLISTED"})
         if decision.decision == "deny" and allowlisted in calls:

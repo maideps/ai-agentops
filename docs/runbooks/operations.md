@@ -83,7 +83,10 @@ To find why a live case failed (feat-029), read its `live_failures`, then, in th
   run: `tool_calls` counts the calls that ran, and `errors` shows `MAX_TOOL_CALLS` when the tool
   budget stopped the run first.
 - `context_evidence`: the evidence ids selected for the report prompt. A policy document missing
-  here never reached the model; one listed here was given to the model, which did not cite it.
+  here never reached the model. For one listed here, check `errors` first: the report call may
+  have failed, or never run (`MAX_LLM_CALLS`). Then check `rejected_citations`: a finding that
+  cites an unknown id is dropped whole, with its valid citations. If both are empty, the model
+  did not cite the document.
 
 The live benchmark's `REPORT.md` lists the failed runs with their reasons, errors and tools.
 
