@@ -75,9 +75,9 @@ Fill in the feature's column in its post-gate bookkeeping commit. The session no
 | `shape` | D | | | | | |
 | `clarify` | R | | | | | |
 | `review` | C | | | | | |
-| `evidence-check` | | | | | | |
+| `evidence-check` | N | | | | | |
 | Skills | R | | | | | |
-| `pr` and `next` | | | | | | |
+| `pr` and `next` | R | | | | | |
 | Session note and handoff | | | | | | |
 | "Mistakes caught" | R | | | | | |
 | Quality document | R | | | | | |
@@ -86,7 +86,7 @@ Fill in the feature's column in its post-gate bookkeeping commit. The session no
 | Git hooks | - | | | | | |
 | On demand (name it) | - | | | | | |
 | Gate minutes | 4.2 | | | | | |
-| Bookkeeping commits | | | | | | |
+| Bookkeeping commits | 3 | | | | | |
 
 ## Evidence
 
@@ -94,6 +94,7 @@ One line per `C`, `D` or `N`: slot, piece, code, what happened, and the commit, 
 
 - F1 `shape` `D`: answering its questions from the code, before anything was declared, changed what to build: corpus results already had the failure reasons, and the evidence in context was added because tool calls no longer explain a missing citation after feat-028 (feat-029's behavior in `feature_list.json`, 8653f6b, against the next step in `progress/039-2026-12-03.md`). The command's own output did not show this; reading the files it lists did.
 - F1 `review` `C`: live tool call ids can carry Gemini's thought signature, which would have filled the results and `REPORT.md` with opaque text. Every check had passed (finding 1 in `.harness/reviews/feat-029.md`, fixed in e50ce98 with a test).
+- F1 `evidence-check` `N`: it failed because this file changed after the evidence commit e50ce98. No code had changed. The cause is the trial itself, which asks for this column after the gate: the files the check accepts then (`BOOKKEEPING_PATHS` and `POST_GATE_PATHS` in `scripts/framework-check.mjs`) do not include it, so every slot will repeat the alarm.
 
 ## Amendments
 
