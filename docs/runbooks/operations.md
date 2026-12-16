@@ -73,7 +73,21 @@ prints `STOPPED EARLY`, lists the cases not run in its report and exits 1 (feat-
 the quota resets. `--stop-after-rate-limited 0` disables the streak rule. To rerun a few cases,
 add `--case <id>` once per case (feat-025); an unknown id stops the command before any call.
 A rejected finding's policy decision lists the citations that were not in context, and the
-reports copy them to `rejected_citations` (benchmark runs, corpus `observed`). Use a provider-side account cap too: SDK prices/ceilings are
+reports copy them to `rejected_citations` (benchmark runs, corpus `observed`).
+
+To find why a live case failed (feat-029), read its `live_failures`, then, in the same places as
+`rejected_citations`:
+
+- `tool_decisions`: each tool call with its id, tool and last reason code. The id
+  `platform-document-search` marks the search the platform added. `ALLOWLISTED` means allowed, not
+  run: `tool_calls` counts the calls that ran, and `errors` shows `MAX_TOOL_CALLS` when the tool
+  budget stopped the run first.
+- `context_evidence`: the evidence ids selected for the report prompt. A policy document missing
+  here never reached the model; one listed here was given to the model, which did not cite it.
+
+The live benchmark's `REPORT.md` lists the failed runs with their reasons, errors and tools.
+
+Use a provider-side account cap too: SDK prices/ceilings are
 external assumptions, and these counters do not survive a process restart.
 
 The corpus writes every result (including failures) and exits 1 when any expectation fails.

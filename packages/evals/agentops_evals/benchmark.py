@@ -22,7 +22,14 @@ from agentops_agents.workflow import Orchestration, RunDependencies, prompt_vers
 from agentops_core.aio import run as run_async
 from agentops_core.llm import LLMGateway
 from agentops_evals.corpus import Case, Corpus
-from agentops_evals.runner import LiveStop, _score_workflow, git_sha, score_live
+from agentops_evals.runner import (
+    LiveStop,
+    ToolDecision,
+    _score_workflow,
+    git_sha,
+    score_live,
+    tool_decisions,
+)
 from agentops_evals.scenarios import CountingProvider, Env
 from agentops_llm.hosted import GEMINI_FLASH_LITE
 from agentops_llm.litellm_provider import LiteLLMProvider
@@ -77,6 +84,10 @@ class CaseRun(BaseModel):
     errors: list[str] = Field(default_factory=list)
     live_success: bool | None = None
     rejected_citations: list[str] = Field(default_factory=list)
+    # feat-029: why the live outcome failed, the run's tool calls and what the report step saw.
+    live_failures: list[str] = Field(default_factory=list)
+    tool_decisions: list[ToolDecision] = Field(default_factory=list)
+    context_evidence: list[str] = Field(default_factory=list)
 
 
 class CaseRef(BaseModel):
@@ -184,8 +195,8 @@ def _run(
     tickets = env.tickets(case.tenant_id, run_id)
     failures = _score_workflow(expect, detail, provider.calls, tickets, trace_id)
     findings = [d for d in detail.policy_decisions if d.subject.startswith("finding:")]
-    live_success = (
-        not score_live(case.live, case.expect, detail, tickets, trace_id)
+    live_failures = (
+        score_live(case.live, case.expect, detail, tickets, trace_id)
         if live_provider is not None and case.live is not None and not case.live.unscored
         else None
     )
@@ -205,8 +216,11 @@ def _run(
         reserved_usd=live_provider.reserved_usd(run_id) if live_provider else 0.0,
         retries=live_provider.retries(run_id) if live_provider else 0,
         errors=[e.code for e in detail.errors],
-        live_success=live_success,
+        live_success=None if live_failures is None else not live_failures,
         rejected_citations=[c for d in findings for c in d.citations],
+        live_failures=live_failures or [],
+        tool_decisions=tool_decisions(detail.policy_decisions),
+        context_evidence=detail.context.included_evidence_ids,
     )
 
 
@@ -331,6 +345,14 @@ def run_benchmark(
     )
 
 
+def _live_failure(run: CaseRun) -> str:
+    tools = [f"{d.tool} ({d.call_id}, {d.reason_code})" for d in run.tool_decisions]
+    return (
+        f"- {run.case_id} ({run.orchestration}): {'; '.join(run.live_failures)}."
+        f" Errors: {', '.join(run.errors) or 'none'}. Tools: {', '.join(tools) or 'none'}."
+    )
+
+
 def _markdown(report: BenchmarkReport) -> str:
     single, spec = report.aggregates["single"], report.aggregates["specialists"]
     rows = [
@@ -433,6 +455,16 @@ def _markdown(report: BenchmarkReport) -> str:
         )
         + ".",
         "",
+        *(
+            [
+                "## Live failures",
+                "",
+                *([_live_failure(r) for r in report.runs if r.live_success is False] or ["None."]),
+                "",
+            ]
+            if report.mode == "live"
+            else []
+        ),
         "## Limitations",
         "",
         *[f"- {item}" for item in report.limitations],

@@ -33,7 +33,7 @@ The point of the project is the platform around the model: the model proposes, t
 
 **Real-model calls are opt-in and capped.** Gemini runs only with a live mode, `ENABLE_LIVE_LLM=true`, a key and an explicit budget. Before every attempt the adapter reserves the worst case. It can space calls apart, retries server errors, connection errors and per-minute rate limits at most twice, and fails a daily-quota error at once. Tests and the demo never call a provider.
 
-**Everything is traced and evaluated.** OpenTelemetry spans share each run's trace id and pass a redaction layer: ids, counts and codes, never prompts, documents or keys. A versioned 50-case evaluation corpus checks normal, multi-source, missing-data, tool-misuse, injection, access, reliability and budget cases. Live runs are scored on outcomes plus safety invariants, and stop early when the provider's daily quota runs out.
+**Everything is traced and evaluated.** OpenTelemetry spans share each run's trace id and pass a redaction layer: ids, counts and codes, never prompts, documents or keys. A versioned 50-case evaluation corpus checks normal, multi-source, missing-data, tool-misuse, injection, access, reliability and budget cases. Live runs are scored on outcomes plus safety invariants, and stop early when the provider's daily quota runs out. Each result records why its live outcome failed, the run's tool calls with their policy decisions, and the evidence the report step was given; the live benchmark report lists the failures.
 
 **A replay-first demo.** A static Next.js site shows five recorded runs (a cited analysis, a viewer denied sales data, missing data, a prompt injection, and a ticket written after approval) with their report, evidence, evidence gaps, policy decisions, approval and trace. It sends no request to any backend or model provider.
 
@@ -184,8 +184,9 @@ Phase 1 (M0 to M5) is the release scope of the specification; Phase 2 hardens it
 | feat-026 | Phase 2 | Bracketed citations of context evidence accepted |
 | feat-027 | Phase 2 | A task naming only quarters without data abstains before planning |
 | feat-028 | Phase 2 | The single workflow searches documents when its plan skips them |
+| feat-029 | Phase 2 | Live results record why a case fails and what its run did |
 
-Next: record why a live case fails in benchmark runs, then a live run that measures feat-028 and repeats the benchmark to decide between the orchestrations.
+Next: a live run that measures feat-028 and repeats the benchmark to decide between the orchestrations.
 
 ## Documentation
 
