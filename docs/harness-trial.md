@@ -1,0 +1,97 @@
+# Harness trial: which pieces earn their place
+
+The harness gained most of its commands after this project's main work was done, so nobody knows which ones help. This trial finds out over the next five features. The criteria below were written before the first one.
+
+**Question:** which harness pieces prevent an error or change a decision, and which only produce a record?
+
+**What it cannot answer:** whether the full harness beats a minimal one (that needs the same tasks run both ways), or anything statistical. Five features in one project are a basis for a decision, not proof.
+
+## Scope
+
+- **Features:** the next five activated after this file reaches `main`, in order. They take slots F1 to F5. feat-028 is excluded: it passed its gate before the trial.
+- **No new harness features** and no change to the harness during the trial, except a fix for something that blocks work.
+- **Not on trial:** `check`, `activate` and `verify-feature`. They stay whatever the result.
+
+## Pieces and what counts as an occasion
+
+| Piece | Occasion |
+|---|---|
+| `shape` | A person brought an idea no feature declared |
+| `clarify` | A feature was activated |
+| `review` | A feature went to the gate |
+| `evidence-check` | A pull request with a newly passing feature was opened (CI here does not run it: run it by hand) |
+| Skills (`npm run skill` or native) | A skill was loaded |
+| `pr` and `next` | A pull request was opened, or a new session was started from the printed prompt |
+| Session note and handoff | A later session started and read them |
+| "Mistakes caught" | A session note was written |
+| Quality document | A feature passed the gate |
+| README freshness check | A feature passed the gate |
+| Lanes | Two features were worked on at the same time |
+| Git hooks | A commit was made in a clone with the hooks installed |
+| On demand: `run-plan`, `context-cost`, `skill-usage`, `report`, `sweep`, `backup-restore` | Someone needed what the command gives. Do not run one just to fill in the log |
+
+## Codes
+
+One code per piece and feature. When two fit, use the first in this list.
+
+| Code | Meaning |
+|---|---|
+| `C` caught | It revealed a defect, and code, a test or a declaration changed because of it |
+| `D` decided | It changed a decision before code was written |
+| `N` noise | It raised a false alarm, or cost rework that improved nothing in the product |
+| `R` record | It only produced a record |
+| `-` | No occasion |
+
+Rules for coding:
+
+- **Credit goes to the first piece that revealed the problem.** A defect `npm run check` or the gate would have failed on anyway is not a `C`.
+- **`C`, `D` and `N` need a line under Evidence** naming the commit, finding or file. Without one, the code is `R`.
+- A problem inside the harness's own files or records is `N`, not `C`.
+- For the session note and handoff, `C` or `D` needs a fact the later session used and could not have read from the code or git history.
+- `R` is a normal result, not a failure. Do not look for a reason to avoid it.
+
+## Verdicts, fixed in advance
+
+After F5, count the codes of each piece and take the first row that applies:
+
+| Result | Verdict |
+|---|---|
+| A `C` for a severe defect: wrong data, a security hole, data loss or a false `passing` | **Keep** |
+| Fewer than 3 occasions | **Undecided**: the trial says nothing, and that is not a reason to remove it |
+| At least as many `N` as `C` and `D` together, and at least one `N` | **Remove**, or fix and try again |
+| `C` or `D` in 2 features or more | **Keep** |
+| `C` or `D` in 1 feature | **Optional**: off by default |
+| Only `R` | **Remove**, or merge it into another record |
+
+The agent fills in the log and the evidence. **A person sets the verdicts**, because the agent that used a piece is a poor judge of it. If a rule has to change midway, add a dated line under Amendments; codes already given stay.
+
+## Log
+
+Fill in the feature's column in its post-gate bookkeeping commit. The session note and handoff cell is filled in by the next session that reads them. `Gate minutes` comes from the gate's own layer times. Fill in `Bookkeeping commits` by counting the feature's commits that touch only harness records.
+
+| Piece | F1 | F2 | F3 | F4 | F5 | Verdict |
+|---|---|---|---|---|---|---|
+| Feature id | | | | | | |
+| `shape` | | | | | | |
+| `clarify` | | | | | | |
+| `review` | | | | | | |
+| `evidence-check` | | | | | | |
+| Skills | | | | | | |
+| `pr` and `next` | | | | | | |
+| Session note and handoff | | | | | | |
+| "Mistakes caught" | | | | | | |
+| Quality document | | | | | | |
+| README freshness check | | | | | | |
+| Lanes | | | | | | |
+| Git hooks | | | | | | |
+| On demand (name it) | | | | | | |
+| Gate minutes | | | | | | |
+| Bookkeeping commits | | | | | | |
+
+## Evidence
+
+One line per `C`, `D` or `N`: slot, piece, code, what happened, and the commit, finding or file.
+
+## Amendments
+
+None.
