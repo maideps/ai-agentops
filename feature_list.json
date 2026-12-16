@@ -992,6 +992,44 @@
           "repair": "Start Docker, check the compose healthcheck and migrations, fix failing integration tests and rerun."
         }
       ]
+    },
+    {
+      "id": "feat-029",
+      "name": "Phase 2: live results record why a case fails and what its run did",
+      "behavior": "Corpus workflow results and benchmark runs, mock and live, record what each run did. tool_decisions lists the run's tool calls in order, each with its call id, tool name and the reason code of its last policy decision, so a search the platform added (platform-document-search, feat-028) is told apart from one the model planned. context_evidence lists the evidence ids given to the model for the report. Corpus results also record tool_calls, the number executed, as benchmark runs already do. Benchmark runs also record live_failures, the live-rubric reasons corpus results already have; it is empty when the run passed or was not live-scored. The live benchmark's REPORT.md lists each run that failed its live outcome with its case, orchestration, reasons, error codes and tools. Prompts, scoring, the recommendation and exit codes are unchanged, and committed results are not regenerated. Requirements: NFR-002, NFR-006, NFR-007.",
+      "verification": "Offline acceptance tests: a denied call appears once, with its last reason code; REPORT.md lists live failures with their reasons and tools, and says none when there are none. Integration tests with the mock model and a stubbed hosted provider (no network): a plan that skips documents records the platform's search and the evidence ids in context; a user without document access records PERMISSION_DENIED; a stubbed live benchmark run that cites no policy records the same live_failures as the corpus run; the mock corpus stays 50/50.",
+      "dependencies": [
+        "feat-017",
+        "feat-025",
+        "feat-028"
+      ],
+      "layers": [
+        {
+          "label": "Layer 1: Harness and architecture checks",
+          "cmd": "node scripts/framework-check.mjs lint && npm run check-arch && node scripts/framework-check.mjs typecheck",
+          "repair": "Fix the harness lint, arch-rule (file:line) or feature-schema error and rerun."
+        },
+        {
+          "label": "Layer 2: Python static checks",
+          "cmd": "uv run ruff check . && uv run ruff format --check . && uv run mypy",
+          "repair": "Fix Ruff findings (or run uv run ruff format .) and mypy errors, then rerun."
+        },
+        {
+          "label": "Layer 3: Offline acceptance tests feat-029",
+          "cmd": "uv run pytest testsuite/acceptance/feat_029 -q -m \"not integration\"",
+          "repair": "Fix the code until the declared behavior holds; a test that contradicts the behavior is fixed in the same commit."
+        },
+        {
+          "label": "Layer 4: Default regression suite (no network, no Docker)",
+          "cmd": "uv run pytest testsuite -q -m \"not live and not integration\"",
+          "repair": "Fix the regression this feature introduced; do not mark tests skipped to pass."
+        },
+        {
+          "label": "Layer 5: Integration suite (stubbed provider, local Postgres)",
+          "cmd": "docker compose up -d --wait postgres && uv run pytest testsuite -q -m \"integration and not live\"",
+          "repair": "Start Docker, check the compose healthcheck and migrations, fix failing integration tests and rerun."
+        }
+      ]
     }
   ]
 }

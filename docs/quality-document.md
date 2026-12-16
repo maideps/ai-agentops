@@ -48,6 +48,12 @@ Ratings are judgments, not measurements: coverage is not measured yet (quality g
   1,024-token default output, OUTPUT_TRUNCATED. Live run: 22 of 42 workflows complete (was 5),
   27 retries; corpus 11/50 because expectations follow mock trajectories. LLM adapter: test
   coverage B, type safety A, documentation B, architecture A, performance B.
+- **feat-029 passing:** corpus workflow results and benchmark runs record each tool call with
+  its last policy decision and the evidence ids selected for the report; benchmark runs also
+  keep the live failure reasons and the live REPORT.md lists the failed runs. Read from the run
+  detail, so workflow, prompts and scoring are unchanged. Offline and integration tests with a
+  stubbed provider; not yet used on a live response. Evaluation: test coverage A, type safety A,
+  documentation B, architecture A, performance B.
 - **feat-028 passing:** in the single workflow, an authorized plan with at least one call but
   no document search gets one search with the task text (`platform-document-search`), through
   the same allowlist and gateway, when the tool-call budget allows; specialists and prompts

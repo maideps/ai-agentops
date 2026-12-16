@@ -71,27 +71,34 @@ Fill in the feature's column in its post-gate bookkeeping commit. The session no
 
 | Piece | F1 | F2 | F3 | F4 | F5 | Verdict |
 |---|---|---|---|---|---|---|
-| Feature id | | | | | | |
-| `shape` | | | | | | |
-| `clarify` | | | | | | |
-| `review` | | | | | | |
-| `evidence-check` | | | | | | |
-| Skills | | | | | | |
-| `pr` and `next` | | | | | | |
+| Feature id | feat-029 | | | | | |
+| `shape` | D | | | | | |
+| `clarify` | R | | | | | |
+| `review` | C | | | | | |
+| `evidence-check` | N | | | | | |
+| Skills | R | | | | | |
+| `pr` and `next` | R | | | | | |
 | Session note and handoff | | | | | | |
-| "Mistakes caught" | | | | | | |
-| Quality document | | | | | | |
-| README freshness check | | | | | | |
-| Lanes | | | | | | |
-| Git hooks | | | | | | |
-| On demand (name it) | | | | | | |
-| Gate minutes | | | | | | |
-| Bookkeeping commits | | | | | | |
+| "Mistakes caught" | R | | | | | |
+| Quality document | R | | | | | |
+| README freshness check | R | | | | | |
+| Lanes | - | | | | | |
+| Git hooks | - | | | | | |
+| On demand (name it) | - | | | | | |
+| Gate minutes | 4.2 | | | | | |
+| Bookkeeping commits | 3 | | | | | |
 
 ## Evidence
 
 One line per `C`, `D` or `N`: slot, piece, code, what happened, and the commit, finding or file.
 
+- F1 `shape` `D`: answering its questions from the code, before anything was declared, changed what to build: corpus results already had the failure reasons, and the evidence in context was added because tool calls no longer explain a missing citation after feat-028 (feat-029's behavior in `feature_list.json`, 8653f6b, against the next step in `progress/039-2026-12-03.md`). The command's own output did not show this; reading the files it lists did.
+- F1 `review` `C`: live tool call ids can carry Gemini's thought signature, which would have filled the results and `REPORT.md` with opaque text. Every check had passed (finding 1 in `.harness/reviews/feat-029.md`, fixed in e50ce98 with a test).
+- F1 `evidence-check` `N`: it failed because this file changed after the evidence commit e50ce98. No code had changed. The cause is the trial itself, which asks for this column after the gate: the files the check accepts then (`BOOKKEEPING_PATHS` and `POST_GATE_PATHS` in `scripts/framework-check.mjs`) do not include it, so every slot will repeat the alarm.
+
 ## Amendments
 
-None.
+- 2026-12-15, before F2: run `evidence-check` on the post-gate bookkeeping commit, **before** this file is edited, and code that result. Then fill in the feature's column in a commit of its own. This replaces "Fill in the feature's column in its post-gate bookkeeping commit" under Log.
+  - Why: the trial asks for an edit to this file after the gate, and `evidence-check` accepts only harness records then, so it fails on every feature whatever the state of the code.
+  - A later failure that names only `docs/harness-trial.md` is caused by the trial. It gets no code. A failure that names any other file is coded as usual.
+  - F1's `N` stays, because codes already given stay. It came from this ordering, not from the command: at a2b75d8 this file is the only one the failure names, and with the same records committed without this file the command passes. The person who sets the verdict decides what weight to give it.

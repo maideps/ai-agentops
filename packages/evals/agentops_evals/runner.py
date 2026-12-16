@@ -8,6 +8,7 @@ prompt_version and policy_version.
 import os
 import uuid
 from collections import Counter
+from collections.abc import Iterable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
@@ -15,7 +16,7 @@ from typing import Any, Literal
 import psycopg
 from pydantic import BaseModel, Field
 
-from agentops_agents.state import RunDetail, RunLimits, TaskRequest
+from agentops_agents.state import PolicyDecision, RunDetail, RunLimits, TaskRequest
 from agentops_agents.workflow import RunDependencies, prompt_version, run_task
 from agentops_core.aio import run as run_async
 from agentops_core.llm import LLMGateway
@@ -29,6 +30,14 @@ from agentops_telemetry.tracing import span
 from agentops_tools.gateway import CallContext
 
 PROMPT_VERSION = prompt_version("single")
+
+
+class ToolDecision(BaseModel):
+    """feat-029: one tool call of a run and the reason code of its last policy decision."""
+
+    call_id: str
+    tool: str
+    reason_code: str
 
 
 class CaseResult(BaseModel):
@@ -156,6 +165,26 @@ def _workflow(
         run_id=run_id, tenant_id=case.tenant_id, user_id=case.user_id, task_text=case.task_text
     )
     return run_async(run_task(request, deps)), provider.calls
+
+
+def tool_decisions(decisions: Iterable[PolicyDecision]) -> list[ToolDecision]:
+    """feat-029: the run's tool calls in order. The allowlist check decides every call; the tool
+    gateway can then deny an allowlisted one, which replaces that call's reason code."""
+    calls: list[ToolDecision] = []
+    for decision in decisions:
+        kind, _, rest = decision.subject.partition(":")
+        if kind != "tool_call":
+            continue
+        call_id, _, tool = rest.partition(":")
+        # LiteLLM appends Gemini's opaque thought signature to the id the model gave the call.
+        call_id = call_id.partition("__thought__")[0]
+        new = ToolDecision(call_id=call_id, tool=tool, reason_code=decision.reason_code)
+        allowlisted = new.model_copy(update={"reason_code": "ALLOWLISTED"})
+        if decision.decision == "deny" and allowlisted in calls:
+            calls[calls.index(allowlisted)] = new
+        else:
+            calls.append(new)
+    return calls
 
 
 def _score_workflow(
@@ -290,6 +319,9 @@ def run_case(
                 "errors": [e.code for e in detail.errors],
                 "abstain_reason": detail.abstain_reason,
                 "rejected_citations": [c for d in detail.policy_decisions for c in d.citations],
+                "tool_calls": detail.tool_calls_executed,
+                "tool_decisions": [d.model_dump() for d in tool_decisions(detail.policy_decisions)],
+                "context_evidence": detail.context.included_evidence_ids,
             }
         else:
             live_failures = None
