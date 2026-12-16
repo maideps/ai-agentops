@@ -98,4 +98,7 @@ One line per `C`, `D` or `N`: slot, piece, code, what happened, and the commit, 
 
 ## Amendments
 
-None.
+- 2026-12-15, before F2: run `evidence-check` on the post-gate bookkeeping commit, **before** this file is edited, and code that result. Then fill in the feature's column in a commit of its own. This replaces "Fill in the feature's column in its post-gate bookkeeping commit" under Log.
+  - Why: the trial asks for an edit to this file after the gate, and `evidence-check` accepts only harness records then, so it fails on every feature whatever the state of the code.
+  - A later failure that names only `docs/harness-trial.md` is caused by the trial. It gets no code. A failure that names any other file is coded as usual.
+  - F1's `N` stays, because codes already given stay. It came from this ordering, not from the command: at a2b75d8 this file is the only one the failure names, and with the same records committed without this file the command passes. The person who sets the verdict decides what weight to give it.
