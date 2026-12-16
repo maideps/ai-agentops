@@ -48,7 +48,8 @@ export function normalizeFixtureScripts(root) {
   for (const layer of LAYERS) {
     pkg.scripts[layer] = `node scripts/framework-check.mjs ${layer}`;
   }
-  pkg.scripts.check = "npm run lint && npm run check-arch && npm run typecheck && npm run test && npm run build && npm run e2e && npm run verify-all && npm run quality";
+  pkg.scripts.check = "node scripts/framework-check.mjs check";
+  pkg.scripts["check-full"] = "npm run lint && npm run check-arch && npm run typecheck && npm run test && npm run build && npm run e2e && npm run verify-all && npm run quality";
   writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`, "utf8");
 }
 
@@ -125,6 +126,15 @@ function addProduct(root, stack) {
   }
 }
 
+// verify-feature needs a review written outside the author's context (feat-066); in a fixture
+// it is a settled one, so the cells exercise the rest of the gate.
+const SETTLED_REVIEW = "Reviewer: person — adoption-matrix fixture\n\n## Findings\n\nnone\n";
+
+function writeSettledReview(root, featureId) {
+  mkdirSync(path.join(root, ".harness", "reviews"), { recursive: true });
+  writeFileSync(path.join(root, ".harness", "reviews", `${featureId}.md`), SETTLED_REVIEW, "utf8");
+}
+
 function fillFeatureList(root) {
   const feature = {
     id: "feat-001",
@@ -178,6 +188,7 @@ function runCell(stack) {
   try {
     root = buildAdopter("matrix", stack);
     fillFeatureList(root);
+    writeSettledReview(root, "feat-001");
     const progress = spawnRunner(root, ["progress-update"]);
     const checkArch = spawnRunner(root, ["check-arch"]);
     const lint = progress.exit === 0 ? spawnRunner(root, ["run-layer", "lint"]) : progress;
@@ -230,10 +241,18 @@ function runUpgradeTest() {
     writeFileSync(path.join(root, ".nvmrc"), "22.14.0\n", "utf8");
     write(
       "skills/project-skill/SKILL.md",
-      "---\nname: project-skill\ndescription: An adopter-owned project skill that must survive upgrades.\n---\n# Project Skill\n\n## When to Use\n\n- Project-specific work\n",
+      "---\nname: project-skill\ndescription: Use when checking that an adopter-owned project skill survives upgrades.\n---\n# Project Skill\n\n## When to Use\n\n- Project-specific work\n",
     );
+    // As an adopter would: lint requires a Claude Code wrapper for every skill (feat-071).
+    const skillsSync = spawnRunner(root, ["skills-sync"]);
+    if (skillsSync.exit !== 0) {
+      throw new Error(`skills-sync failed: ${skillsSync.output}`);
+    }
+    const projectWrapperPath = path.join(root, ".claude", "skills", "project-skill", "SKILL.md");
+    const projectWrapper = readFileSync(projectWrapperPath, "utf8");
     write("src/main.js", "// adopter product code\n");
     write("custom/note.txt", "adopter-owned\n");
+    writeSettledReview(root, "feat-001");
     const licensePath = path.join(root, "LICENSE");
     const licenseTemplate = readFileSync(path.join(HARNESS_ROOT, "templates", "LICENSE"), "utf8");
     const licenseCustomization = "\nCopyright (c) 2026 Adopter Project\n";
@@ -269,13 +288,15 @@ function runUpgradeTest() {
     check(readFileSync(licensePath, "utf8") === licenseTemplate + licenseCustomization, "LICENSE customization survived re-upgrade");
     check(readFileSync(path.join(root, "README.md"), "utf8").includes("PROJECT-SPECIFIC LINE"), "README customization survived");
     check(JSON.parse(readFileSync(featureListPath, "utf8")).features[0].name === "Customized Feature Name", "feature content survived");
-    check(JSON.parse(readFileSync(manifestPath, "utf8")).productRoots.join(",") === "src/,custom/", "manifest productRoots survived");
+    check(JSON.parse(readFileSync(manifestPath, "utf8")).productRoots.join(",") === "src/,custom/,tests/", "manifest productRoots survived with tests/");
     check(readFileSync(path.join(root, "Makefile"), "utf8").includes("## Custom target"), "extra Makefile target survived");
     check(JSON.parse(readFileSync(pkgPath, "utf8")).scripts.custom === "echo custom", "extra package.json script survived");
     check(readFileSync(path.join(root, ".nvmrc"), "utf8") === "22.14.0\n", ".nvmrc customization survived");
     check(existsSync(path.join(root, "skills", "project-skill", "SKILL.md")), "project skill survived");
+    check(readFileSync(projectWrapperPath, "utf8") === projectWrapper, "project skill's Claude Code wrapper survived");
     check(existsSync(path.join(root, "src", "main.js")), "product code survived");
     check(existsSync(path.join(root, "custom", "note.txt")), "productRoots content survived");
+    check(readFileSync(path.join(root, ".harness", "reviews", "feat-001.md"), "utf8") === SETTLED_REVIEW, "review file survived");
 
     const checkArch = spawnRunner(root, ["check-arch"]);
     const featureCycle = spawnRunner(root, ["verify-feature", "feat-001"]);
@@ -473,7 +494,9 @@ function runShippedSelfTests() {
   let root = "";
   try {
     root = buildAdopter("selftest", "node");
-    const result = spawnRunner(root, ["selftest"]);
+    // The full suite takes about 166 s in an adopter (D-072), too close to spawnRunner's 180 s
+    // default for a cell: under load it timed out inside verify-feature. Give it its own limit.
+    const result = spawnRunner(root, ["selftest", "--full"], 600000);
     const ok = result.exit === 0 && result.output.includes("PASS: Runner unit tests pass");
     if (!ok) {
       console.log(result.output

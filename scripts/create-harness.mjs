@@ -6,8 +6,9 @@
 // instance surfaces are created. Never overwrites existing files — adoption is
 // idempotent by construction (the lidr-style never-overwrite rule).
 //
-//   node scripts/create-harness.mjs <target-dir>
+//   node scripts/create-harness.mjs <target-dir> [--with <component>]...
 //   npx create-harness <target-dir>          (after publish)
+//   node scripts/create-harness.mjs --help
 
 import {
   copyFileSync,
@@ -20,7 +21,9 @@ import {
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { generateHarnessDocs } from "./harness-docs.mjs";
-import { detectRuntime } from "./stack-detect.mjs";
+import { skillNames } from "./harness-report.mjs";
+import { applySkillWrappers, planSkillWrappers } from "./skill-wrappers.mjs";
+import { detectRuntime, isUvProject } from "./stack-detect.mjs";
 
 export const HARNESS_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -28,14 +31,17 @@ export function loadManifest() {
   return JSON.parse(readFileSync(path.join(HARNESS_ROOT, ".harness", "manifest.json"), "utf8"));
 }
 
-function copyRecursive(src, dest, { skipExisting = false } = {}) {
+// `rel` is the repository-relative path of `src` ("scripts/"), so `skip` sees paths in the
+// manifest's own form ("scripts/verify-all").
+function copyRecursive(src, dest, { skipExisting = false, skip = () => false, rel = "" } = {}) {
   mkdirSync(dest, { recursive: true });
   for (const entry of readdirSync(src, { withFileTypes: true })) {
     const srcPath = path.join(src, entry.name);
     const destPath = path.join(dest, entry.name);
+    const relPath = `${rel}${entry.name}`;
     if (entry.isDirectory()) {
-      copyRecursive(srcPath, destPath, { skipExisting });
-    } else if (skipExisting && existsSync(destPath)) {
+      copyRecursive(srcPath, destPath, { skipExisting, skip, rel: `${relPath}/` });
+    } else if (skip(relPath) || (skipExisting && existsSync(destPath))) {
       continue;
     } else {
       copyFileSync(srcPath, destPath);
@@ -43,16 +49,21 @@ function copyRecursive(src, dest, { skipExisting = false } = {}) {
   }
 }
 
-// Copy every CORE surface (exact files and directories) into the target.
-export function copyCore(root, { skipExisting = false } = {}) {
+// Copy every CORE surface (exact files and directories) into the target. Files that belong
+// to an optional component stay out even when the source tree has them: an adopter that
+// activated multi-repo runs create-harness (its self-tests, the adoption matrix) from its own
+// tree, whose scripts/ holds verify-all. Only placeTemplates' components opt-in places those
+// (D-063). `source` defaults to this harness; tests point it at a fixture tree.
+export function copyCore(root, { skipExisting = false, source = HARNESS_ROOT } = {}) {
   const manifest = loadManifest();
+  const skip = (rel) => optionalComponentFor(manifest, rel) !== null;
   const copied = [];
   for (const surface of manifest.core) {
-    const src = path.join(HARNESS_ROOT, surface);
-    if (!existsSync(src)) continue;
+    const src = path.join(source, surface);
+    if (!existsSync(src) || skip(surface)) continue;
     const dest = path.join(root, surface);
     if (surface.endsWith("/")) {
-      copyRecursive(src, dest.replace(/[\\/]$/, ""), { skipExisting });
+      copyRecursive(src, dest.replace(/[\\/]$/, ""), { skipExisting, skip, rel: surface });
     } else {
       mkdirSync(path.dirname(dest), { recursive: true });
       if (skipExisting && existsSync(dest)) continue;
@@ -65,7 +76,7 @@ export function copyCore(root, { skipExisting = false } = {}) {
 
 // A template destination belongs to an optional component when it matches one of that
 // component's declared markers (prefix match for a "/"-suffixed marker, exact otherwise).
-function optionalComponentFor(manifest, to) {
+export function optionalComponentFor(manifest, to) {
   for (const component of manifest.optionalComponents ?? []) {
     for (const marker of component.markers ?? []) {
       if (marker.endsWith("/") ? to.startsWith(marker) : to === marker) return component.name;
@@ -127,8 +138,15 @@ function instantiatePackageJson(root, { wasFreshlyCreated }) {
   pkg.name = instanceName;
   pkg.version = "0.1.0";
   pkg.private = true;
+  pkg.description = "TODO: describe your project";
+  // The framework's MIT license, its bin commands and its publish gate are the framework
+  // package's own; kept, an adopter that later drops "private" would publish them as its own (#130).
+  pkg.license = "UNLICENSED";
+  delete pkg.files;
   delete pkg.publishConfig;
   delete pkg.repository;
+  delete pkg.bin;
+  if (pkg.scripts) delete pkg.scripts.prepublishOnly;
   writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`, "utf8");
 }
 
@@ -136,14 +154,16 @@ function instantiatePackageJson(root, { wasFreshlyCreated }) {
 // product-owned files (publish.yml, repo-completion-plan.md), which an adopter does not
 // have. A fresh adopter starts with none and declares its own (feat-027). It also loses
 // frameworkRepository, which makes the test and e2e layers test the harness itself on every
-// check (feat-029). Same rule as package.json: only a manifest this adopt() run just created
-// is touched.
+// check (feat-029), and startupTokenBudget, which was measured on the framework's own
+// startup files; an adopter sets its own from npm run context-cost (feat-069). Same rule as
+// package.json: only a manifest this adopt() run just created is touched.
 function instantiateManifest(root, { wasFreshlyCreated }) {
   if (!wasFreshlyCreated) return;
   const manifestPath = path.join(root, ".harness", "manifest.json");
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-  manifest.productRoots = [];
+  manifest.productRoots = ["tests/"];
   delete manifest.frameworkRepository;
+  delete manifest.startupTokenBudget;
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
 }
 
@@ -164,6 +184,7 @@ export function createRuntimeSurfaces(root) {
   }
   write(".harness/traces/.gitkeep", "");
   write(".harness/trails/.gitkeep", "");
+  write(".harness/reviews/.gitkeep", "");
   write("package-lock.json", "{}\n");
   write("claude-progress.md", "# Claude Progress\n\nCompatibility alias for PROGRESS.md.\n");
 }
@@ -215,14 +236,32 @@ function instantiateCiWorkflow(root, { wasFreshlyCreated }) {
   const version = existsSync(path.join(root, ".python-version"))
     ? "python-version-file: .python-version"
     : 'python-version: "3.12"';
-  const step = `      - uses: actions/setup-python@v5\n        with:\n          ${version}\n\n`;
+  const steps = [
+    `      - uses: actions/setup-python@v5\n        with:\n          ${version}\n`,
+    // setup-uv's last floating major tag is v7; v8 onward publish only full versions (#95).
+    ...(isUvProject(root) ? ["      - uses: astral-sh/setup-uv@v7\n"] : []),
+  ].join("\n");
   const workflow = readFileSync(file, "utf8");
-  writeFileSync(file, workflow.replace(CI_SETUP_STEP, `${step}${CI_SETUP_STEP}`), "utf8");
+  writeFileSync(file, workflow.replace(CI_SETUP_STEP, `${steps}\n${CI_SETUP_STEP}`), "utf8");
+}
+
+// A package.json the target already has is kept, and harness-docs reads it once CORE and the
+// templates are in place: a malformed one stopped adoption halfway, with no docs/HARNESS.md or
+// .harness/state (#129). It is checked before anything is copied. A leading BOM is fine.
+function assertReadablePackageJson(root) {
+  const pkgPath = path.join(root, "package.json");
+  if (!existsSync(pkgPath)) return;
+  try {
+    JSON.parse(readFileSync(pkgPath, "utf8").replace(/^﻿/, ""));
+  } catch (err) {
+    throw new Error(`${pkgPath} is not valid JSON (${err.message}). Fix it and rerun; nothing was copied.`);
+  }
 }
 
 // Full adoption: CORE + templates + runtime surfaces. `components` opts into optional
 // components (by name, e.g. "multi-repo"); omit it for a plain single-repo adopter.
 export function adopt(root, { skipExisting = false, components = [] } = {}) {
+  if (skipExisting) assertReadablePackageJson(root);
   mkdirSync(root, { recursive: true });
   const core = copyCore(root, { skipExisting });
   instantiatePackageJson(root, { wasFreshlyCreated: core.includes("package.json") });
@@ -231,26 +270,51 @@ export function adopt(root, { skipExisting = false, components = [] } = {}) {
   instantiateDevcontainer(root, { wasFreshlyCreated: templates.includes(".devcontainer/devcontainer.json") });
   instantiateCiWorkflow(root, { wasFreshlyCreated: templates.includes(".github/workflows/ci.yml") });
   createRuntimeSurfaces(root);
-  return { core, templates };
+  // Claude Code offers .claude/skills/ as /name (feat-071). Only missing wrappers are written,
+  // like every other file here; a stale one is reported by lint, refreshed by skills-sync.
+  const wrapperPlan = planSkillWrappers(root, skillNames(root));
+  const wrappers = wrapperPlan.filter((item) => item.action === "add");
+  applySkillWrappers(root, wrappers);
+  return {
+    core,
+    templates,
+    skillWrappers: wrappers.map((item) => item.file),
+    skillWrapperClashes: wrapperPlan.filter((item) => item.action === "clash").map((item) => item.file),
+  };
 }
 
+const USAGE = "usage: node scripts/create-harness.mjs <target-dir> [--with <component>|--with=<component>]...";
+
+// Only --with, --with=<name> and --help/-h are options; any other "-" argument is refused
+// rather than taken as the target directory (#128).
 function main() {
   const args = process.argv.slice(2);
   const components = [];
   const positional = [];
+  const fail = (message) => {
+    console.error(message);
+    console.error(USAGE);
+    process.exit(1);
+  };
   for (let i = 0; i < args.length; i += 1) {
-    if (args[i] === "--with") {
-      i += 1;
-      if (args[i]) components.push(args[i]);
+    const arg = args[i];
+    if (arg === "--help" || arg === "-h") {
+      console.log(USAGE);
+      console.log(`  optional components: ${optionalComponentNames().join(", ") || "none"}`);
+      return;
+    }
+    if (arg === "--with" || arg.startsWith("--with=")) {
+      const name = arg === "--with" ? args[(i += 1)] : arg.slice("--with=".length);
+      if (!name || name.startsWith("-")) fail("--with needs a component name");
+      components.push(name);
+    } else if (arg.startsWith("-")) {
+      fail(`unknown option ${arg}`);
     } else {
-      positional.push(args[i]);
+      positional.push(arg);
     }
   }
   const target = positional[0];
-  if (!target) {
-    console.error("usage: node scripts/create-harness.mjs <target-dir> [--with <component>]...");
-    process.exit(1);
-  }
+  if (!target) fail("missing <target-dir>");
   const known = optionalComponentNames();
   for (const name of components) {
     if (!known.includes(name)) {
@@ -259,10 +323,21 @@ function main() {
     }
   }
   const root = path.resolve(target);
-  const result = adopt(root, { skipExisting: true, components });
+  let result;
+  try {
+    result = adopt(root, { skipExisting: true, components });
+  } catch (err) {
+    console.error(`create-harness: ${err.message}`);
+    process.exit(1);
+  }
   console.log(`=== create-harness: ${root} ===`);
   console.log(`  CORE surfaces copied: ${result.core.length}`);
   console.log(`  Templates placed: ${result.templates.length}`);
+  console.log(`  Claude Code skill wrappers written to .claude/skills/: ${result.skillWrappers.length}`);
+  if (result.skillWrapperClashes.length > 0) {
+    console.log("  Kept, not written by npm run skills-sync but named like a skill (rename yours so Claude Code finds the skill; lint fails until then):");
+    for (const file of result.skillWrapperClashes) console.log(`    ${file}`);
+  }
   if (components.length > 0) console.log(`  Optional components activated: ${components.join(", ")}`);
   console.log("  Existing files were never overwritten.");
   console.log("  Rerun with --with <component> any time to activate one later — already-placed files are left alone.");
@@ -271,9 +346,10 @@ function main() {
   console.log("  1. Review and customize the project docs, README, and feature list.");
   console.log("  2. Declare product directories in .harness/manifest.json productRoots.");
   console.log(
-    "  3. package.json was given a private, instance-specific name — review LICENSE too: " +
-      "it was copied as MIT (the framework's own license). If this project's content isn't " +
-      "MIT, replace LICENSE with your own before publishing anything."
+    "  3. A new package.json was given a private, instance-specific name and license " +
+      "\"UNLICENSED\" — set its license, and review LICENSE: it was copied as MIT (the " +
+      "framework's own license). If this project's content isn't MIT, replace LICENSE with " +
+      "your own before publishing anything."
   );
   console.log("  4. Run node scripts/framework-check.mjs progress-update after customizing feature declarations.");
   console.log("  5. Run ./init.sh, then npm run check.");

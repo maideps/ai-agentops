@@ -17,7 +17,7 @@
     "package.json",
     "init.sh",
     "scripts/",
-    "tests/",
+    ".harness/selftest/",
     "skills/",
     "templates/",
     ".harness/manifest.json",
@@ -25,6 +25,7 @@
   ],
   "shippedSkills": [
     "adopt",
+    "clarify",
     "commit",
     "feature-cycle",
     "parallel-lanes",
@@ -32,6 +33,7 @@
     "release",
     "review",
     "session-handoff",
+    "shape",
     "testing",
     "update-docs",
     "verification",
@@ -81,6 +83,14 @@
     {
       "from": "templates/quality.json",
       "to": ".harness/quality.json"
+    },
+    {
+      "from": "templates/autonomy.json",
+      "to": ".harness/autonomy.json"
+    },
+    {
+      "from": "templates/commit-rules.json",
+      "to": ".harness/commit-rules.json"
     },
     {
       "from": "templates/docs/PRODUCT.md",
@@ -188,13 +198,13 @@
     "DECISIONS.md",
     "session-handoff.md",
     "LICENSE",
-    "SECURITY.md",
     "README.md",
     ".gitattributes",
     ".gitignore",
     ".nvmrc",
     "package-lock.json",
     ".claude/settings.json",
+    ".claude/skills/",
     "docs/PRODUCT.md",
     "docs/ARCHITECTURE.md",
     "docs/OBSERVABILITY.md",
@@ -206,7 +216,10 @@
     "docs/decisions/",
     ".github/workflows/ci.yml",
     ".harness/quality.json",
+    ".harness/autonomy.json",
+    ".harness/commit-rules.json",
     ".harness/trails/",
+    ".harness/reviews/",
     ".harness/traces/.gitkeep"
   ],
   "productRoots": [
@@ -222,7 +235,9 @@
     "datasets/",
     "fixtures/",
     "benchmarks/",
-    ".github/workflows/pages.yml"
+    ".github/workflows/pages.yml",
+    "tests/",
+    "SECURITY.md"
   ],
   "optionalComponents": [
     {

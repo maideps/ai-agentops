@@ -39,6 +39,7 @@ Runs inside the harness loop in `AGENTS.md` (activate → implement → commit �
 3. Explain the relevant requirement ids and architecture decisions; record new decisions in `DECISIONS.md`.
 4. Implement code and tests; run the relevant checks.
 5. Report changed files, commands executed, pass/fail evidence, costs and network activity, and the next feature.
+6. Until the harness trial has five features, fill in this feature's column in [`harness-trial.md`](harness-trial.md), following its codes. *Enforced by: review.*
 
 ## Phase 1 Focus
 
