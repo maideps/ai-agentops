@@ -75,7 +75,7 @@ Ticket writes go through the `tool_executions` registry: the gateway reserves on
 
 ## First Workflow (D-008)
 
-`packages/agents` holds one LangGraph graph: `validate_request → plan → authorize_tools → execute_tools → synthesize_report → output_policy → finalize`. The model only proposes tool calls; `agentops_agents.policy` allows or denies each one (allowlist, strict argument schema, tenant and user taken from the run) and drops report findings whose citations were not in the model's context. Limits on LLM calls, tool calls, graph steps and wall time end the run with an explicit status. `packages/retrieval` embeds chunks with a deterministic hashing embedder and searches only the documents the user may read.
+`packages/agents` holds one LangGraph graph: `validate_request → plan → authorize_tools → execute_tools → synthesize_report → output_policy → finalize`. The model only proposes tool calls; `agentops_agents.policy` allows or denies each one (allowlist, strict argument schema, tenant and user taken from the run) and drops report findings whose citations were not in the model's context. When the authorized plan has at least one call but no document search, `authorize_tools` adds one (`platform-document-search`, the task text as query) through the same allowlist and gateway, if the tool-call budget allows (feat-028, D-022). Limits on LLM calls, tool calls, graph steps and wall time end the run with an explicit status. `packages/retrieval` embeds chunks with a deterministic hashing embedder and searches only the documents the user may read.
 
 ## Data Isolation (D-007)
 

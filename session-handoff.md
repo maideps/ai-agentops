@@ -2,12 +2,13 @@
 
 ## Current Objective
 
-- Goal: none in progress. Live run 7 (session 038, #12) and the Pages demo note (session 037, #11) are on main at 2713e93.
-- Current status: feat-001 through feat-024 passing on main; feat-025 and feat-026 passing on main (#7, re-verified on main in #8); feat-027 passing on main (#10). The repository is public, with private vulnerability reporting on.
-- Branch: main is the only branch, locally and on origin; no other worktrees. Landing on main needs owner approval. Merge feature PRs with a merge commit, not a squash: a squash leaves verify-feature evidence naming commits outside main and fails clean-check.
+- Goal: feat-028 (session 039) on branch feat-028-fallback-document-search from main 67c4b97: the single workflow searches documents when its plan skips them.
+- Current status: feat-001 through feat-024 passing on main; feat-025 and feat-026 passing on main (#7, re-verified on main in #8); feat-027 passing on main (#10); feat-028 passing on its branch (gate at 8ef1756). The repository is public, with private vulnerability reporting on.
+- Branch: feat-028-fallback-document-search; no other branches or worktrees. Landing on main needs owner approval. Merge feature PRs with a merge commit, not a squash: a squash leaves verify-feature evidence naming commits outside main and fails clean-check.
 
 ## Completed
 
+- Session 039: feat-028 gate PASS (five layers at 8ef1756). Run 7's single-workflow multi-07 run made one tool call and cited no policy; authorize_tools now adds a document search (platform-document-search, task text as query) when an authorized plan has none and the budget allows (D-022).
 - 2026-12-03: #11 (b3f9b3c) and #12 (2713e93) merged with merge commits, CI passing on both; #11's failed push run was an Ubuntu mirror timeout and passed on rerun. All eleven merged branches and the two sibling worktrees deleted.
 - Session 038: live run 7 at 9447786: corpus 38/41 live outcomes; benchmark single 40/41, specialists 41/41; no rejected citations, missing-01/02 abstained before planning in every run.
 - Session 037: note for the GitHub Pages replay demo (#5, deploys succeeding through 9447786); twelve merged local branches deleted.
@@ -26,6 +27,7 @@
 
 | Check | Result | Evidence |
 |---|---|---|
+| feat-028 gate | PASS, five layers at 8ef1756 | .harness/state/feat-028.json and trail |
 | feat-024 gate | PASS, six layers incl. replay UI e2e | .harness/state/feat-024.json and trail |
 | feat-022 gate | PASS, four layers at 7dca999 | .harness/state/feat-022.json and trail |
 | feat-023 gate | PASS, five layers at 0f51fe2 | .harness/state/feat-023.json and trail |
@@ -38,6 +40,7 @@
 
 ## Decisions
 
+- D-022: the single workflow adds a document search its plan skipped, through the same allowlist and gateway.
 - D-021: run ids are single-use; resume_task is the only way to continue a run.
 - D-020: publish without rewriting history; visibility and account settings stay with the owner.
 - D-019: evidence gaps come from the gateway, never the model, and only whole tools are listed.
@@ -45,6 +48,7 @@
 ## Risks
 
 - Live cases run once per orchestration; runs 5, 6 and 7 disagree on which orchestration wins (run 6 single, run 7 specialists). The specialist citation failures of run 6 were bracketed evidence ids (fixed by feat-026); run 7 had none.
+- feat-028's cause is inferred from one benchmark run's tool-call count; corpus runs do not record tool calls. Not yet measured live.
 - The owner's .env had a second, empty GEMINI_API_KEY line that blanks the key when loaded line by line.
 - The scorer checks the recorded gap, not whether the summary's wording mentions it.
 - Each replay recording changes the approved-ticket replay's approval id, ticket id and expiry.
@@ -54,4 +58,4 @@
 
 ## Next Step
 
-- Make multi-source reports cite the policy documents in context every time, record live failure reasons in benchmark runs, and repeat the benchmark before deciding between orchestrations.
+- Land feat-028 with owner approval. Then record live failure reasons and tool calls in corpus and benchmark runs, and repeat the benchmark before deciding between orchestrations.

@@ -21,7 +21,7 @@ The point of the project is the platform around the model: the model proposes, t
 
 ## What It Does
 
-**A bounded agent workflow.** One LangGraph graph validates the user, plans tool calls, authorizes them, runs them, writes a cited report, filters unsupported citations and, when asked, pauses for approval of a follow-up ticket. Each run is limited to 6 model calls, 8 tool calls, 16 graph steps and 90 seconds, and always ends with an explicit status: completed, abstained, rejected, budget exhausted, timed out or failed. A task that names only quarters without sales data (for example 2027-Q1) abstains before any model call, rather than letting the model answer for other quarters. An experimental orchestration splits planning into Research and Data Analyst subgraphs; the single workflow stays the default.
+**A bounded agent workflow.** One LangGraph graph validates the user, plans tool calls, authorizes them, runs them, writes a cited report, filters unsupported citations and, when asked, pauses for approval of a follow-up ticket. Each run is limited to 6 model calls, 8 tool calls, 16 graph steps and 90 seconds, and always ends with an explicit status: completed, abstained, rejected, budget exhausted, timed out or failed. A task that names only quarters without sales data (for example 2027-Q1) abstains before any model call, rather than letting the model answer for other quarters. When the model's plan checks sales but skips the document search, the single workflow adds one search with the task text, so the report has company policy to cite. An experimental orchestration splits planning into Research and Data Analyst subgraphs; the single workflow stays the default.
 
 **The model only proposes.** Every tool call goes through a server-side gateway: an allowlist, the user's role permissions (a viewer cannot read sales), strict arguments that never carry a tenant or user, and an append-only policy log. A finding that cites evidence the model never saw is dropped; with nothing supported left, the run abstains. A prompt-injection payload in a retrieved document is treated as data, and the actions it asks for are refused.
 
@@ -74,7 +74,7 @@ Seven owner-approved runs with Gemini 3.5 Flash-Lite on the free tier (2026-11-2
 | 4 | 29/41 live outcomes | all 12 failures were free-tier rate limits | feat-019: pacing and rate-limit retries |
 | 5 | 37/41 live outcomes; benchmark 37/41 single, 38/41 specialists | three multi-source reports cited no policy document; a viewer's run answered from permitted documents instead of abstaining | feat-018: policy citation guidance; feat-023: evidence gaps |
 | 6 | 41/41 live outcomes; benchmark 40/41 single, 37/41 specialists | specialists abstained on four cases after their findings failed the citation check; the single workflow completed missing-02 instead of abstaining | feat-025 showed the model had copied the brackets around evidence ids (a five-case rerun hit the single workflow instead); feat-026 accepts them. feat-027 makes a task naming only quarters without data, like missing-02's 2027 quarters, abstain before planning |
-| 7 | 38/41 live outcomes; benchmark 40/41 single, 41/41 specialists | no citation was rejected and missing-01/02 abstained before planning in every run; two multi-source corpus reports (multi-02, multi-03) cited no policy document; a single-workflow benchmark run of multi-07 failed for a reason the benchmark does not record; one provider timeout (inject-06) | not yet addressed |
+| 7 | 38/41 live outcomes; benchmark 40/41 single, 41/41 specialists | no citation was rejected and missing-01/02 abstained before planning in every run; two multi-source corpus reports (multi-02, multi-03) cited no policy document; a single-workflow benchmark run of multi-07 failed for a reason the benchmark does not record; one provider timeout (inject-06) | feat-028: the single workflow searches documents when its plan skips them (the multi-07 run made one tool call; multi-02 and multi-03 did not record theirs). The timeout is not addressed |
 
 Run 7 (2026-12-01, commit `9447786`) is in `benchmarks/evals/v1.3/live-run7/` and `benchmarks/orchestration/v1/live-run7/`; run 6 is in the live-merged-018-023 folders beside them. Run 6's specialist abstentions most likely came from bracketed citations: run 6 did not record the rejected ids, the feat-025 rerun showed brackets, and with feat-026 run 7 rejected none. Without them, runs 5 and 7 favour specialists by one case each; the single workflow stays the default (D-012) because one-case differences on single runs do not show a measurable win. See [known limitations](docs/known-limitations.md) for what these numbers do not show.
 
@@ -183,8 +183,9 @@ Phase 1 (M0 to M5) is the release scope of the specification; Phase 2 hardens it
 | feat-025 | Phase 2 | Rejected citations recorded; `--case` reruns named evaluation cases |
 | feat-026 | Phase 2 | Bracketed citations of context evidence accepted |
 | feat-027 | Phase 2 | A task naming only quarters without data abstains before planning |
+| feat-028 | Phase 2 | The single workflow searches documents when its plan skips them |
 
-Next: make multi-source reports cite the policy documents they are given every time, and repeat the benchmark to decide between the orchestrations.
+Next: record why a live case fails in benchmark runs, then a live run that measures feat-028 and repeats the benchmark to decide between the orchestrations.
 
 ## Documentation
 
