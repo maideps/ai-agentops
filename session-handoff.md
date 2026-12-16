@@ -2,12 +2,14 @@
 
 ## Current Objective
 
-- Goal: feat-028 (session 039) on branch feat-028-fallback-document-search from main 67c4b97: the single workflow searches documents when its plan skips them.
-- Current status: feat-001 through feat-024 passing on main; feat-025 and feat-026 passing on main (#7, re-verified on main in #8); feat-027 passing on main (#10); feat-028 passing on its branch (gate at 8ef1756). The repository is public, with private vulnerability reporting on.
-- Branch: feat-028-fallback-document-search; no other branches or worktrees. Landing on main needs owner approval. Merge feature PRs with a merge commit, not a squash: a squash leaves verify-feature evidence naming commits outside main and fails clean-check.
+- Goal: feat-029 (session 040), slot F1 of the harness trial (docs/harness-trial.md), on branch feat-029-live-failure-reasons from main 636189b: live results record why a case fails and what its run did.
+- Current status: feat-001 through feat-028 passing on main; feat-029 passing on its branch (gate at e50ce98). The repository is public, with private vulnerability reporting on.
+- Branch: feat-029-live-failure-reasons; no other branches or worktrees. Landing on main needs owner approval. Merge feature PRs with a merge commit, not a squash: a squash leaves verify-feature evidence naming commits outside main and fails clean-check.
 
 ## Completed
 
+- Session 040: feat-029 gate PASS (five layers at e50ce98). Corpus workflow results and benchmark runs record tool_decisions and context_evidence; benchmark runs keep live_failures and the live REPORT.md lists failed runs. No workflow, prompt or scoring change.
+- 2026-12-15: feat-028 (#14), the harness upgrade (#15) and the harness trial (#16) merged.
 - Session 039: feat-028 gate PASS (five layers at 8ef1756). Run 7's single-workflow multi-07 run made one tool call and cited no policy; authorize_tools now adds a document search (platform-document-search, task text as query) when an authorized plan has none and the budget allows (D-022).
 - 2026-12-03: #11 (b3f9b3c) and #12 (2713e93) merged with merge commits, CI passing on both; #11's failed push run was an Ubuntu mirror timeout and passed on rerun. All eleven merged branches and the two sibling worktrees deleted.
 - Session 038: live run 7 at 9447786: corpus 38/41 live outcomes; benchmark single 40/41, specialists 41/41; no rejected citations, missing-01/02 abstained before planning in every run.
@@ -27,6 +29,7 @@
 
 | Check | Result | Evidence |
 |---|---|---|
+| feat-029 gate | PASS, five layers at e50ce98 | .harness/state/feat-029.json and trail |
 | feat-028 gate | PASS, five layers at 8ef1756 | .harness/state/feat-028.json and trail |
 | feat-024 gate | PASS, six layers incl. replay UI e2e | .harness/state/feat-024.json and trail |
 | feat-022 gate | PASS, four layers at 7dca999 | .harness/state/feat-022.json and trail |
@@ -48,7 +51,8 @@
 ## Risks
 
 - Live cases run once per orchestration; runs 5, 6 and 7 disagree on which orchestration wins (run 6 single, run 7 specialists). The specialist citation failures of run 6 were bracketed evidence ids (fixed by feat-026); run 7 had none.
-- feat-028's cause is inferred from one benchmark run's tool-call count; corpus runs do not record tool calls. Not yet measured live.
+- feat-028's cause is inferred from one benchmark run's tool-call count, and it is not yet measured live. feat-029's new fields have not been used on a real Gemini response.
+- Every seeded role may read documents; a viewer lacks sales. Session 039's note says the opposite.
 - The owner's .env had a second, empty GEMINI_API_KEY line that blanks the key when loaded line by line.
 - The scorer checks the recorded gap, not whether the summary's wording mentions it.
 - Each replay recording changes the approved-ticket replay's approval id, ticket id and expiry.
@@ -58,4 +62,5 @@
 
 ## Next Step
 
-- Land feat-028 with owner approval. Then record live failure reasons and tool calls in corpus and benchmark runs, and repeat the benchmark before deciding between orchestrations.
+- Land feat-029 with owner approval. Then, with owner approval of caps, a live run that measures feat-028 and repeats the benchmark before deciding between orchestrations: read tool_decisions, context_evidence and live_failures for each failed case.
+- The next feature takes slot F2 of the harness trial. Its session fills in F1's "Session note and handoff" cell.

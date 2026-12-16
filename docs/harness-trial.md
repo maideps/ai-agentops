@@ -71,26 +71,29 @@ Fill in the feature's column in its post-gate bookkeeping commit. The session no
 
 | Piece | F1 | F2 | F3 | F4 | F5 | Verdict |
 |---|---|---|---|---|---|---|
-| Feature id | | | | | | |
-| `shape` | | | | | | |
-| `clarify` | | | | | | |
-| `review` | | | | | | |
+| Feature id | feat-029 | | | | | |
+| `shape` | D | | | | | |
+| `clarify` | R | | | | | |
+| `review` | C | | | | | |
 | `evidence-check` | | | | | | |
-| Skills | | | | | | |
+| Skills | R | | | | | |
 | `pr` and `next` | | | | | | |
 | Session note and handoff | | | | | | |
-| "Mistakes caught" | | | | | | |
-| Quality document | | | | | | |
-| README freshness check | | | | | | |
-| Lanes | | | | | | |
-| Git hooks | | | | | | |
-| On demand (name it) | | | | | | |
-| Gate minutes | | | | | | |
+| "Mistakes caught" | R | | | | | |
+| Quality document | R | | | | | |
+| README freshness check | R | | | | | |
+| Lanes | - | | | | | |
+| Git hooks | - | | | | | |
+| On demand (name it) | - | | | | | |
+| Gate minutes | 4.2 | | | | | |
 | Bookkeeping commits | | | | | | |
 
 ## Evidence
 
 One line per `C`, `D` or `N`: slot, piece, code, what happened, and the commit, finding or file.
+
+- F1 `shape` `D`: answering its questions from the code, before anything was declared, changed what to build: corpus results already had the failure reasons, and the evidence in context was added because tool calls no longer explain a missing citation after feat-028 (feat-029's behavior in `feature_list.json`, 8653f6b, against the next step in `progress/039-2026-12-03.md`). The command's own output did not show this; reading the files it lists did.
+- F1 `review` `C`: live tool call ids can carry Gemini's thought signature, which would have filled the results and `REPORT.md` with opaque text. Every check had passed (finding 1 in `.harness/reviews/feat-029.md`, fixed in e50ce98 with a test).
 
 ## Amendments
 
