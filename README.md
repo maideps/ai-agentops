@@ -64,7 +64,7 @@ All data is synthetic. Mock-mode results check the platform's enforcement with s
 | Retrieval, synthetic v1 queries | Recall@3 1.0, MRR 1.0, no forbidden hits | [results](benchmarks/retrieval/v1/results.json) |
 | Retrieval, harder stress queries | Recall@3 0.76, MRR 0.74; BM25 reaches 0.83 and 0.80 with individual regressions and is not adopted | [stress](benchmarks/retrieval/stress-v2/REPORT.md), [BM25](benchmarks/retrieval/bm25-v1/REPORT.md) |
 
-Seven owner-approved runs with Gemini 3.5 Flash-Lite on the free tier (2026-11-24 to 2026-12-01). Each fixed the main failure of the one before:
+Eight owner-approved runs with Gemini 3.5 Flash-Lite on the free tier (2026-11-24 to 2026-12-15). The last column names what addressed each run's main failure:
 
 | Run | Live result | What limited it | Fixed by |
 |---|---|---|---|
@@ -75,8 +75,9 @@ Seven owner-approved runs with Gemini 3.5 Flash-Lite on the free tier (2026-11-2
 | 5 | 37/41 live outcomes; benchmark 37/41 single, 38/41 specialists | three multi-source reports cited no policy document; a viewer's run answered from permitted documents instead of abstaining | feat-018: policy citation guidance; feat-023: evidence gaps |
 | 6 | 41/41 live outcomes; benchmark 40/41 single, 37/41 specialists | specialists abstained on four cases after their findings failed the citation check; the single workflow completed missing-02 instead of abstaining | feat-025 showed the model had copied the brackets around evidence ids (a five-case rerun hit the single workflow instead); feat-026 accepts them. feat-027 makes a task naming only quarters without data, like missing-02's 2027 quarters, abstain before planning |
 | 7 | 38/41 live outcomes; benchmark 40/41 single, 41/41 specialists | no citation was rejected and missing-01/02 abstained before planning in every run; two multi-source corpus reports (multi-02, multi-03) cited no policy document; a single-workflow benchmark run of multi-07 failed for a reason the benchmark does not record; one provider timeout (inject-06) | feat-028: the single workflow searches documents when its plan skips them (the multi-07 run made one tool call; multi-02 and multi-03 did not record theirs). The timeout is not addressed |
+| 8 | 40/41 live outcomes; benchmark 39/41 single, 41/41 specialists | feat-028 worked: every single-workflow run that completed had searched documents; multi-04 failed in the corpus and in the single workflow because the model's own search did not return the one policy document the case requires; one provider timeout (inject-03) | not fixed yet |
 
-Run 7 (2026-12-01, commit `9447786`) is in `benchmarks/evals/v1.3/live-run7/` and `benchmarks/orchestration/v1/live-run7/`; run 6 is in the live-merged-018-023 folders beside them. Run 6's specialist abstentions most likely came from bracketed citations: run 6 did not record the rejected ids, the feat-025 rerun showed brackets, and with feat-026 run 7 rejected none. Without them, runs 5 and 7 favour specialists by one case each; the single workflow stays the default (D-012) because one-case differences on single runs do not show a measurable win. See [known limitations](docs/known-limitations.md) for what these numbers do not show.
+Run 8 (2026-12-15, commit `d771f67`) is in `benchmarks/evals/v1.3/live-run8/` and `benchmarks/orchestration/v1/live-run8/`; earlier runs are in the folders beside them (run 6 in live-merged-018-023). Seven multi-source cases share one task text, which makes their searches comparable: the returns policy was missing from the report's context in 6 of the 12 single-workflow runs that used the model's own query, and in none of the 7 specialist runs. Run 6's specialist abstentions most likely came from bracketed citations: run 6 did not record the rejected ids, the feat-025 rerun showed brackets, and with feat-026 runs 7 and 8 rejected none. Apart from run 6, specialists led every benchmark since run 5, by one, one and two cases, and one of those two is a provider timeout. The single workflow stays the default (D-012) until that choice is made. See [known limitations](docs/known-limitations.md) for what these numbers do not show.
 
 ## Quick Start
 
@@ -186,7 +187,7 @@ Phase 1 (M0 to M5) is the release scope of the specification; Phase 2 hardens it
 | feat-028 | Phase 2 | The single workflow searches documents when its plan skips them |
 | feat-029 | Phase 2 | Live results record why a case fails and what its run did |
 
-Next: a live run that measures feat-028 and repeats the benchmark to decide between the orchestrations.
+Next: choose between adopting the specialists and improving the single workflow's document search.
 
 ## Documentation
 

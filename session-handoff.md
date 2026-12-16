@@ -2,12 +2,13 @@
 
 ## Current Objective
 
-- Goal: feat-029 (session 040), slot F1 of the harness trial (docs/harness-trial.md), on branch feat-029-live-failure-reasons from main 636189b: live results record why a case fails and what its run did.
-- Current status: feat-001 through feat-028 passing on main; feat-029 passing on its branch (gate at e50ce98). The repository is public, with private vulnerability reporting on.
-- Branch: feat-029-live-failure-reasons; no other branches or worktrees. Landing on main needs owner approval. Merge feature PRs with a merge commit, not a squash: a squash leaves verify-feature evidence naming commits outside main and fails clean-check.
+- Goal: Live run 8 (session 041) on branch live-run-8 from main d771f67: measure feat-028, explain each failure with feat-029's records, repeat the benchmark.
+- Current status: feat-001 through feat-029 passing on main (feat-029 merged as d771f67, #17). Run 8 is recorded on its branch. No active feature. The repository is public, with private vulnerability reporting on.
+- Branch: live-run-8. feat-029-live-failure-reasons is merged and not deleted (local and origin). Landing on main needs owner approval. Merge feature PRs with a merge commit, not a squash: a squash leaves verify-feature evidence naming commits outside main and fails clean-check.
 
 ## Completed
 
+- Session 041: live run 8 at d771f67: corpus 40/41 live outcomes; benchmark single 39/41, specialists 41/41. feat-028's search ran in 22 runs. multi-04 failed twice because the model's own query missed the returns policy; inject-03 timed out once.
 - Session 040: feat-029 gate PASS (five layers at e50ce98). Corpus workflow results and benchmark runs record tool_decisions and context_evidence; benchmark runs keep live_failures and the live REPORT.md lists failed runs. No workflow, prompt or scoring change.
 - 2026-12-15: feat-028 (#14), the harness upgrade (#15) and the harness trial (#16) merged.
 - Session 039: feat-028 gate PASS (five layers at 8ef1756). Run 7's single-workflow multi-07 run made one tool call and cited no policy; authorize_tools now adds a document search (platform-document-search, task text as query) when an authorized plan has none and the budget allows (D-022).
@@ -35,6 +36,8 @@
 | feat-022 gate | PASS, four layers at 7dca999 | .harness/state/feat-022.json and trail |
 | feat-023 gate | PASS, five layers at 0f51fe2 | .harness/state/feat-023.json and trail |
 | Mock corpus evals-v1.3.0 | 50/50 (integration suite) | testsuite/acceptance/feat_007 |
+| Live corpus v1.3.0 at d771f67 (run 8) | live outcomes 40/41; 12 retries | benchmarks/evals/v1.3/live-run8/evals-live.json |
+| Live benchmark at d771f67 (run 8) | single 39/41, specialists 41/41 | benchmarks/orchestration/v1/live-run8/REPORT.md |
 | Live corpus v1.3.0 at 9447786 (run 7) | live outcomes 38/41; 8 retries | benchmarks/evals/v1.3/live-run7/evals-live.json |
 | Live benchmark at 9447786 (run 7) | single 40/41, specialists 41/41 | benchmarks/orchestration/v1/live-run7/REPORT.md |
 | Live corpus v1.3.0 at 2f25200 (run 6) | live outcomes 41/41; 1 retry | benchmarks/evals/v1.3/live-merged-018-023/evals-live.json |
@@ -50,8 +53,9 @@
 
 ## Risks
 
-- Live cases run once per orchestration; runs 5, 6 and 7 disagree on which orchestration wins (run 6 single, run 7 specialists). The specialist citation failures of run 6 were bracketed evidence ids (fixed by feat-026); run 7 had none.
-- feat-028's cause is inferred from one benchmark run's tool-call count, and it is not yet measured live. feat-029's new fields have not been used on a real Gemini response.
+- Live cases run once per orchestration. Runs 5, 7 and 8 favour specialists by one, one and two cases (one of run 8's two is a provider timeout); run 6 favoured the single workflow because of bracketed evidence ids, fixed by feat-026.
+- The single workflow's own document query missed the returns policy in 6 of 12 runs with the same task text (specialists: 0 of 7). The query text is not recorded, so the reason is unknown. feat-028 acts only when the plan has no search.
+- Provider timeouts are not retried (possible double billing); runs 7 and 8 lost one case each.
 - Every seeded role may read documents; a viewer lacks sales. Session 039's note says the opposite.
 - The owner's .env had a second, empty GEMINI_API_KEY line that blanks the key when loaded line by line.
 - The scorer checks the recorded gap, not whether the summary's wording mentions it.
@@ -62,5 +66,5 @@
 
 ## Next Step
 
-- Land feat-029 with owner approval. Then, with owner approval of caps, a live run that measures feat-028 and repeats the benchmark before deciding between orchestrations: read tool_decisions, context_evidence and live_failures for each failed case.
+- Land live-run-8 with owner approval. Then the owner chooses: adopt the specialists (about one more model call per run; p50 latency 12.0 s against 9.3 s in run 8; same reported cost) or improve the single workflow's search.
 - The next feature takes slot F2 of the harness trial. Its session fills in F1's "Session note and handoff" cell.
