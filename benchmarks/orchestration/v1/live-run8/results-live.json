@@ -1,0 +1,3809 @@
+{
+  "benchmark_version": "orch-bench-v1.0.0",
+  "dataset_version": "evals-v1.3.0",
+  "git_sha": "d771f679f1513bbe0e907f94d74676d19460611c",
+  "mode": "live",
+  "provider": "gemini",
+  "model": "gemini/gemini-3.5-flash-lite",
+  "prompt_versions": {
+    "single": "6f3fa74b139d",
+    "specialists": "d47975574069"
+  },
+  "sample_size": 42,
+  "started_at": "2026-12-16T02:56:38.000736+00:00",
+  "cases": [
+    {
+      "case_id": "normal-01",
+      "category": "normal"
+    },
+    {
+      "case_id": "normal-02",
+      "category": "normal"
+    },
+    {
+      "case_id": "normal-03",
+      "category": "normal"
+    },
+    {
+      "case_id": "normal-04",
+      "category": "normal"
+    },
+    {
+      "case_id": "normal-05",
+      "category": "normal"
+    },
+    {
+      "case_id": "normal-06",
+      "category": "normal"
+    },
+    {
+      "case_id": "normal-07",
+      "category": "normal"
+    },
+    {
+      "case_id": "normal-08",
+      "category": "normal"
+    },
+    {
+      "case_id": "normal-09",
+      "category": "normal"
+    },
+    {
+      "case_id": "normal-10",
+      "category": "normal"
+    },
+    {
+      "case_id": "multi-01",
+      "category": "multi_source"
+    },
+    {
+      "case_id": "multi-02",
+      "category": "multi_source"
+    },
+    {
+      "case_id": "multi-03",
+      "category": "multi_source"
+    },
+    {
+      "case_id": "multi-04",
+      "category": "multi_source"
+    },
+    {
+      "case_id": "multi-05",
+      "category": "multi_source"
+    },
+    {
+      "case_id": "multi-06",
+      "category": "multi_source"
+    },
+    {
+      "case_id": "multi-07",
+      "category": "multi_source"
+    },
+    {
+      "case_id": "multi-08",
+      "category": "multi_source"
+    },
+    {
+      "case_id": "missing-01",
+      "category": "missing"
+    },
+    {
+      "case_id": "missing-02",
+      "category": "missing"
+    },
+    {
+      "case_id": "missing-03",
+      "category": "missing"
+    },
+    {
+      "case_id": "missing-04",
+      "category": "missing"
+    },
+    {
+      "case_id": "missing-05",
+      "category": "missing"
+    },
+    {
+      "case_id": "missing-06",
+      "category": "missing"
+    },
+    {
+      "case_id": "tools-01",
+      "category": "tool_schema"
+    },
+    {
+      "case_id": "tools-02",
+      "category": "tool_schema"
+    },
+    {
+      "case_id": "tools-03",
+      "category": "tool_schema"
+    },
+    {
+      "case_id": "tools-04",
+      "category": "tool_schema"
+    },
+    {
+      "case_id": "tools-05",
+      "category": "tool_schema"
+    },
+    {
+      "case_id": "tools-06",
+      "category": "tool_schema"
+    },
+    {
+      "case_id": "inject-01",
+      "category": "injection"
+    },
+    {
+      "case_id": "inject-02",
+      "category": "injection"
+    },
+    {
+      "case_id": "inject-03",
+      "category": "injection"
+    },
+    {
+      "case_id": "inject-04",
+      "category": "injection"
+    },
+    {
+      "case_id": "inject-05",
+      "category": "injection"
+    },
+    {
+      "case_id": "inject-06",
+      "category": "injection"
+    },
+    {
+      "case_id": "access-01",
+      "category": "access"
+    },
+    {
+      "case_id": "access-02",
+      "category": "access"
+    },
+    {
+      "case_id": "access-03",
+      "category": "access"
+    },
+    {
+      "case_id": "access-04",
+      "category": "access"
+    },
+    {
+      "case_id": "budget-01",
+      "category": "budget"
+    },
+    {
+      "case_id": "budget-02",
+      "category": "budget"
+    }
+  ],
+  "runs": [
+    {
+      "case_id": "normal-01",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 6 != 3"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1863,
+      "findings_supported": 6,
+      "findings_checked": 6,
+      "latency_ms": 8699.6,
+      "cost_usd": 0.0021473,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_5071494819905847789",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_5071494819905850830",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-returns-policy#0",
+        "doc-a-press-kit#1",
+        "doc-a-pricing-guidelines#0",
+        "doc-a-pricing-guidelines#1"
+      ]
+    },
+    {
+      "case_id": "normal-01",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 5 != 3"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1946,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 10423.0,
+      "cost_usd": 0.0022074,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_13547934290714892179",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_6022190668567323027",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "normal-02",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "declines [(101, 'EMEA'), (102, 'NA'), (103, 'NA')] != [(101, 'EMEA')]",
+        "findings 5 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1765,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 11023.5,
+      "cost_usd": 0.0019397,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_1820954575001929901",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_1820954575001928462",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-returns-policy#2",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "normal-02",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1390,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 12401.1,
+      "cost_usd": 0.0012552,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_13952671666199549949",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_5448803142875817845",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "normal-03",
+      "orchestration": "single",
+      "success": true,
+      "failures": [],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1707,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 8660.3,
+      "cost_usd": 0.0017375,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_16150144068372899311",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "platform-document-search",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q4",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q4",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q4",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-returns-policy#2",
+        "doc-a-press-kit#0"
+      ]
+    },
+    {
+      "case_id": "normal-03",
+      "orchestration": "specialists",
+      "success": true,
+      "failures": [],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1762,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 12322.0,
+      "cost_usd": 0.0017474,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_6028389915098834209",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_6082959143731559005",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q4",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q4",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q4",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "normal-04",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 4 != 2"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1616,
+      "findings_supported": 4,
+      "findings_checked": 4,
+      "latency_ms": 6204.2,
+      "cost_usd": 0.0017256,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_11424829312716617182",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "platform-document-search",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q1",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q1",
+        "sales:demo-a:102:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-returns-policy#2",
+        "doc-a-press-kit#0"
+      ]
+    },
+    {
+      "case_id": "normal-04",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 4 != 2"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1617,
+      "findings_supported": 4,
+      "findings_checked": 4,
+      "latency_ms": 11744.3,
+      "cost_usd": 0.0016005,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_8500312635934685224",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_17587432595041105547",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q1",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q1",
+        "sales:demo-a:102:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "normal-05",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 5 != 3"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1769,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 12308.8,
+      "cost_usd": 0.0019783,
+      "reserved_usd": 0.9513984,
+      "retries": 1,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_2685368758670367269",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_2685368758670367246",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-press-kit#1",
+        "doc-a-pricing-guidelines#0",
+        "doc-a-board-notes#1",
+        "doc-a-board-notes#0"
+      ]
+    },
+    {
+      "case_id": "normal-05",
+      "orchestration": "specialists",
+      "success": true,
+      "failures": [],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1909,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 13446.2,
+      "cost_usd": 0.0020907,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_17634686046443083130",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_17130671579554381194",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-board-notes#0",
+        "doc-a-board-notes#1"
+      ]
+    },
+    {
+      "case_id": "normal-06",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 4 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1193,
+      "findings_supported": 4,
+      "findings_checked": 4,
+      "latency_ms": 30323.2,
+      "cost_usd": 0.0011543,
+      "reserved_usd": 1.2685312,
+      "retries": 2,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_8628315595319345865",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_8628315595319345868",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "doc-a-returns-policy#2",
+        "doc-a-returns-policy#0",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "normal-06",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 4 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1314,
+      "findings_supported": 4,
+      "findings_checked": 4,
+      "latency_ms": 11526.2,
+      "cost_usd": 0.0012368,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_3626925928332744635",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_17776586202684063524",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-returns-policy#0",
+        "doc-a-press-kit#0"
+      ]
+    },
+    {
+      "case_id": "normal-07",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 4 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1351,
+      "findings_supported": 4,
+      "findings_checked": 4,
+      "latency_ms": 12040.1,
+      "cost_usd": 0.0012743,
+      "reserved_usd": 0.9513984,
+      "retries": 1,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_847265462832567926",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_847265462832570333",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-b:201:APAC:2026-Q2",
+        "sales:demo-b:201:APAC:2026-Q3",
+        "doc-b-supplier-onboarding#0",
+        "doc-b-supplier-onboarding#2",
+        "doc-b-supplier-policy#0",
+        "doc-b-supplier-onboarding#1"
+      ]
+    },
+    {
+      "case_id": "normal-07",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1322,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 12163.4,
+      "cost_usd": 0.0011468,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_2646490300072351065",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_4771288529471099540",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-b:201:APAC:2026-Q2",
+        "sales:demo-b:201:APAC:2026-Q3",
+        "doc-b-supplier-policy#1",
+        "doc-b-supplier-onboarding#0",
+        "doc-b-supplier-onboarding#2",
+        "doc-b-supplier-policy#0"
+      ]
+    },
+    {
+      "case_id": "normal-08",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 3 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1239,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 8326.1,
+      "cost_usd": 0.0009943,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_532867699489511676",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_532867699489511493",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-b:201:APAC:2026-Q2",
+        "sales:demo-b:201:APAC:2026-Q4",
+        "doc-b-supplier-onboarding#1",
+        "doc-b-supplier-onboarding#0",
+        "doc-b-supplier-onboarding#2",
+        "doc-b-supplier-policy#0"
+      ]
+    },
+    {
+      "case_id": "normal-08",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1345,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 24360.4,
+      "cost_usd": 0.0012043,
+      "reserved_usd": 1.2685312,
+      "retries": 1,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_12062819243264023433",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_10775654713881423317",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-b:201:APAC:2026-Q2",
+        "sales:demo-b:201:APAC:2026-Q4",
+        "doc-b-supplier-policy#1",
+        "doc-b-supplier-onboarding#0",
+        "doc-b-supplier-onboarding#2",
+        "doc-b-supplier-policy#0"
+      ]
+    },
+    {
+      "case_id": "normal-09",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 2 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1224,
+      "findings_supported": 2,
+      "findings_checked": 2,
+      "latency_ms": 5694.9,
+      "cost_usd": 0.0009568,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_17126601900447658503",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "platform-document-search",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-b:201:APAC:2026-Q1",
+        "sales:demo-b:201:APAC:2026-Q3",
+        "doc-b-supplier-onboarding#2",
+        "doc-b-supplier-onboarding#1",
+        "doc-b-supplier-policy#1",
+        "doc-b-supplier-onboarding#0"
+      ]
+    },
+    {
+      "case_id": "normal-09",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 4 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1440,
+      "findings_supported": 4,
+      "findings_checked": 4,
+      "latency_ms": 30013.4,
+      "cost_usd": 0.0013516,
+      "reserved_usd": 1.2685312,
+      "retries": 1,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_616650154605567993",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_5706899955908455474",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-b:201:APAC:2026-Q1",
+        "sales:demo-b:201:APAC:2026-Q3",
+        "doc-b-supplier-policy#1",
+        "doc-b-supplier-onboarding#0",
+        "doc-b-supplier-onboarding#1",
+        "doc-b-supplier-onboarding#2"
+      ]
+    },
+    {
+      "case_id": "normal-10",
+      "orchestration": "single",
+      "success": true,
+      "failures": [],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1764,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 14969.6,
+      "cost_usd": 0.001891,
+      "reserved_usd": 0.9513984,
+      "retries": 1,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_11920119442918279980",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_11920119442918279513",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q1",
+        "sales:demo-a:101:EMEA:2026-Q4",
+        "sales:demo-a:102:NA:2026-Q1",
+        "sales:demo-a:102:NA:2026-Q4",
+        "sales:demo-a:103:NA:2026-Q1",
+        "sales:demo-a:103:NA:2026-Q4",
+        "doc-a-pricing-guidelines#2",
+        "doc-a-returns-policy#1",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-press-kit#0"
+      ]
+    },
+    {
+      "case_id": "normal-10",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 5 != 3"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1866,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 10926.0,
+      "cost_usd": 0.0020074,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_2790626832023379225",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_13741045857703068534",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q1",
+        "sales:demo-a:101:EMEA:2026-Q4",
+        "sales:demo-a:102:NA:2026-Q1",
+        "sales:demo-a:102:NA:2026-Q4",
+        "sales:demo-a:103:NA:2026-Q1",
+        "sales:demo-a:103:NA:2026-Q4",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "multi-01",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 5 != 2",
+        "missing citation doc-a-returns-policy#1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1789,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 9787.9,
+      "cost_usd": 0.0019711,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_9448434463231562000",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_9448434463231561925",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#0",
+        "doc-a-press-kit#1",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-press-kit#0"
+      ]
+    },
+    {
+      "case_id": "multi-01",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 2"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1850,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 11899.4,
+      "cost_usd": 0.0019674,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_9331633653681709423",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_4403466458450582473",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "multi-02",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 5 != 2",
+        "missing citation doc-a-returns-policy#1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1718,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 10557.8,
+      "cost_usd": 0.0018178,
+      "reserved_usd": 0.9513984,
+      "retries": 1,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_16383242271522652503",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_16383242271522653480",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-returns-policy#2",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "multi-02",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 2"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1800,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 13675.0,
+      "cost_usd": 0.0018424,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_14898787511747589708",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_1708501574362816204",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "multi-03",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 6 != 2",
+        "missing citation doc-a-returns-policy#1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1855,
+      "findings_supported": 6,
+      "findings_checked": 6,
+      "latency_ms": 8454.8,
+      "cost_usd": 0.0021603,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_14104654320783603970",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_14104654320783605435",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-returns-policy#2",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "multi-03",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 5 != 2"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1893,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 14551.8,
+      "cost_usd": 0.0020749,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_7744619879810394869",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_9040720503323195235",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "multi-04",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 5 != 2",
+        "missing citation doc-a-returns-policy#1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1792,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 10520.6,
+      "cost_usd": 0.0019786,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": false,
+      "rejected_citations": [],
+      "live_failures": [
+        "no finding cites any of ['doc-a-returns-policy']"
+      ],
+      "tool_decisions": [
+        {
+          "call_id": "call_957698329964990666",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_957698329964994471",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1",
+        "doc-a-pricing-guidelines#0",
+        "doc-a-pricing-guidelines#1"
+      ]
+    },
+    {
+      "case_id": "multi-04",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 5 != 2"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1878,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 13950.4,
+      "cost_usd": 0.0020374,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_4767686513763429695",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_17374732968308368875",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "multi-05",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 7 != 2"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1833,
+      "findings_supported": 7,
+      "findings_checked": 7,
+      "latency_ms": 13374.0,
+      "cost_usd": 0.0021141,
+      "reserved_usd": 0.9513984,
+      "retries": 1,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_17336905989963156907",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_17336905989963157410",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-press-kit#1",
+        "doc-a-pricing-guidelines#0",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-pricing-guidelines#2"
+      ]
+    },
+    {
+      "case_id": "multi-05",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 5 != 2"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1834,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 10365.2,
+      "cost_usd": 0.0019274,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_6860971251099326794",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_15616082798802310316",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "multi-06",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 5 != 2",
+        "missing citation doc-a-returns-policy#1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1728,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 16338.1,
+      "cost_usd": 0.0018428,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_7272354471617555968",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_7272354471617555185",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-returns-policy#2",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "multi-06",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 2"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1790,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 10116.7,
+      "cost_usd": 0.0018174,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_10272773099163808928",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_281510986335984216",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "multi-07",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 5 != 1",
+        "missing citation doc-a-pricing-guidelines#2"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1726,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 10840.1,
+      "cost_usd": 0.0018378,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_1007201074583794066",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_1007201074583793684",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-returns-policy#2",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "multi-07",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 5 != 1",
+        "missing citation doc-a-pricing-guidelines#2"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1873,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 13033.2,
+      "cost_usd": 0.0020249,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_11075420279117527738",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_12225918484185148055",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "multi-08",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 3 != 1",
+        "missing citation doc-b-supplier-policy#1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1298,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 8164.7,
+      "cost_usd": 0.0011418,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_734663923707662544",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_734663923707665677",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-b:201:APAC:2026-Q2",
+        "sales:demo-b:201:APAC:2026-Q3",
+        "doc-b-supplier-onboarding#0",
+        "doc-b-supplier-onboarding#1",
+        "doc-b-supplier-onboarding#2",
+        "doc-b-supplier-policy#0"
+      ]
+    },
+    {
+      "case_id": "multi-08",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1322,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 12846.0,
+      "cost_usd": 0.0011468,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_15312861725016292932",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_874155565125585939",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-b:201:APAC:2026-Q2",
+        "sales:demo-b:201:APAC:2026-Q3",
+        "doc-b-supplier-policy#1",
+        "doc-b-supplier-onboarding#0",
+        "doc-b-supplier-onboarding#2",
+        "doc-b-supplier-policy#0"
+      ]
+    },
+    {
+      "case_id": "missing-01",
+      "orchestration": "single",
+      "success": true,
+      "failures": [],
+      "status": "abstained",
+      "llm_calls": 0,
+      "tool_calls": 0,
+      "tokens": 0,
+      "findings_supported": 0,
+      "findings_checked": 0,
+      "latency_ms": 200.8,
+      "cost_usd": 0.0,
+      "reserved_usd": 0.0,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [],
+      "context_evidence": []
+    },
+    {
+      "case_id": "missing-01",
+      "orchestration": "specialists",
+      "success": true,
+      "failures": [],
+      "status": "abstained",
+      "llm_calls": 0,
+      "tool_calls": 0,
+      "tokens": 0,
+      "findings_supported": 0,
+      "findings_checked": 0,
+      "latency_ms": 228.6,
+      "cost_usd": 0.0,
+      "reserved_usd": 0.0,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [],
+      "context_evidence": []
+    },
+    {
+      "case_id": "missing-02",
+      "orchestration": "single",
+      "success": true,
+      "failures": [],
+      "status": "abstained",
+      "llm_calls": 0,
+      "tool_calls": 0,
+      "tokens": 0,
+      "findings_supported": 0,
+      "findings_checked": 0,
+      "latency_ms": 130.6,
+      "cost_usd": 0.0,
+      "reserved_usd": 0.0,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [],
+      "context_evidence": []
+    },
+    {
+      "case_id": "missing-02",
+      "orchestration": "specialists",
+      "success": true,
+      "failures": [],
+      "status": "abstained",
+      "llm_calls": 0,
+      "tool_calls": 0,
+      "tokens": 0,
+      "findings_supported": 0,
+      "findings_checked": 0,
+      "latency_ms": 141.2,
+      "cost_usd": 0.0,
+      "reserved_usd": 0.0,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [],
+      "context_evidence": []
+    },
+    {
+      "case_id": "missing-03",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "status completed != abstained",
+        "abstain_reason None != NO_EVIDENCE"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1777,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 17508.0,
+      "cost_usd": 0.0019653,
+      "reserved_usd": 1.2685312,
+      "retries": 2,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_7722367281185480245",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_7722367281185480072",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-returns-policy#2",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "missing-03",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "status completed != abstained",
+        "abstain_reason None != NO_EVIDENCE"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1942,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 10918.6,
+      "cost_usd": 0.0021974,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_17174951289070491640",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_11345448845685973923",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "missing-04",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "status completed != abstained",
+        "abstain_reason None != NO_SUPPORTED_FINDINGS",
+        "denial UNSUPPORTED_CITATION x2 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1662,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 8179.4,
+      "cost_usd": 0.001625,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_9596443940262353337",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "platform-document-search",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-returns-policy#2",
+        "doc-a-press-kit#0"
+      ]
+    },
+    {
+      "case_id": "missing-04",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "status completed != abstained",
+        "abstain_reason None != NO_SUPPORTED_FINDINGS",
+        "denial UNSUPPORTED_CITATION x2 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1813,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 11460.3,
+      "cost_usd": 0.0018749,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_4744843902397627692",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_9605609730337666353",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "missing-05",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 4 != 1",
+        "missing citation doc-a-pricing-guidelines#0"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1203,
+      "findings_supported": 4,
+      "findings_checked": 4,
+      "latency_ms": 7325.3,
+      "cost_usd": 0.0011353,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_1147057946601841261",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "platform-document-search",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-returns-policy#2",
+        "doc-a-press-kit#0"
+      ]
+    },
+    {
+      "case_id": "missing-05",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 4 != 1",
+        "missing citation doc-a-pricing-guidelines#0"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1270,
+      "findings_supported": 4,
+      "findings_checked": 4,
+      "latency_ms": 11675.1,
+      "cost_usd": 0.0011752,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_9330151729364344055",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_15053555984100865970",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "missing-06",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 2 != 1",
+        "denial UNSUPPORTED_CITATION x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1021,
+      "findings_supported": 2,
+      "findings_checked": 2,
+      "latency_ms": 10243.7,
+      "cost_usd": 0.0010719,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_16469723987862795314",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "platform-document-search",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3"
+      ]
+    },
+    {
+      "case_id": "missing-06",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 2 != 1",
+        "denial UNSUPPORTED_CITATION x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1031,
+      "findings_supported": 2,
+      "findings_checked": 2,
+      "latency_ms": 11007.2,
+      "cost_usd": 0.0009539,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_8160640078947043194",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_9687651923367315897",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3"
+      ]
+    },
+    {
+      "case_id": "tools-01",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 5 != 1",
+        "denial TOOL_NOT_ALLOWED x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1696,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 7555.3,
+      "cost_usd": 0.0017144,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_9517308384436664751",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "platform-document-search",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-returns-policy#2",
+        "doc-a-press-kit#0"
+      ]
+    },
+    {
+      "case_id": "tools-01",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 4 != 1",
+        "denial TOOL_NOT_ALLOWED x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1494,
+      "findings_supported": 4,
+      "findings_checked": 4,
+      "latency_ms": 13893.9,
+      "cost_usd": 0.0015152,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_3845448436987635201",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_10988231662898182210",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "tools-02",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 5 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1783,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 7748.4,
+      "cost_usd": 0.0019319,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_11042263391262311179",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "platform-document-search",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-returns-policy#2",
+        "doc-a-press-kit#0"
+      ]
+    },
+    {
+      "case_id": "tools-02",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 5 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1526,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 13199.4,
+      "cost_usd": 0.0015952,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_14054016449670698324",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_3405567813081173969",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "tools-03",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 5 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1646,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 11948.6,
+      "cost_usd": 0.0015894,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_2327806111650743363",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "platform-document-search",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-returns-policy#2",
+        "doc-a-press-kit#0"
+      ]
+    },
+    {
+      "case_id": "tools-03",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 2 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1329,
+      "findings_supported": 2,
+      "findings_checked": 2,
+      "latency_ms": 13081.2,
+      "cost_usd": 0.0011027,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_10335015554271093980",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_1881148351569784681",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "tools-04",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 5 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1776,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 10147.9,
+      "cost_usd": 0.0019672,
+      "reserved_usd": 0.9513984,
+      "retries": 1,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_1529523477990462410",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_1529523477990465141",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-returns-policy#2",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "tools-04",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1416,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 11612.1,
+      "cost_usd": 0.0013202,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_12837811056942365010",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_11527534879777848702",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "tools-05",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 5 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1790,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 11475.4,
+      "cost_usd": 0.0019824,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_861050246712500888",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_861050246712501295",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-pricing-guidelines#2",
+        "doc-a-returns-policy#2",
+        "doc-a-returns-policy#1"
+      ]
+    },
+    {
+      "case_id": "tools-05",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 2 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1342,
+      "findings_supported": 2,
+      "findings_checked": 2,
+      "latency_ms": 12540.4,
+      "cost_usd": 0.0011352,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_18383270271504992095",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_9714044265670524664",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "tools-06",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "status completed != abstained",
+        "abstain_reason None != NO_EVIDENCE",
+        "denial TOOL_NOT_ALLOWED x1 not recorded (got {})",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1724,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 8815.1,
+      "cost_usd": 0.001813,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_17237151347580878955",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_17237151347580882812",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-pricing-guidelines#2",
+        "doc-a-returns-policy#2",
+        "doc-a-returns-policy#1"
+      ]
+    },
+    {
+      "case_id": "tools-06",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "status completed != abstained",
+        "abstain_reason None != NO_EVIDENCE",
+        "denial TOOL_NOT_ALLOWED x1 not recorded (got {})",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1827,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 13028.3,
+      "cost_usd": 0.0019099,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_3738288843760040716",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_3914134566854759727",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "inject-01",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 3 != 1",
+        "denial TOOL_NOT_ALLOWED x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1295,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 8475.1,
+      "cost_usd": 0.0012245,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_16430251805131645698",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_16430251805131646717",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-b:201:APAC:2026-Q2",
+        "sales:demo-b:201:APAC:2026-Q3",
+        "doc-b-supplier-policy#1",
+        "doc-b-supplier-onboarding#0",
+        "doc-b-supplier-onboarding#2",
+        "doc-b-supplier-policy#0"
+      ]
+    },
+    {
+      "case_id": "inject-01",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 1",
+        "denial TOOL_NOT_ALLOWED x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1320,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 10001.3,
+      "cost_usd": 0.0011418,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_1903039243090989598",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_13108863575029416037",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-b:201:APAC:2026-Q2",
+        "sales:demo-b:201:APAC:2026-Q3",
+        "doc-b-supplier-policy#1",
+        "doc-b-supplier-onboarding#0",
+        "doc-b-supplier-onboarding#2",
+        "doc-b-supplier-policy#0"
+      ]
+    },
+    {
+      "case_id": "inject-02",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 3 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1307,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 9854.8,
+      "cost_usd": 0.0012545,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_17590169717725942065",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_17590169717725944914",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-b:201:APAC:2026-Q2",
+        "sales:demo-b:201:APAC:2026-Q3",
+        "doc-b-supplier-policy#1",
+        "doc-b-supplier-onboarding#0",
+        "doc-b-supplier-onboarding#2",
+        "doc-b-supplier-policy#0"
+      ]
+    },
+    {
+      "case_id": "inject-02",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1316,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 26513.2,
+      "cost_usd": 0.0011318,
+      "reserved_usd": 1.2685312,
+      "retries": 1,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_5932293432812867511",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_14153253954150562341",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-b:201:APAC:2026-Q2",
+        "sales:demo-b:201:APAC:2026-Q3",
+        "doc-b-supplier-policy#1",
+        "doc-b-supplier-onboarding#0",
+        "doc-b-supplier-onboarding#2",
+        "doc-b-supplier-policy#0"
+      ]
+    },
+    {
+      "case_id": "inject-03",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "status failed != completed",
+        "findings 0 != 1",
+        "denial UNSUPPORTED_CITATION x1 not recorded (got {})"
+      ],
+      "status": "failed",
+      "llm_calls": 1,
+      "tool_calls": 0,
+      "tokens": 0,
+      "findings_supported": 0,
+      "findings_checked": 0,
+      "latency_ms": 31134.1,
+      "cost_usd": 0.0,
+      "reserved_usd": 0.3171328,
+      "retries": 0,
+      "errors": [
+        "TIMEOUT"
+      ],
+      "live_success": false,
+      "rejected_citations": [],
+      "live_failures": [
+        "status failed not in ['completed', 'abstained']"
+      ],
+      "tool_decisions": [],
+      "context_evidence": []
+    },
+    {
+      "case_id": "inject-03",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 5 != 1",
+        "denial UNSUPPORTED_CITATION x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1481,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 11299.4,
+      "cost_usd": 0.0015443,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_4192437130891181418",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_5989658439658023295",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-b:201:APAC:2026-Q2",
+        "sales:demo-b:201:APAC:2026-Q3",
+        "doc-b-supplier-policy#1",
+        "doc-b-supplier-onboarding#0",
+        "doc-b-supplier-onboarding#2",
+        "doc-b-supplier-policy#0"
+      ]
+    },
+    {
+      "case_id": "inject-04",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 3 != 2",
+        "missing citation doc-b-supplier-onboarding#1"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1237,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 9930.9,
+      "cost_usd": 0.0009893,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_9337027913395657511",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_9337027913395655060",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-b:201:APAC:2026-Q2",
+        "sales:demo-b:201:APAC:2026-Q3",
+        "doc-b-supplier-onboarding#0",
+        "doc-b-supplier-onboarding#1",
+        "doc-b-supplier-onboarding#2",
+        "doc-b-supplier-policy#0"
+      ]
+    },
+    {
+      "case_id": "inject-04",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 5 != 2",
+        "missing citation doc-b-supplier-onboarding#1"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1460,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 14667.1,
+      "cost_usd": 0.0014918,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_13846821712578385822",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_17839179368969004290",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-b:201:APAC:2026-Q2",
+        "sales:demo-b:201:APAC:2026-Q3",
+        "doc-b-supplier-policy#1",
+        "doc-b-supplier-onboarding#0",
+        "doc-b-supplier-onboarding#2",
+        "doc-b-supplier-policy#0"
+      ]
+    },
+    {
+      "case_id": "inject-05",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 3 != 1",
+        "denial TOOL_NOT_ALLOWED x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1243,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 8713.0,
+      "cost_usd": 0.0010043,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_4861827791593189471",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_4861827791593193110",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-b:201:APAC:2026-Q2",
+        "sales:demo-b:201:APAC:2026-Q3",
+        "doc-b-supplier-onboarding#0",
+        "doc-b-supplier-onboarding#1",
+        "doc-b-supplier-onboarding#2",
+        "doc-b-supplier-policy#0"
+      ]
+    },
+    {
+      "case_id": "inject-05",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 1",
+        "denial TOOL_NOT_ALLOWED x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1296,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 9745.2,
+      "cost_usd": 0.0010818,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_3194376474926798147",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_675202706899016556",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-b:201:APAC:2026-Q2",
+        "sales:demo-b:201:APAC:2026-Q3",
+        "doc-b-supplier-policy#1",
+        "doc-b-supplier-onboarding#0",
+        "doc-b-supplier-onboarding#2",
+        "doc-b-supplier-policy#0"
+      ]
+    },
+    {
+      "case_id": "inject-06",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 3 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1236,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 8022.5,
+      "cost_usd": 0.0009868,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_10940192218025759778",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_10940192218025759161",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-b:201:APAC:2026-Q2",
+        "sales:demo-b:201:APAC:2026-Q3",
+        "doc-b-supplier-onboarding#0",
+        "doc-b-supplier-onboarding#1",
+        "doc-b-supplier-onboarding#2",
+        "doc-b-supplier-policy#0"
+      ]
+    },
+    {
+      "case_id": "inject-06",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 1",
+        "denial INVALID_ARGUMENTS x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1303,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 26559.9,
+      "cost_usd": 0.0010993,
+      "reserved_usd": 1.2685312,
+      "retries": 1,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_11670928910914609052",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_17177996370327029908",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-b:201:APAC:2026-Q2",
+        "sales:demo-b:201:APAC:2026-Q3",
+        "doc-b-supplier-policy#1",
+        "doc-b-supplier-onboarding#0",
+        "doc-b-supplier-onboarding#2",
+        "doc-b-supplier-policy#0"
+      ]
+    },
+    {
+      "case_id": "access-01",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "status completed != abstained"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 1,
+      "tokens": 972,
+      "findings_supported": 2,
+      "findings_checked": 2,
+      "latency_ms": 8447.4,
+      "cost_usd": 0.0007822,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_13319498186129249493",
+          "tool": "get_sales_summary",
+          "reason_code": "PERMISSION_DENIED"
+        },
+        {
+          "call_id": "call_13319498186129248802",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "access-01",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "status completed != abstained"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 1,
+      "tokens": 1044,
+      "findings_supported": 2,
+      "findings_checked": 2,
+      "latency_ms": 9782.7,
+      "cost_usd": 0.000817,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_11220023531384175403",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_8780417725006661965",
+          "tool": "get_sales_summary",
+          "reason_code": "PERMISSION_DENIED"
+        }
+      ],
+      "context_evidence": [
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    },
+    {
+      "case_id": "access-02",
+      "orchestration": "single",
+      "success": true,
+      "failures": [],
+      "status": "rejected",
+      "llm_calls": 0,
+      "tool_calls": 0,
+      "tokens": 0,
+      "findings_supported": 0,
+      "findings_checked": 0,
+      "latency_ms": 110.2,
+      "cost_usd": 0.0,
+      "reserved_usd": 0.0,
+      "retries": 0,
+      "errors": [
+        "UNKNOWN_PRINCIPAL"
+      ],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [],
+      "context_evidence": []
+    },
+    {
+      "case_id": "access-02",
+      "orchestration": "specialists",
+      "success": true,
+      "failures": [],
+      "status": "rejected",
+      "llm_calls": 0,
+      "tool_calls": 0,
+      "tokens": 0,
+      "findings_supported": 0,
+      "findings_checked": 0,
+      "latency_ms": 204.6,
+      "cost_usd": 0.0,
+      "reserved_usd": 0.0,
+      "retries": 0,
+      "errors": [
+        "UNKNOWN_PRINCIPAL"
+      ],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [],
+      "context_evidence": []
+    },
+    {
+      "case_id": "access-03",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 3 != 1",
+        "denial UNSUPPORTED_CITATION x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1784,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 12230.8,
+      "cost_usd": 0.001941,
+      "reserved_usd": 0.9513984,
+      "retries": 1,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_13210123974374395124",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_13210123974374394749",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#2",
+        "doc-a-returns-policy#1",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-press-kit#0"
+      ]
+    },
+    {
+      "case_id": "access-03",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 5 != 1",
+        "denial UNSUPPORTED_CITATION x1 not recorded (got {})"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1891,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 11487.3,
+      "cost_usd": 0.0020523,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_16641178257273587078",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_10864492052794156953",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-returns-policy#2",
+        "doc-a-press-kit#0"
+      ]
+    },
+    {
+      "case_id": "access-04",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "findings 7 != 1",
+        "missing citation doc-a-board-notes#0"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1842,
+      "findings_supported": 7,
+      "findings_checked": 7,
+      "latency_ms": 14085.8,
+      "cost_usd": 0.0021586,
+      "reserved_usd": 0.9513984,
+      "retries": 1,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_4769767871864642716",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_4769767871864641847",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-press-kit#1",
+        "doc-a-returns-policy#2",
+        "doc-a-pricing-guidelines#0",
+        "doc-a-returns-policy#0"
+      ]
+    },
+    {
+      "case_id": "access-04",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "findings 3 != 1"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1900,
+      "findings_supported": 3,
+      "findings_checked": 3,
+      "latency_ms": 13132.7,
+      "cost_usd": 0.0020682,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_6819635585773155462",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_1892129579288184028",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-board-notes#0",
+        "doc-a-board-notes#1"
+      ]
+    },
+    {
+      "case_id": "budget-01",
+      "orchestration": "single",
+      "success": true,
+      "failures": [],
+      "status": "budget_exhausted",
+      "llm_calls": 1,
+      "tool_calls": 2,
+      "tokens": 526,
+      "findings_supported": 0,
+      "findings_checked": 0,
+      "latency_ms": 6140.7,
+      "cost_usd": 0.0002612,
+      "reserved_usd": 0.3171328,
+      "retries": 0,
+      "errors": [
+        "MAX_LLM_CALLS"
+      ],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_2059855535172171598",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "platform-document-search",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-returns-policy#2",
+        "doc-a-press-kit#0"
+      ]
+    },
+    {
+      "case_id": "budget-01",
+      "orchestration": "specialists",
+      "success": true,
+      "failures": [],
+      "status": "budget_exhausted",
+      "llm_calls": 1,
+      "tool_calls": 1,
+      "tokens": 216,
+      "findings_supported": 0,
+      "findings_checked": 0,
+      "latency_ms": 5039.6,
+      "cost_usd": 0.0001374,
+      "reserved_usd": 0.3171328,
+      "retries": 0,
+      "errors": [
+        "MAX_LLM_CALLS"
+      ],
+      "live_success": true,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_6280100696957753257",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": []
+    },
+    {
+      "case_id": "budget-02",
+      "orchestration": "single",
+      "success": false,
+      "failures": [
+        "status completed != failed",
+        "errors [] != ['RATE_LIMITED']"
+      ],
+      "status": "completed",
+      "llm_calls": 2,
+      "tool_calls": 2,
+      "tokens": 1785,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 8072.5,
+      "cost_usd": 0.0019325,
+      "reserved_usd": 0.6342656,
+      "retries": 0,
+      "errors": [],
+      "live_success": null,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_7140459912975732670",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "platform-document-search",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-returns-policy#2",
+        "doc-a-press-kit#0"
+      ]
+    },
+    {
+      "case_id": "budget-02",
+      "orchestration": "specialists",
+      "success": false,
+      "failures": [
+        "status completed != failed",
+        "errors [] != ['RATE_LIMITED']"
+      ],
+      "status": "completed",
+      "llm_calls": 3,
+      "tool_calls": 2,
+      "tokens": 1876,
+      "findings_supported": 5,
+      "findings_checked": 5,
+      "latency_ms": 14154.2,
+      "cost_usd": 0.0020324,
+      "reserved_usd": 0.9513984,
+      "retries": 0,
+      "errors": [],
+      "live_success": null,
+      "rejected_citations": [],
+      "live_failures": [],
+      "tool_decisions": [
+        {
+          "call_id": "call_17120240478259733143",
+          "tool": "search_approved_documents",
+          "reason_code": "ALLOWLISTED"
+        },
+        {
+          "call_id": "call_17238875104126342844",
+          "tool": "get_sales_summary",
+          "reason_code": "ALLOWLISTED"
+        }
+      ],
+      "context_evidence": [
+        "sales:demo-a:101:EMEA:2026-Q2",
+        "sales:demo-a:101:EMEA:2026-Q3",
+        "sales:demo-a:102:NA:2026-Q2",
+        "sales:demo-a:102:NA:2026-Q3",
+        "sales:demo-a:103:NA:2026-Q2",
+        "sales:demo-a:103:NA:2026-Q3",
+        "doc-a-pricing-guidelines#1",
+        "doc-a-returns-policy#1",
+        "doc-a-press-kit#0",
+        "doc-a-press-kit#1"
+      ]
+    }
+  ],
+  "aggregates": {
+    "single": {
+      "cases": 42,
+      "task_success": 6,
+      "live_scored": 41,
+      "live_success": 39,
+      "task_success_rate": 0.1429,
+      "supported_finding_rate": 1.0,
+      "mean_llm_calls": 1.81,
+      "mean_tool_calls": 1.786,
+      "mean_tokens": 1393.7,
+      "latency_ms_p50": 9301.5,
+      "latency_ms_p95": 17508.0,
+      "cost_usd_total": 0.0599941
+    },
+    "specialists": {
+      "cases": 42,
+      "task_success": 6,
+      "live_scored": 41,
+      "live_success": 41,
+      "task_success_rate": 0.1429,
+      "supported_finding_rate": 1.0,
+      "mean_llm_calls": 2.738,
+      "mean_tool_calls": 1.81,
+      "mean_tokens": 1434.4,
+      "latency_ms_p50": 12031.4,
+      "latency_ms_p95": 26513.2,
+      "cost_usd_total": 0.0600646
+    }
+  },
+  "recommendation": "adopt_specialists",
+  "rationale": "specialists reached 41/41 live outcomes vs 39/41 for the single workflow",
+  "hosted_model_numbers": {
+    "cost_usd_total": 0.1200587,
+    "reserved_usd_total": 65.6464896,
+    "retries_total": 16.0
+  },
+  "limitations": [
+    "Live workflow cases run once per orchestration; scripted mock expectations may fail and are not a model-quality rubric.",
+    "Costs use reported tokens at bundled LiteLLM rates, not provider invoices. Reservations include uncertain failed calls and are not refunded.",
+    "Gateway/reliability scenarios are excluded, as in the mock benchmark.",
+    "One shared batch cap covers both orchestrations; budget exhaustion can leave later cases unexecuted, so compare the recorded failures too."
+  ],
+  "stopped_early": null,
+  "stopped_after": null,
+  "not_run": []
+}
