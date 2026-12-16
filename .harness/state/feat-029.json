@@ -1,0 +1,41 @@
+{
+  "state": "active",
+  "evidence": "",
+  "clarifications": [
+    {
+      "question": "What is a tool decision, and which is the last one when a call has two?",
+      "answer": "A policy decision whose subject is tool_call:<id>:<name>. The allowlist check writes ALLOWLISTED, TOOL_NOT_ALLOWED or INVALID_ARGUMENTS for every call; the tool gateway adds a denial with the same subject when it refuses an allowlisted call. The call keeps one entry, with the gateway's code.",
+      "source": "packages/agents/agentops_agents/workflow.py"
+    },
+    {
+      "question": "Does ALLOWLISTED mean the call ran?",
+      "answer": "No. A run stopped by MAX_TOOL_CALLS has ALLOWLISTED calls that never ran. tool_calls is the number executed and errors names the stop, so both are recorded.",
+      "source": "packages/agents/agentops_agents/workflow.py"
+    },
+    {
+      "question": "What does context_evidence hold when there is no report?",
+      "answer": "The ids selected for the report prompt (context.included_evidence_ids). It stays recorded when the report call fails, for example with TIMEOUT, and is empty when the run ended before that step.",
+      "source": "packages/agents/agentops_agents/workflow.py"
+    },
+    {
+      "question": "What do gateway and reliability scenarios in the corpus record?",
+      "answer": "Nothing new: the behavior covers workflow results, and scenarios keep their own observed fields.",
+      "source": "packages/evals/agentops_evals/runner.py"
+    },
+    {
+      "question": "Where do the corpus fields go?",
+      "answer": "In observed, beside rejected_citations, which benchmark runs hold as a top-level field.",
+      "source": "packages/evals/agentops_evals/runner.py"
+    },
+    {
+      "question": "Which files change, and which stay untouched?",
+      "answer": "packages/evals/agentops_evals/runner.py and benchmark.py, new tests in testsuite/acceptance/feat_029, the operations runbook and README. The workflow, API, corpus, prompts and committed results under benchmarks/ stay as they are.",
+      "source": "docs/runbooks/operations.md"
+    },
+    {
+      "question": "What checks that scoring, the recommendation and exit codes are unchanged?",
+      "answer": "The existing feat-008, feat-012, feat-017, feat-021 and feat-025 acceptance tests, which the default and integration layers run.",
+      "source": "testsuite/acceptance/feat_017/test_live_scoring.py"
+    }
+  ]
+}
