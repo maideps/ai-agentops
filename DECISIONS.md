@@ -457,3 +457,29 @@ orchestration and the prompts are unchanged.
 query the model writes. The decision's subject names the platform call, so a run detail shows
 when the fallback ran. A viewer whose role cannot read documents now records the
 company-documents gap even when the model did not ask for documents.
+
+## D-023: The single workflow always searches documents with the task text
+
+**Date:** 2026-12-22
+**Status:** accepted; feat-030 implements it
+**Context:** D-022 adds a document search only when the plan has none. In live run 8 the model
+did search, but its own query missed the returns policy in 6 of 12 single-workflow runs with the
+same task text, and multi-04, the only case that requires that document, failed twice. The
+results do not record the query, so the reason is unknown. The owner chose to improve the single
+workflow's search over adopting the specialists.
+**Decision:** The single workflow adds the search with the task text whenever the plan authorizes
+at least one call and the tool-call budget has room, not only when the plan has no search. This
+replaces that condition of D-022; the call id, the 300-character cut, the allowlist and the
+gateway stay. The added call runs last, so its passages never displace the plan's own. The run
+detail records the query of every authorized document search, and evaluation results copy it;
+spans still carry no query text. The specialists and the prompts are unchanged.
+**Alternatives considered:**
+- Adopt the specialists: about one more model call per run and a higher latency. Still open, and
+  D-012 keeps the single workflow as the default.
+- Replace the model's query with the task text: loses passages only the model's query finds.
+- Change the planning prompt: the model could still write a query that misses the document.
+**Consequences:** One more read per run and no more model calls. An offline replay of run 8's
+searches puts an accepted policy in context for all eight multi-source cases, with at most about
+164 tokens of documents in a 1,500-token context. That corpus shows a user at most 10 passages,
+so it says little about larger collections; a later live run measures the effect on
+answers.

@@ -4,6 +4,7 @@ Every corpus task asks to consult company policies. In live run 7 the single-wor
 benchmark run made one tool call and its report cited no policy document, while every
 multi-source run with two tool calls passed. Offline tests cover when the fallback call is made;
 integration tests run the workflow with the mock model against the seeded database.
+Since feat-030 a plan that already searches gets the added search too (D-023).
 """
 
 import asyncio
@@ -60,16 +61,21 @@ def test_the_fallback_query_is_cut_to_what_the_search_tool_accepts() -> None:
     ("authorized", "tools"),
     [
         ([], READ_TOOLS),
-        ([SALES, SEARCH], READ_TOOLS),
-        ([SEARCH], READ_TOOLS),
         ([SALES], {"get_sales_summary": READ_TOOLS["get_sales_summary"]}),
     ],
-    ids=["no-call", "searches-already", "only-search", "search-not-offered"],
+    ids=["no-call", "search-not-offered"],
 )
-def test_no_fallback_without_a_call_with_a_search_or_without_the_tool(
+def test_no_fallback_without_a_call_or_without_the_tool(
     authorized: list[ToolCall], tools: Any
 ) -> None:
     assert document_search_fallback(authorized, tools, TASK) is None
+
+
+@pytest.mark.parametrize("authorized", [[SALES, SEARCH], [SEARCH]], ids=["both", "only-search"])
+def test_a_plan_that_already_searches_gets_the_fallback_too(authorized: list[ToolCall]) -> None:
+    call = document_search_fallback(authorized, READ_TOOLS, TASK)
+
+    assert call is not None and call.arguments == {"query": TASK}
 
 
 def _sample_turns(plan: list[str]) -> list[dict[str, Any]]:
@@ -134,13 +140,13 @@ def test_a_sales_only_plan_also_searches_documents(
 
 
 @pytest.mark.integration
-def test_a_plan_that_searches_runs_no_extra_call(
+def test_a_plan_that_searches_also_runs_the_added_search(
     seeded_db: str, analytics_dsn: str, app_dsn: str
 ) -> None:
     detail = _run(analytics_dsn, app_dsn, "feat028-searches", ["call-1", "call-2"])
 
-    assert detail.tool_calls_executed == 2
-    assert FALLBACK_SUBJECT not in dict(_subjects(detail))
+    assert detail.tool_calls_executed == 3
+    assert _subjects(detail)[-1] == (FALLBACK_SUBJECT, "ALLOWLISTED")
 
 
 @pytest.mark.integration

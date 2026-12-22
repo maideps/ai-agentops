@@ -16,7 +16,7 @@ from typing import Any, Literal
 import psycopg
 from pydantic import BaseModel, Field
 
-from agentops_agents.state import PolicyDecision, RunDetail, RunLimits, TaskRequest
+from agentops_agents.state import DocumentSearch, PolicyDecision, RunDetail, RunLimits, TaskRequest
 from agentops_agents.workflow import RunDependencies, prompt_version, run_task
 from agentops_core.aio import run as run_async
 from agentops_core.llm import LLMGateway
@@ -167,6 +167,16 @@ def _workflow(
     return run_async(run_task(request, deps)), provider.calls
 
 
+def _short_call_id(call_id: str) -> str:
+    """LiteLLM appends Gemini's opaque thought signature to the id the model gave the call."""
+    return call_id.partition("__thought__")[0]
+
+
+def document_searches(searches: Iterable[DocumentSearch]) -> list[DocumentSearch]:
+    """feat-030: the run's document searches, with the same call ids as ``tool_decisions``."""
+    return [s.model_copy(update={"call_id": _short_call_id(s.call_id)}) for s in searches]
+
+
 def tool_decisions(decisions: Iterable[PolicyDecision]) -> list[ToolDecision]:
     """feat-029: the run's tool calls in order. The allowlist check decides every call; the tool
     gateway can then deny an allowlisted one, which replaces that call's reason code."""
@@ -176,9 +186,9 @@ def tool_decisions(decisions: Iterable[PolicyDecision]) -> list[ToolDecision]:
         if kind != "tool_call":
             continue
         call_id, _, tool = rest.partition(":")
-        # LiteLLM appends Gemini's opaque thought signature to the id the model gave the call.
-        call_id = call_id.partition("__thought__")[0]
-        new = ToolDecision(call_id=call_id, tool=tool, reason_code=decision.reason_code)
+        new = ToolDecision(
+            call_id=_short_call_id(call_id), tool=tool, reason_code=decision.reason_code
+        )
         allowlisted = new.model_copy(update={"reason_code": "ALLOWLISTED"})
         if decision.decision == "deny" and allowlisted in calls:
             calls[calls.index(allowlisted)] = new
@@ -321,6 +331,9 @@ def run_case(
                 "rejected_citations": [c for d in detail.policy_decisions for c in d.citations],
                 "tool_calls": detail.tool_calls_executed,
                 "tool_decisions": [d.model_dump() for d in tool_decisions(detail.policy_decisions)],
+                "document_searches": [
+                    s.model_dump() for s in document_searches(detail.document_searches)
+                ],
                 "context_evidence": detail.context.included_evidence_ids,
             }
         else:

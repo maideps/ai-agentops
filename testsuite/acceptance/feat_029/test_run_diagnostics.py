@@ -232,7 +232,7 @@ def test_a_failed_report_call_keeps_the_context_it_was_given(
 
     assert report["errors"] == plan["errors"] == ["TIMEOUT"]
     assert "doc-a-pricing-guidelines#2" in report["context_evidence"]
-    assert len(report["tool_decisions"]) == 2
+    assert len(report["tool_decisions"]) == 3  # two planned calls and the platform search
     assert (plan["context_evidence"], plan["tool_decisions"]) == ([], [])
 
 

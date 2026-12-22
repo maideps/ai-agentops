@@ -72,7 +72,8 @@ def test_specialists_reach_the_baseline_outcome_with_one_more_model_call(
         (d.subject, d.reason_code) for d in baseline.policy_decisions if d.decision == "deny"
     }
     assert (baseline_calls, specialist_calls) == (2, 3)
-    assert specialists.tool_calls_executed == baseline.tool_calls_executed == 2
+    # feat-030: the baseline adds a document search with the task text; specialists do not.
+    assert (baseline.tool_calls_executed, specialists.tool_calls_executed) == (3, 2)
 
 
 def test_each_role_only_gets_its_own_tool(seeded_db: str, analytics_dsn: str) -> None:

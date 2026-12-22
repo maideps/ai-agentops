@@ -79,9 +79,13 @@ To find why a live case failed (feat-029), read its `live_failures`, then, in th
 `rejected_citations`:
 
 - `tool_decisions`: each tool call with its id, tool and last reason code. The id
-  `platform-document-search` marks the search the platform added. `ALLOWLISTED` means allowed, not
+  `platform-document-search` marks the search the platform adds after the plan's own calls in the
+  single workflow (feat-030). `ALLOWLISTED` means allowed, not
   run: `tool_calls` counts the calls that ran, and `errors` shows `MAX_TOOL_CALLS` when the tool
   budget stopped the run first.
+- `document_searches`: the query of each authorized document search, with the same call ids. If a
+  policy document is missing from `context_evidence`, compare the model's query with the added one.
+  Results recorded before feat-030 do not have this field.
 - `context_evidence`: the evidence ids selected for the report prompt. A policy document missing
   here never reached the model. For one listed here, check `errors` first: the report call may
   have failed, or never run (`MAX_LLM_CALLS`). Then check `rejected_citations`: a finding that

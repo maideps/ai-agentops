@@ -23,7 +23,7 @@ def test_sample_task_completes_with_trace_and_bounded_calls(sample: RunDetail) -
     assert sample.status is RunStatus.COMPLETED
     assert sample.run_id == SAMPLE_RUN_ID
     assert sample.trace_id == FIXED_TRACE_ID
-    assert (sample.llm_calls, sample.tool_calls_executed) == (2, 2)
+    assert (sample.llm_calls, sample.tool_calls_executed) == (2, 3)
     assert sample.llm_provider == "mock"
 
 

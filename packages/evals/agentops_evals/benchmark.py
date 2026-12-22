@@ -17,7 +17,7 @@ from typing import Any, Literal
 import psycopg
 from pydantic import BaseModel, Field
 
-from agentops_agents.state import RunDetail, RunLimits, TaskRequest
+from agentops_agents.state import DocumentSearch, RunDetail, RunLimits, TaskRequest
 from agentops_agents.workflow import Orchestration, RunDependencies, prompt_version, run_task
 from agentops_core.aio import run as run_async
 from agentops_core.llm import LLMGateway
@@ -26,6 +26,7 @@ from agentops_evals.runner import (
     LiveStop,
     ToolDecision,
     _score_workflow,
+    document_searches,
     git_sha,
     score_live,
     tool_decisions,
@@ -88,6 +89,8 @@ class CaseRun(BaseModel):
     live_failures: list[str] = Field(default_factory=list)
     tool_decisions: list[ToolDecision] = Field(default_factory=list)
     context_evidence: list[str] = Field(default_factory=list)
+    # feat-030: each authorized document search and its query.
+    document_searches: list[DocumentSearch] = Field(default_factory=list)
 
 
 class CaseRef(BaseModel):
@@ -221,6 +224,7 @@ def _run(
         live_failures=live_failures or [],
         tool_decisions=tool_decisions(detail.policy_decisions),
         context_evidence=detail.context.included_evidence_ids,
+        document_searches=document_searches(detail.document_searches),
     )
 
 
