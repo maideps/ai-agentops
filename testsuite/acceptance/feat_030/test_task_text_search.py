@@ -144,6 +144,16 @@ def test_a_plan_over_the_budget_still_ends_the_run() -> None:
     assert PLATFORM not in [call["id"] for call in update["authorized_tool_calls"]]
 
 
+def test_the_plan_and_the_added_search_are_authorized_in_one_span(span_exporter: Any) -> None:
+    refused = ToolCall(id="call-3", name="run_sql", arguments={})
+    span_exporter.clear()
+    _authorize([SALES, SEARCH, refused])
+
+    [policy] = [s for s in span_exporter.get_finished_spans() if s.name == "policy.evaluate"]
+    assert policy.attributes["agentops.allowed"] == 3
+    assert policy.attributes["agentops.denied"] == 1
+
+
 # --- offline: the recorded queries ---------------------------------------------------------
 
 

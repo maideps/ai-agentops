@@ -299,13 +299,26 @@ class _Run:
     async def plan(self, state: AgentRunState) -> dict[str, Any]:
         return await self._plan(state, self.deps.tools, PLAN_PROMPT, abstain_if_empty=True)
 
-    def _authorize(self, state: AgentRunState, tools: Mapping[str, ToolSpec]) -> dict[str, Any]:
+    def _authorize(
+        self, state: AgentRunState, tools: Mapping[str, ToolSpec], *, add_search: bool = False
+    ) -> dict[str, Any]:
+        """Check the plan against the allowlist. With ``add_search``, a document search with the
+        task text follows the plan's own calls if the tool-call budget has room for it."""
         calls = [ToolCall.model_validate(call) for call in state.get("proposed_tool_calls", [])]
+        executed = state.get("tool_calls_executed", 0)
         with span(
             "policy.evaluate",
             {"agentops.run_id": state["run_id"], "agentops.policy": "tool_allowlist"},
         ) as current:
             allowed, decisions = authorize_tool_calls(calls, tools)
+            if add_search and executed + len(allowed) < self.deps.limits.max_tool_calls:
+                added = document_search_fallback(
+                    [call for call, _ in allowed], tools, state["task_text"]
+                )
+                if added is not None:
+                    added_allowed, added_decisions = authorize_tool_calls([added], tools)
+                    allowed += added_allowed
+                    decisions += added_decisions
             current.set_attribute("agentops.allowed", len(allowed))
             current.set_attribute("agentops.denied", len(decisions) - len(allowed))
         authorized: list[dict[str, Any]] = [
@@ -323,37 +336,15 @@ class _Run:
             "authorized_tool_calls": authorized,
             "document_searches": [*state.get("document_searches", []), *searches],
         }
-        if state.get("tool_calls_executed", 0) + len(allowed) > self.deps.limits.max_tool_calls:
+        if executed + len(allowed) > self.deps.limits.max_tool_calls:
             stop = _stop(state, RunStatus.BUDGET_EXHAUSTED, "MAX_TOOL_CALLS", "tool budget used")
             return {**update, **stop}
         return update
 
     async def authorize_tools(self, state: AgentRunState) -> dict[str, Any]:
-        """Single workflow: a document search with the task text follows the plan's own calls
-        (feat-028, feat-030), unless it would exceed the tool-call budget the plan itself stayed
-        within."""
-        update = self._authorize(state, self.deps.tools)
-        authorized = update["authorized_tool_calls"]
-        fallback = document_search_fallback(
-            [ToolCall.model_validate(call) for call in authorized],
-            self.deps.tools,
-            state["task_text"],
-        )
-        within_budget = (
-            state.get("tool_calls_executed", 0) + len(authorized) < self.deps.limits.max_tool_calls
-        )
-        if update.get("status") or fallback is None or not within_budget:
-            return update
-        return self._authorize(
-            {
-                **state,
-                "proposed_tool_calls": [
-                    *state.get("proposed_tool_calls", []),
-                    fallback.model_dump(),
-                ],
-            },
-            self.deps.tools,
-        )
+        """Single workflow: the plan's calls plus a document search with the task text
+        (feat-028, feat-030)."""
+        return self._authorize(state, self.deps.tools, add_search=True)
 
     async def _execute(self, state: AgentRunState) -> dict[str, Any]:
         """Run each authorized read through the tool gateway, which also applies the user's
