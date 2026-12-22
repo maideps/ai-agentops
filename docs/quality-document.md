@@ -52,12 +52,14 @@ Ratings are judgments, not measurements: coverage is not measured yet (quality g
   its last policy decision and the evidence ids selected for the report; benchmark runs also
   keep the live failure reasons and the live REPORT.md lists the failed runs. Read from the run
   detail, so workflow, prompts and scoring are unchanged. Offline and integration tests with a
-  stubbed provider; not yet used on a live response. Evaluation: test coverage A, type safety A,
-  documentation B, architecture A, performance B.
+  stubbed provider; live run 8 used the fields to explain both of its failing cases.
+  Evaluation: test coverage A, type safety A, documentation B, architecture A, performance B.
 - **feat-028 passing:** in the single workflow, an authorized plan with at least one call but
   no document search gets one search with the task text (`platform-document-search`), through
   the same allowlist and gateway, when the tool-call budget allows; specialists and prompts
-  unchanged (D-022). Offline and integration tests; mock corpus 50/50; no live run yet.
+  unchanged (D-022). Offline and integration tests; mock corpus 50/50. Live run 8 (d771f67): the
+  added search ran in 22 single-workflow runs; corpus 40/41, benchmark 39/41 single, 41/41
+  specialists.
   Agents workflow: test coverage A, type safety A, documentation B, architecture A,
   performance A.
 - **feat-027 passing:** after the principal check, a task naming only YYYY-Qn quarters without
