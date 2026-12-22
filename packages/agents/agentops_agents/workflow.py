@@ -30,6 +30,7 @@ from agentops_agents.policy import authorize_tool_calls, enforce_citations
 from agentops_agents.state import (
     AgentRunState,
     ContextWindow,
+    DocumentSearch,
     Evidence,
     EvidenceGap,
     PolicyDecision,
@@ -307,12 +308,20 @@ class _Run:
             allowed, decisions = authorize_tool_calls(calls, tools)
             current.set_attribute("agentops.allowed", len(allowed))
             current.set_attribute("agentops.denied", len(decisions) - len(allowed))
+        authorized: list[dict[str, Any]] = [
+            {"id": call.id, "name": call.name, "arguments": args.model_dump()}
+            for call, args in allowed
+        ]
+        # The run detail lists every authorized search and its query, across specialist roles.
+        searches = [
+            DocumentSearch(call_id=call["id"], query=call["arguments"]["query"]).model_dump()
+            for call in authorized
+            if call["name"] == DOCUMENT_SEARCH_TOOL
+        ]
         update: dict[str, Any] = {
             "policy_decisions": _decisions(state, decisions),
-            "authorized_tool_calls": [
-                {"id": call.id, "name": call.name, "arguments": args.model_dump()}
-                for call, args in allowed
-            ],
+            "authorized_tool_calls": authorized,
+            "document_searches": [*state.get("document_searches", []), *searches],
         }
         if state.get("tool_calls_executed", 0) + len(allowed) > self.deps.limits.max_tool_calls:
             stop = _stop(state, RunStatus.BUDGET_EXHAUSTED, "MAX_TOOL_CALLS", "tool budget used")
@@ -320,8 +329,9 @@ class _Run:
         return update
 
     async def authorize_tools(self, state: AgentRunState) -> dict[str, Any]:
-        """Single workflow: a plan that skips the document search gets one (feat-028), unless
-        it would exceed the tool-call budget the plan itself stayed within."""
+        """Single workflow: a document search with the task text follows the plan's own calls
+        (feat-028, feat-030), unless it would exceed the tool-call budget the plan itself stayed
+        within."""
         update = self._authorize(state, self.deps.tools)
         authorized = update["authorized_tool_calls"]
         fallback = document_search_fallback(
@@ -687,19 +697,24 @@ def named_quarters(task_text: str) -> set[str]:
     return set(_QUARTER.findall(task_text))
 
 
+DOCUMENT_SEARCH_TOOL = "search_approved_documents"
 DOCUMENT_SEARCH_FALLBACK_ID = "platform-document-search"
 
 
 def document_search_fallback(
     authorized: Sequence[ToolCall], tools: Mapping[str, ToolSpec], task_text: str
 ) -> ToolCall | None:
-    """feat-028: the document search a single-workflow plan skipped, queried with the task text
-    (the search tool accepts at most 300 characters). None when the plan authorized no call,
-    already searches documents, or the search is not offered."""
-    name = "search_approved_documents"
-    if not authorized or name not in tools or any(call.name == name for call in authorized):
+    """The document search the platform adds to a single-workflow plan, queried with the task
+    text (the search tool accepts at most 300 characters). It is added even when the plan already
+    searches, because the model's own query can miss a relevant policy (feat-030, D-023). None
+    when the plan authorized no call or the search is not offered."""
+    if not authorized or DOCUMENT_SEARCH_TOOL not in tools:
         return None
-    return ToolCall(id=DOCUMENT_SEARCH_FALLBACK_ID, name=name, arguments={"query": task_text[:300]})
+    return ToolCall(
+        id=DOCUMENT_SEARCH_FALLBACK_ID,
+        name=DOCUMENT_SEARCH_TOOL,
+        arguments={"query": task_text[:300]},
+    )
 
 
 _RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
@@ -743,6 +758,9 @@ def _detail(state: AgentRunState, deps: RunDependencies, *, awaiting: bool) -> R
         evidence=[Evidence.model_validate(item) for item in state.get("evidence", [])],
         context=ContextWindow.model_validate(state.get("context", {})),
         evidence_gaps=[EvidenceGap.model_validate(gap) for gap in state.get("evidence_gaps", [])],
+        document_searches=[
+            DocumentSearch.model_validate(item) for item in state.get("document_searches", [])
+        ],
         policy_decisions=[
             PolicyDecision.model_validate(d) for d in state.get("policy_decisions", [])
         ],

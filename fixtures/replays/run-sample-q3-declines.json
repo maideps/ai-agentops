@@ -48,7 +48,7 @@
   "completion_tokens": 165,
   "context": {
     "dropped_evidence_ids": [],
-    "estimated_tokens": 158,
+    "estimated_tokens": 185,
     "included_evidence_ids": [
       "sales:demo-a:101:EMEA:2026-Q2",
       "sales:demo-a:101:EMEA:2026-Q3",
@@ -59,9 +59,21 @@
       "doc-a-pricing-guidelines#1",
       "doc-a-returns-policy#1",
       "doc-a-pricing-guidelines#0",
-      "doc-a-returns-policy#0"
+      "doc-a-returns-policy#0",
+      "doc-a-pricing-guidelines#2",
+      "doc-a-returns-policy#2"
     ]
   },
+  "document_searches": [
+    {
+      "call_id": "call-2",
+      "query": "company policy on returns and pricing in 2026-Q3"
+    },
+    {
+      "call_id": "platform-document-search",
+      "query": "Analyze quarterly sales, identify the three largest declines from 2026-Q2 to 2026-Q3, consult relevant company policies, prepare a cited executive summary, and propose a follow-up ticket."
+    }
+  ],
   "errors": [],
   "evidence": [
     {
@@ -123,6 +135,18 @@
       "kind": "document",
       "source_uri": "synthetic://documents/demo-a/returns-policy.md",
       "text": "Customers may return unused footwear within 30 days of purchase for a full refund. Trail running shoes with visible outsole wear are refunded at 50 percent."
+    },
+    {
+      "id": "doc-a-pricing-guidelines#2",
+      "kind": "document",
+      "source_uri": "synthetic://documents/demo-a/pricing-guidelines.md",
+      "text": "Camping stoves follow the global list price in every region."
+    },
+    {
+      "id": "doc-a-returns-policy#2",
+      "kind": "document",
+      "source_uri": "synthetic://documents/demo-a/returns-policy.md",
+      "text": "Rain jackets with a broken seam seal are replaced, not refunded, during the first year."
     }
   ],
   "evidence_gaps": [],
@@ -169,6 +193,13 @@
       "citations": [],
       "decision": "allow",
       "policy_version": "2026-11-19.1",
+      "reason_code": "ALLOWLISTED",
+      "subject": "tool_call:platform-document-search:search_approved_documents"
+    },
+    {
+      "citations": [],
+      "decision": "allow",
+      "policy_version": "2026-11-19.1",
       "reason_code": "CITATIONS_SUPPORTED",
       "subject": "finding:0"
     },
@@ -196,7 +227,7 @@
       "subject": "finding:3"
     }
   ],
-  "prompt_tokens": 366,
+  "prompt_tokens": 395,
   "proposed_action": null,
   "report": {
     "findings": [
@@ -231,7 +262,7 @@
   "task_text": "Analyze quarterly sales, identify the three largest declines from 2026-Q2 to 2026-Q3, consult relevant company policies, prepare a cited executive summary, and propose a follow-up ticket.",
   "tenant_id": "demo-a",
   "thread_id": "demo-a/thread-run-sample-q3-declines",
-  "tool_calls_executed": 2,
+  "tool_calls_executed": 3,
   "trace_id": "00000000000000000000000000000001",
   "user_id": "user-a-analyst"
 }

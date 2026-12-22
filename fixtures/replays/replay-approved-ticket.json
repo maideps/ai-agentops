@@ -1,9 +1,9 @@
 {
   "abstain_reason": null,
   "action_result": {
-    "approval_id": "c9464932-6950-4284-9ab3-f6a5f0cbd4a9",
+    "approval_id": "793582fe-3767-48c6-a258-6edd410e30d5",
     "status": "created",
-    "ticket_id": "SBX-C94649326950"
+    "ticket_id": "SBX-793582FE3767"
   },
   "analytics": {
     "declines": [
@@ -52,7 +52,7 @@
   "completion_tokens": 165,
   "context": {
     "dropped_evidence_ids": [],
-    "estimated_tokens": 158,
+    "estimated_tokens": 169,
     "included_evidence_ids": [
       "sales:demo-a:101:EMEA:2026-Q2",
       "sales:demo-a:101:EMEA:2026-Q3",
@@ -63,9 +63,20 @@
       "doc-a-pricing-guidelines#1",
       "doc-a-returns-policy#1",
       "doc-a-pricing-guidelines#0",
-      "doc-a-returns-policy#0"
+      "doc-a-returns-policy#0",
+      "doc-a-pricing-guidelines#2"
     ]
   },
+  "document_searches": [
+    {
+      "call_id": "call-2",
+      "query": "company policy on returns and pricing in 2026-Q3"
+    },
+    {
+      "call_id": "platform-document-search",
+      "query": "Analyze the largest Q3 declines and propose a follow-up ticket."
+    }
+  ],
   "errors": [],
   "evidence": [
     {
@@ -127,6 +138,12 @@
       "kind": "document",
       "source_uri": "synthetic://documents/demo-a/returns-policy.md",
       "text": "Customers may return unused footwear within 30 days of purchase for a full refund. Trail running shoes with visible outsole wear are refunded at 50 percent."
+    },
+    {
+      "id": "doc-a-pricing-guidelines#2",
+      "kind": "document",
+      "source_uri": "synthetic://documents/demo-a/pricing-guidelines.md",
+      "text": "Camping stoves follow the global list price in every region."
     }
   ],
   "evidence_gaps": [],
@@ -173,6 +190,13 @@
       "citations": [],
       "decision": "allow",
       "policy_version": "2026-11-19.1",
+      "reason_code": "ALLOWLISTED",
+      "subject": "tool_call:platform-document-search:search_approved_documents"
+    },
+    {
+      "citations": [],
+      "decision": "allow",
+      "policy_version": "2026-11-19.1",
       "reason_code": "CITATIONS_SUPPORTED",
       "subject": "finding:0"
     },
@@ -200,17 +224,17 @@
       "subject": "finding:3"
     }
   ],
-  "prompt_tokens": 334,
+  "prompt_tokens": 346,
   "proposed_action": {
     "action_hash": "14efeed1be98f73055bd685391da2471901ac93bf67e70e33da3510aee4a3ae5",
-    "approval_id": "c9464932-6950-4284-9ab3-f6a5f0cbd4a9",
+    "approval_id": "793582fe-3767-48c6-a258-6edd410e30d5",
     "arguments": {
       "description": "Revenue fell from 56,000.00 in 2026-Q2 to 47,500.00 in 2026-Q3. The three largest declines were Trail Running Shoes in EMEA, Rain Jacket in NA and Camping Stove in NA. Proposed follow-up: review the EMEA receipt rule and the NA rain jacket price exception.",
       "priority": "high",
       "product_id": 101,
       "title": "Investigate Trail Running Shoes EMEA revenue decline (2026-Q2 to 2026-Q3)"
     },
-    "expires_at": "2026-12-01T14:45:47.726022+00:00",
+    "expires_at": "2026-12-22T19:48:35.807308+00:00",
     "policy_version": "2026-11-19.1",
     "tool": "create_followup_ticket"
   },
@@ -247,7 +271,7 @@
   "task_text": "Analyze the largest Q3 declines and propose a follow-up ticket.",
   "tenant_id": "demo-a",
   "thread_id": "demo-a/thread-replay-approved-ticket",
-  "tool_calls_executed": 2,
+  "tool_calls_executed": 3,
   "trace_id": "000000000000000000000000000000a4",
   "user_id": "user-a-analyst"
 }

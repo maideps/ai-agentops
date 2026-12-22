@@ -118,7 +118,7 @@ def test_approved_run_resumes_after_restart_and_writes_once(
     assert resumed.action_result is not None
     assert str(resumed.action_result["ticket_id"]).startswith("SBX-")
     assert calls_after_restart == 0  # no model call replayed
-    assert resumed.llm_calls == 2 and resumed.tool_calls_executed == 2
+    assert resumed.llm_calls == 2 and resumed.tool_calls_executed == 3
     assert resumed.report == paused.report
     assert tickets_for_run(admin_dsn, run_id) == 1
 

@@ -83,6 +83,14 @@ class EvidenceGap(_Model):
     reason_code: Literal["PERMISSION_DENIED"] = "PERMISSION_DENIED"
 
 
+class DocumentSearch(_Model):
+    """feat-030: one authorized document search and its query. Authorized is not run: the tool
+    gateway can still deny it, and the policy decision with the same call id says so."""
+
+    call_id: str
+    query: str
+
+
 class ContextWindow(_Model):
     included_evidence_ids: list[str] = Field(default_factory=list)
     dropped_evidence_ids: list[str] = Field(default_factory=list)
@@ -105,6 +113,7 @@ class RunDetail(_Model):
     evidence: list[Evidence] = Field(default_factory=list)
     context: ContextWindow = Field(default_factory=ContextWindow)
     evidence_gaps: list[EvidenceGap] = Field(default_factory=list)
+    document_searches: list[DocumentSearch] = Field(default_factory=list)
     policy_decisions: list[PolicyDecision] = Field(default_factory=list)
     errors: list[RunError] = Field(default_factory=list)
     llm_provider: str
@@ -127,6 +136,7 @@ class AgentRunState(TypedDict, total=False):
     task_text: str
     proposed_tool_calls: list[dict[str, object]]
     authorized_tool_calls: list[dict[str, object]]
+    document_searches: list[dict[str, object]]
     analytics: dict[str, object] | None
     evidence: list[dict[str, object]]
     context: dict[str, object]
