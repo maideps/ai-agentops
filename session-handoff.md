@@ -2,12 +2,13 @@
 
 ## Current Objective
 
-- Goal: Live run 8 (session 041) on branch live-run-8 from main d771f67: measure feat-028, explain each failure with feat-029's records, repeat the benchmark.
-- Current status: feat-001 through feat-029 passing on main (feat-029 merged as d771f67, #17). Run 8 is recorded on its branch. No active feature. The repository is public, with private vulnerability reporting on.
-- Branch: live-run-8. feat-029-live-failure-reasons is merged and not deleted (local and origin). Landing on main needs owner approval. Merge feature PRs with a merge commit, not a squash: a squash leaves verify-feature evidence naming commits outside main and fails clean-check.
+- Goal: Documentation refresh (session 042) on branch docs-refresh-after-run-8 from main 471db2d: limitations, quality document and architecture map match the project again.
+- Current status: feat-001 through feat-029 passing on main (feat-029 merged as d771f67, #17; live run 8 as 471db2d, #18). No active feature. The repository is public, with private vulnerability reporting on.
+- Branch: docs-refresh-after-run-8. feat-029-live-failure-reasons and live-run-8 are merged and not deleted (local and origin). Landing on main needs owner approval. Merge feature PRs with a merge commit, not a squash: a squash leaves verify-feature evidence naming commits outside main and fails clean-check.
 
 ## Completed
 
+- Session 042: #18 merged. known-limitations.md, quality-document.md and architecture-map.html corrected through feat-029 and live run 8; no code change.
 - Session 041: live run 8 at d771f67: corpus 40/41 live outcomes; benchmark single 39/41, specialists 41/41. feat-028's search ran in 22 runs. multi-04 failed twice because the model's own query missed the returns policy; inject-03 timed out once.
 - Session 040: feat-029 gate PASS (five layers at e50ce98). Corpus workflow results and benchmark runs record tool_decisions and context_evidence; benchmark runs keep live_failures and the live REPORT.md lists failed runs. No workflow, prompt or scoring change.
 - 2026-12-15: feat-028 (#14), the harness upgrade (#15) and the harness trial (#16) merged.
@@ -62,9 +63,9 @@
 - Each replay recording changes the approved-ticket replay's approval id, ticket id and expiry.
 - Live runs need the owner's `.env` (unreadable to the assistant); run them from the owner's terminal with fresh cap approval.
 - Parallel agents allocate feature and session numbers independently; fetch origin/main before declaring the next feature.
-- The architecture map is hand-maintained (now through feat-024); GitHub shows its source, so readers open it locally. ./init.sh remains unusable (D-004).
+- The architecture map is hand-maintained (now through feat-029); GitHub shows its source, so readers open it locally. ./init.sh remains unusable (D-004).
 
 ## Next Step
 
-- Land live-run-8 with owner approval. Then the owner chooses: adopt the specialists (about one more model call per run; p50 latency 12.0 s against 9.3 s in run 8; same reported cost) or improve the single workflow's search.
+- Land docs-refresh-after-run-8 with owner approval. Then the owner chooses: adopt the specialists (about one more model call per run; p50 latency 12.0 s against 9.3 s in run 8; same reported cost) or improve the single workflow's search.
 - The next feature takes slot F2 of the harness trial. Its session fills in F1's "Session note and handoff" cell.

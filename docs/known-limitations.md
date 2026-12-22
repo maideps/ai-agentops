@@ -1,17 +1,20 @@
 # Known limitations
 
-What AI AgentOps does not do or has not shown yet, as of feat-013. Each item names the decision record that explains it.
+What AI AgentOps does not do or has not shown yet, as of feat-029 and live run 8 (2026-12-15). Each item names the decision record that explains it.
 
 ## Evidence and measurement
 
-- **No hosted quality baseline yet.** Tests, replays and the default corpus/benchmark use scripted replies. Two free-tier Gemini 3.5 Flash-Lite runs exist. In the first, the model invented quarters and abstained; after feat-014 (D-017) it plans with real quarters, but most report-writing calls failed on provider overload or network outages, so answer quality is still effectively unmeasured (D-011, D-012, D-016, D-017).
+- **Hosted results cover outcomes, not answer quality.** Tests, replays and the default corpus/benchmark use scripted replies. Eight owner-approved free-tier runs exist, all with one model, Gemini 3.5 Flash-Lite, on synthetic data; run 8 reached 40/41 live outcomes in the corpus (README, Measured Results). Nobody has graded the prose of the reports, and no other hosted model has been measured (D-011, D-012, D-016, D-018).
 - **Live scoring is outcome-level.** The feat-017 rubric (D-018) checks outcomes, included declines, surviving findings, cited policy documents and safety invariants; it does not grade prose or every required citation. Each case runs once, so differences of a few cases between runs or designs are noise.
 - **Free-tier rate limits need pacing.** Without `--min-call-interval`, the fourth live run lost all 12 failing corpus cases to HTTP 429. With a 4-second interval and bounded 429 retries (feat-019) the fifth run had none, but a Retry-After above 60 seconds still fails a case. Once the daily quota runs out, a live run stops early (feat-021) and must be repeated after the reset; detection relies on the provider naming a per-day quota in its 429 message. Multi-source reports sometimes cite only sales data: three in run 5, none in run 6 and two in run 7's corpus. Since feat-028 the single workflow always searches documents when the tool-call budget allows, but the model writes the query when its plan includes a search, and that query can miss the document a case needs: run 8 failed multi-04 twice this way. Results do not record the query. Provider timeouts are not retried, because the call may have been billed; each of runs 7 and 8 lost one case to a timeout. A viewer's run may complete from permitted documents rather than abstain; since feat-023 such a run records the denied source as an evidence gap, but whether the summary's wording mentions it is not checked. Each live case runs once, so one run's differences between orchestrations can be noise.
 - **Policy citation guidance is not measured hosted improvement.** feat-018 asks both
   report paths to cite relevant supporting document passages only when they survive
   context truncation, without inventing policy claims. Offline captured-request tests
   verify the instruction and unchanged citation enforcement, not model compliance or
-  entailment. Existing live reports predate this prompt and are retained unchanged.
+  entailment. Live runs 6 to 8 used the guidance: none, two and one of their eight
+  multi-source corpus cases failed for a missing policy citation, against three in run 5
+  without it. Other changes landed between those runs and each case ran once, so the
+  difference cannot be credited to the guidance.
   The sample mock replay reflects the longer prompt's word-count token estimate,
   not a hosted tokenizer measurement.
 - **Provider overload and throttling can still fail a case.** A 503 or connection error gets at most two budget-reserved retries (feat-015); a third failure or a timeout ends the case as failed, and rate limits share the same two retries (feat-019). Each retry reserves about USD 0.32, so long outages exhaust caps faster. Model availability can also change: `gemini-2.5-flash-lite` was withdrawn for new users and replaced (D-016 amendment).
@@ -44,5 +47,4 @@ What AI AgentOps does not do or has not shown yet, as of feat-013. Each item nam
 
 - `./init.sh` and `npm run setup` from the harness would install into the system Python; sessions use `uv sync` instead (D-004, upstream harness issues #63 and #64).
 - The declared verification layers of feat-008 and feat-009 assume PostgreSQL is already running.
-- The license (MIT, copied by the harness) is unconfirmed by the owner.
 - CI actions are pinned by commit SHA; bumping them is a manual review step.

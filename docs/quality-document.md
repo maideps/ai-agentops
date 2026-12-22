@@ -64,16 +64,18 @@ Ratings are judgments, not measurements: coverage is not measured yet (quality g
   performance A.
 - **feat-027 passing:** after the principal check, a task naming only YYYY-Qn quarters without
   sales data abstains with NO_SALES_DATA, before any model call, in both orchestrations;
-  prompts unchanged. Offline and integration tests; mock corpus 50/50; no live run yet.
+  prompts unchanged. Offline and integration tests; mock corpus 50/50. Live runs 7 and 8:
+  missing-01 and missing-02 abstained with no model call in every run.
   Agents workflow: test coverage A, type safety A, documentation B, architecture A,
   performance A.
 - **feat-026 passing:** the citation policy reads an id wrapped in one pair of square brackets
   as the id inside and stores it bare; other forms and ids outside the context are still
-  rejected; prompts unchanged. Offline and integration tests; no live run yet. Policy: test
-  coverage A, type safety A, documentation B, architecture A, performance A.
+  rejected; prompts unchanged. Offline and integration tests. Live runs 7 and 8: no citation
+  was rejected. Policy: test coverage A, type safety A, documentation B, architecture A, performance A.
 - **feat-025 passing:** an UNSUPPORTED_CITATION decision lists the citations missing from the
   report's context; benchmark runs and corpus results copy them as rejected_citations, and the
-  evaluation CLI's --case reruns named cases. Offline and integration tests; no live run yet.
+  evaluation CLI's --case reruns named cases. Offline and integration tests. A five-case live
+  rerun used both and showed the bracketed ids that feat-026 accepts.
   Policy and evaluation: test coverage B, type safety A, documentation B, architecture A,
   performance B.
 - **feat-024 passing:** with a checkpointer, run_task refuses a run id whose thread already has

@@ -59,4 +59,5 @@ After adding or updating a session note, regenerate this file with `node scripts
 - [Session 039 — 2026-12-03 — feat-028: the single workflow searches documents when its plan skips them](progress/039-2026-12-03.md)
 - [Session 040 — 2026-12-15 — feat-029: live results record why a case fails and what its run did](progress/040-2026-12-15.md)
 - [Session 041 — 2026-12-15 — Live run 8 measures feat-028 and explains its failures with feat-029](progress/041-2026-12-15.md)
+- [Session 042 — 2026-12-22 — Land live run 8 and bring the limitations, quality document and architecture map up to date](progress/042-2026-12-22.md)
 <!-- END GENERATED PROGRESS -->

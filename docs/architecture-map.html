@@ -160,7 +160,7 @@ body { margin: 0; }
       <h1>AgentOps Map</h1>
       <p>The platform layer by layer: what each part does, how a request travels, where security applies and how it was built, feature by feature.</p>
     </div>
-    <span class="stamp">main after feat-024 · 24 features · D-001…D-021</span>
+    <span class="stamp">main after feat-029 · 29 features · D-001…D-022</span>
   </header>
 
   <nav class="tabs" aria-label="Views">
@@ -178,7 +178,7 @@ body { margin: 0; }
     <aside class="panel" id="panel" aria-live="polite"></aside>
   </div>
 
-  <footer>Built from docs/ARCHITECTURE.md, DECISIONS.md, feature_list.json and the code on main on 26 Nov 2026. Paths are relative to the repository root.</footer>
+  <footer>Built from docs/ARCHITECTURE.md, DECISIONS.md, feature_list.json and the code on main on 22 Dec 2026. Paths are relative to the repository root.</footer>
 </div>
 
 <script>
@@ -206,19 +206,19 @@ const C = {
     files: [["app/page.tsx", "replay catalog"], ["app/replays/[id]", "one recorded run"], ["lib/replays.ts", "reads fixtures/replays"]],
     decisions: ["D-013", "D-021"], features: ["feat-009", "feat-024"] },
   agents: { layer: "app", name: "Workflow", path: "packages/agents", role: "Bounded LangGraph graph",
-    what: "The brain of a run: it validates, plans, authorizes and runs tools, records any source the gateway denied as an evidence gap, writes the report, filters citations and pauses for ticket approval. Every step is bounded by limits on model calls, tool calls, graph steps and time, and each run id is used once.",
+    what: "The brain of a run: it validates, abstains at once when the task names only quarters without data, plans, authorizes and runs tools, adds a document search when the single workflow's plan has none, records any source the gateway denied as an evidence gap, writes the report, filters citations and pauses for ticket approval. Every step is bounded by limits on model calls, tool calls, graph steps and time, and each run id is used once.",
     graph: true,
-    files: [["workflow.py", "graph nodes, prompts, quarter context, evidence gaps"], ["policy.py", "tool allowlist and citation filter"], ["checkpoints.py", "run state in Postgres, per tenant"], ["tools.py", "tool definitions the model sees"], ["state.py", "RunLimits, RunStatus, RunDetail, EvidenceGap"]],
-    decisions: ["D-008", "D-010", "D-012", "D-014", "D-017", "D-019", "D-021"], features: ["feat-004", "feat-006", "feat-008", "feat-010", "feat-011", "feat-014", "feat-018", "feat-023", "feat-024"] },
+    files: [["workflow.py", "graph nodes, prompts, quarter checks, added search, evidence gaps"], ["policy.py", "tool allowlist and citation filter"], ["checkpoints.py", "run state in Postgres, per tenant"], ["tools.py", "tool definitions the model sees"], ["state.py", "RunLimits, RunStatus, RunDetail, EvidenceGap"]],
+    decisions: ["D-008", "D-010", "D-012", "D-014", "D-017", "D-019", "D-021", "D-022"], features: ["feat-004", "feat-006", "feat-008", "feat-010", "feat-011", "feat-014", "feat-018", "feat-023", "feat-024", "feat-025", "feat-026", "feat-027", "feat-028"] },
   tools: { layer: "app", name: "Tool gateway", path: "packages/tools", role: "The only door to data and writes",
     what: "Decides every tool call: allowlist, the role's permissions, strict arguments and, for the ticket, an approval bound to the exact hash of the arguments. Every decision goes to policy_events.",
     endpoints: ["get_sales_summary", "search_approved_documents", "get_issue_details", "create_followup_ticket (sandbox)"],
     files: [["gateway.py", "allowlist, roles, approvals, logging"], ["read_tools.py", "typed read tools"], ["tickets.py", "idempotent sandbox ticket service"], ["mcp_server.py", "first-party MCP server per user"]],
     decisions: ["D-009", "D-010", "D-019"], features: ["feat-005", "feat-006", "feat-014", "feat-023"] },
   evals: { layer: "app", name: "Evaluation", path: "packages/evals", role: "Corpus, benchmark, replays",
-    what: "Runs the versioned 50-case corpus (evals-v1.3.0) in mock mode, or live with outcome scoring, safety invariants and an early stop when the provider quota runs out; compares the single workflow with specialists; records the demo replays.",
+    what: "Runs the versioned 50-case corpus (evals-v1.3.0) in mock mode, or live with outcome scoring, safety invariants and an early stop when the provider quota runs out; records why a live case failed, its tool calls and the evidence the report was given; reruns named cases; compares the single workflow with specialists; records the demo replays.",
     files: [["runner.py", "corpus: mock and live scoring, early stop"], ["benchmark.py", "single vs specialists"], ["corpus.py", "loads datasets/evals/v1"], ["scenarios.py", "deterministic scenarios"], ["replays.py", "records fixtures/replays"]],
-    decisions: ["D-011", "D-012", "D-016", "D-017", "D-018", "D-019", "D-021"], features: ["feat-007", "feat-008", "feat-009", "feat-012", "feat-014", "feat-015", "feat-017", "feat-019", "feat-021", "feat-023", "feat-024"] },
+    decisions: ["D-011", "D-012", "D-016", "D-017", "D-018", "D-019", "D-021"], features: ["feat-007", "feat-008", "feat-009", "feat-012", "feat-014", "feat-015", "feat-017", "feat-019", "feat-021", "feat-023", "feat-024", "feat-025", "feat-029"] },
   core: { layer: "dom", name: "Core", path: "packages/core", role: "Contracts and ports, no SDKs",
     what: "Defines what a model request, a response, a tool call and a normalized error are. The LLMGateway checks capabilities before calling. It imports no framework or SDK.",
     files: [["llm/contracts.py", "ModelRequest, ModelResponse, ToolCall"], ["llm/errors.py", "codes: RATE_LIMITED, QUOTA_EXHAUSTED, OUTPUT_TRUNCATED…"], ["llm/", "LLMProvider port and LLMGateway"], ["policy.py", "policy version"]],
@@ -255,19 +255,19 @@ const STEPS = [
   { t: "The request reaches the API", lit: ["user", "api", "data"], g: [],
     d: "The demo token becomes a tenant and a user; the request body never decides them. The demo user's quota is charged and the provider is chosen: the mock by default, Gemini only when LLM_MODE and ENABLE_LIVE_LLM turn it on." },
   { t: "validate_request: who are you?", lit: ["agents", "data", "postgres"], g: ["validate_request"],
-    d: "The user's role is looked up in their tenant. An unknown user, or one from another tenant, ends as rejected before any model call (corpus case access-02)." },
+    d: "The user's role is looked up in their tenant. An unknown user, or one from another tenant, ends as rejected before any model call (corpus case access-02). A task that names only quarters without sales data, such as 2027-Q1, abstains here with NO_SALES_DATA, also before any model call." },
   { t: "plan: the model proposes tools", lit: ["agents", "core", "llm", "gemini", "data"], g: ["plan"],
     d: "The prompt carries the task, the available tools and, since feat-014, the tenant's quarters: \"covers 2026-Q1…2026-Q4; if the task names no period, compare the two most recent\". The model only proposes calls; it runs nothing." },
   { t: "Budget before every attempt", lit: ["llm", "gemini"], g: ["plan"],
     d: "Before sending, the adapter reserves the worst case: 1,048,576 input tokens plus 1,024 output tokens, about USD 0.317, and it can wait a minimum interval between calls. A 503, a network failure or a per-minute rate limit is retried up to twice, reserving again each time; a daily-quota 429 fails at once as QUOTA_EXHAUSTED. Nothing is refunded." },
   { t: "authorize_tools: the model is not in charge", lit: ["agents"], g: ["authorize_tools"],
-    d: "Every proposed call must pass the allowlist and a strict argument schema. Disallowed tools (run_sql) or invalid arguments are denied and logged. Tenant and user come from the run, never from arguments." },
+    d: "Every proposed call must pass the allowlist and a strict argument schema. Disallowed tools (run_sql) or invalid arguments are denied and logged. If the single workflow's plan has an authorized call but no document search, the platform adds one with the task text, when the tool-call budget allows. Tenant and user come from the run, never from arguments." },
   { t: "execute_tools: everything through the gateway", lit: ["agents", "tools", "data", "retrieval", "postgres"], g: ["execute_tools"],
     d: "The gateway applies the role's permissions: a viewer cannot read sales. get_sales_summary reads through the read-only login with RLS; search only sees permitted documents. A tool the role may not use is recorded as an evidence gap. With no data, the run abstains (NO_SALES_DATA or NO_EVIDENCE)." },
   { t: "synthesize_report: a cited report", lit: ["agents", "llm", "gemini"], g: ["synthesize_report"],
     d: "The evidence enters the context (sales first, up to 1,500 tokens). The prompt names the policy passages that fit and any source the user could not use, and the model returns JSON with a summary and findings, each citing evidence ids. A reply cut off at the limit fails as OUTPUT_TRUNCATED." },
   { t: "output_policy: citations checked", lit: ["agents"], g: ["output_policy"],
-    d: "Findings that cite evidence the model never had in its context are dropped. If none remain, the run abstains with NO_SUPPORTED_FINDINGS instead of delivering unsupported claims." },
+    d: "Findings that cite evidence the model never had in its context are dropped, and the decision lists the rejected citations. An id copied with its brackets counts as the id inside. If none remain, the run abstains with NO_SUPPORTED_FINDINGS instead of delivering unsupported claims." },
   { t: "propose_action and await_approval: pause", lit: ["agents", "tools", "postgres"], g: ["propose_action", "await_approval"],
     d: "If a follow-up ticket was requested, the gateway creates an approval bound to the user, the run, the tool, the policy version and the exact hash of the arguments. The run pauses in a Postgres checkpoint and the API answers awaiting_approval." },
   { t: "A person approves and the run continues", lit: ["user", "api", "agents", "tools", "postgres"], g: ["execute_action"],
@@ -328,6 +328,11 @@ const FEATURES = [
   { id: "feat-022", ph: "Phase 2", t: "Ready to be public", lit: [], d: "No secrets in history, owner license, security policy, a rule against local paths." },
   { id: "feat-023", ph: "Phase 2", t: "Evidence gaps", lit: ["tools", "agents", "evals"], d: "A denied source is recorded and passed to the report; access-01 may answer with the gap on record." },
   { id: "feat-024", ph: "Phase 2", t: "Current demo replays", lit: ["web", "evals", "agents"], d: "Replays re-recorded on current code, gaps shown, run ids single-use." },
+  { id: "feat-025", ph: "Phase 2", t: "Rejected citations on record", lit: ["agents", "evals"], d: "A rejected finding names the citations it lacked; --case reruns chosen cases." },
+  { id: "feat-026", ph: "Phase 2", t: "Bracketed citations accepted", lit: ["agents"], d: "An id copied with its brackets counts; runs 7 and 8 rejected no citation." },
+  { id: "feat-027", ph: "Phase 2", t: "Quarters without data", lit: ["agents"], d: "A task naming only quarters without data abstains before any model call." },
+  { id: "feat-028", ph: "Phase 2", t: "Document search when skipped", lit: ["agents", "tools"], d: "The single workflow adds a search its plan left out; run 8: 40/41 live." },
+  { id: "feat-029", ph: "Phase 2", t: "Reasons for live failures", lit: ["evals"], d: "Live results keep failure reasons, tool calls and the evidence in context." },
 ];
 
 const $ = (s, r = document) => r.querySelector(s);
