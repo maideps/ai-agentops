@@ -2,12 +2,13 @@
 
 ## Current Objective
 
-- Goal: Documentation refresh (session 042) on branch docs-refresh-after-run-8 from main 471db2d: limitations, quality document and architecture map match the project again.
-- Current status: feat-001 through feat-029 passing on main (feat-029 merged as d771f67, #17; live run 8 as 471db2d, #18). No active feature. The repository is public, with private vulnerability reporting on.
-- Branch: docs-refresh-after-run-8. feat-029-live-failure-reasons and live-run-8 are merged and not deleted (local and origin). Landing on main needs owner approval. Merge feature PRs with a merge commit, not a squash: a squash leaves verify-feature evidence naming commits outside main and fails clean-check.
+- Goal: feat-030 on branch feat-030-task-text-search from main b6d1da0: the single workflow always searches documents with the task text. Declared and clarified (session 043); not implemented.
+- Current status: feat-001 through feat-029 passing on main (feat-029 merged as d771f67, #17; live run 8 as 471db2d, #18; documentation refresh as b6d1da0, #19). feat-030 is planned; no active feature. The repository is public, with private vulnerability reporting on.
+- Branch: feat-030-task-text-search. feat-029-live-failure-reasons, live-run-8 and docs-refresh-after-run-8 are merged and not deleted (local and origin). Landing on main needs owner approval. Merge feature PRs with a merge commit, not a squash: a squash leaves verify-feature evidence naming commits outside main and fails clean-check.
 
 ## Completed
 
+- Session 043: #19 merged. feat-030 declared with the owner's approval; D-023 recorded.
 - Session 042: #18 merged. known-limitations.md, quality-document.md and architecture-map.html corrected through feat-029 and live run 8; no code change.
 - Session 041: live run 8 at d771f67: corpus 40/41 live outcomes; benchmark single 39/41, specialists 41/41. feat-028's search ran in 22 runs. multi-04 failed twice because the model's own query missed the returns policy; inject-03 timed out once.
 - Session 040: feat-029 gate PASS (five layers at e50ce98). Corpus workflow results and benchmark runs record tool_decisions and context_evidence; benchmark runs keep live_failures and the live REPORT.md lists failed runs. No workflow, prompt or scoring change.
@@ -47,6 +48,7 @@
 
 ## Decisions
 
+- D-023: the single workflow always adds a document search with the task text (feat-030, not built yet).
 - D-022: the single workflow adds a document search its plan skipped, through the same allowlist and gateway.
 - D-021: run ids are single-use; resume_task is the only way to continue a run.
 - D-020: publish without rewriting history; visibility and account settings stay with the owner.
@@ -67,5 +69,5 @@
 
 ## Next Step
 
-- Land docs-refresh-after-run-8 with owner approval. Then the owner chooses: adopt the specialists (about one more model call per run; p50 latency 12.0 s against 9.3 s in run 8; same reported cost) or improve the single workflow's search.
-- The next feature takes slot F2 of the harness trial. Its session fills in F1's "Session note and handoff" cell.
+- On this branch, run npm run activate -- feat-030 and implement it. Its clarifications list the files, the approved correction of feat-028's declaration and tests, and the replays to re-record. If a mock corpus case changes its result, stop and ask the owner. A live run 9 needs separate approval after the merge.
+- feat-030 takes slot F2 of the harness trial. Its session fills in F1's "Session note and handoff" cell.

@@ -1,0 +1,71 @@
+{
+  "state": "planned",
+  "evidence": "",
+  "clarifications": [
+    {
+      "question": "What do 'the plan authorizes at least one call', 'offered' and 'the default k' mean?",
+      "answer": "The same as in feat-028: the allowlist check accepted at least one of the plan's calls, and search_approved_documents is in the run's tools. The default k is DocumentSearchArgs.k, 4.",
+      "source": "packages/tools/agentops_tools/read_tools.py"
+    },
+    {
+      "question": "What does 'its passages are the first dropped if the context is full' guarantee?",
+      "answer": "The context takes sales evidence first and then the rest in the order it was found, skipping each item that does not fit. The added search runs last, so its passages never displace one the plan found. A short added passage may still fit after a longer planned one was skipped, exactly as that one would be skipped without it.",
+      "source": "packages/agents/agentops_agents/workflow.py"
+    },
+    {
+      "question": "What happens when the plan's query equals the task text, or both searches find the same passage?",
+      "answer": "The search is still added; there is no comparison of queries. Evidence is keyed by id and the first occurrence stays, so each passage appears once.",
+      "source": "packages/agents/agentops_agents/workflow.py"
+    },
+    {
+      "question": "When is there no room in the tool-call budget?",
+      "answer": "When calls already executed plus the plan's authorized calls reach max_tool_calls. The run then continues as planned, without the added search and without an error, as in feat-028. A plan that alone exceeds the budget still ends with MAX_TOOL_CALLS.",
+      "source": "packages/agents/agentops_agents/workflow.py"
+    },
+    {
+      "question": "What happens when the role may not read documents?",
+      "answer": "The gateway denies each search with PERMISSION_DENIED and the run records one company-documents evidence gap, because gaps are kept per tool. Both queries are still listed: the list holds authorized searches, not successful ones.",
+      "source": "packages/agents/agentops_agents/workflow.py"
+    },
+    {
+      "question": "What does the run detail list hold when no search was authorized, or for a run checkpointed before this feature?",
+      "answer": "It is empty. The field has an empty default, as evidence_gaps does, so older checkpoints and replays still load.",
+      "source": "packages/agents/agentops_agents/state.py"
+    },
+    {
+      "question": "Which call id is recorded, given that live ids can carry Gemini's thought signature?",
+      "answer": "The run detail keeps the id as in its policy decisions, so the two match. Corpus and benchmark results cut the signature, as tool_decisions does.",
+      "source": "packages/evals/agentops_evals/runner.py"
+    },
+    {
+      "question": "May the run detail and the results hold the query text?",
+      "answer": "Yes. The run detail already holds the task text and the report for the same user, and spans stay limited to ids, counts and codes. The corpus is synthetic.",
+      "source": "packages/agents/agentops_agents/state.py"
+    },
+    {
+      "question": "What happens to feat-028, which says a plan that already searches is unchanged?",
+      "answer": "The owner approved correcting that sentence of its behavior and verification, and its two tests that assert it (the offline searches-already and only-search cases and the integration test of a plan that searches), in the commit that changes the code. Its layers do not change, so its evidence stays valid.",
+      "source": "human"
+    },
+    {
+      "question": "What if a mock corpus case changes its result?",
+      "answer": "Stop and ask the owner. Expectations are not adjusted to fit the new search.",
+      "source": "human"
+    },
+    {
+      "question": "Which files change, and which stay untouched?",
+      "answer": "workflow.py and state.py in packages/agents; runner.py and benchmark.py in packages/evals; tests in feat_030 and feat_028; the demo replays, re-recorded; feat-028's declaration; README, the operations runbook, known limitations, the quality document, ARCHITECTURE.md where it describes the search, and the architecture map. Prompts, the corpus, the gateway, retrieval ranking and committed results under benchmarks/ stay as they are.",
+      "source": "human"
+    },
+    {
+      "question": "Is a live run part of this feature?",
+      "answer": "No. It spends quota, so the owner approves it separately after the merge.",
+      "source": "human"
+    },
+    {
+      "question": "Is every sentence of the behavior checked?",
+      "answer": "Yes. The id, allowlist and gateway are checked by the ALLOWLISTED decision for platform-document-search and by the role-permission test; prompts by the existing feat-018 and feat-014 tests; model calls by the mock corpus and feat-008 tests.",
+      "source": "testsuite/acceptance/feat_028/test_document_search_fallback.py"
+    }
+  ]
+}

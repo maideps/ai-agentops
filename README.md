@@ -187,7 +187,7 @@ Phase 1 (M0 to M5) is the release scope of the specification; Phase 2 hardens it
 | feat-028 | Phase 2 | The single workflow searches documents when its plan skips them |
 | feat-029 | Phase 2 | Live results record why a case fails and what its run did |
 
-Next: choose between adopting the specialists and improving the single workflow's document search.
+Next: feat-030, declared and not built yet: the single workflow also searches documents with the task text when its plan already searches.
 
 ## Documentation
 
