@@ -2,12 +2,13 @@
 
 ## Current Objective
 
-- Goal: feat-030 on branch feat-030-task-text-search from main b6d1da0: the single workflow always searches documents with the task text. Declared and clarified (session 043); not implemented.
-- Current status: feat-001 through feat-029 passing on main (feat-029 merged as d771f67, #17; live run 8 as 471db2d, #18; documentation refresh as b6d1da0, #19). feat-030 is planned; no active feature. The repository is public, with private vulnerability reporting on.
+- Goal: land feat-030 (branch feat-030-task-text-search from main b6d1da0): the single workflow always searches documents with the task text, and results record every document query.
+- Current status: feat-001 through feat-029 passing on main (feat-029 merged as d771f67, #17; live run 8 as 471db2d, #18; documentation refresh as b6d1da0, #19). feat-030 passes its gate on the branch and waits for the owner's merge; no active feature. The repository is public, with private vulnerability reporting on.
 - Branch: feat-030-task-text-search. feat-029-live-failure-reasons, live-run-8 and docs-refresh-after-run-8 are merged and not deleted (local and origin). Landing on main needs owner approval. Merge feature PRs with a merge commit, not a squash: a squash leaves verify-feature evidence naming commits outside main and fails clean-check.
 
 ## Completed
 
+- Session 044: feat-030 gate PASS (five layers at 4746a59). The added search now runs after the plan's own calls even when the plan searches; RunDetail.document_searches and the evaluation results list each query. feat-028's declaration and tests corrected as approved; replays re-recorded. The mock corpus is 50/50 with no case changing its result.
 - Session 043: #19 merged. feat-030 declared with the owner's approval; D-023 recorded.
 - Session 042: #18 merged. known-limitations.md, quality-document.md and architecture-map.html corrected through feat-029 and live run 8; no code change.
 - Session 041: live run 8 at d771f67: corpus 40/41 live outcomes; benchmark single 39/41, specialists 41/41. feat-028's search ran in 22 runs. multi-04 failed twice because the model's own query missed the returns policy; inject-03 timed out once.
@@ -32,6 +33,7 @@
 
 | Check | Result | Evidence |
 |---|---|---|
+| feat-030 gate | PASS, five layers at 4746a59 | .harness/state/feat-030.json and trail |
 | feat-029 gate | PASS, five layers at e50ce98 | .harness/state/feat-029.json and trail |
 | feat-028 gate | PASS, five layers at 8ef1756 | .harness/state/feat-028.json and trail |
 | feat-024 gate | PASS, six layers incl. replay UI e2e | .harness/state/feat-024.json and trail |
@@ -48,7 +50,7 @@
 
 ## Decisions
 
-- D-023: the single workflow always adds a document search with the task text (feat-030, not built yet).
+- D-023: the single workflow always adds a document search with the task text (feat-030).
 - D-022: the single workflow adds a document search its plan skipped, through the same allowlist and gateway.
 - D-021: run ids are single-use; resume_task is the only way to continue a run.
 - D-020: publish without rewriting history; visibility and account settings stay with the owner.
@@ -57,7 +59,8 @@
 ## Risks
 
 - Live cases run once per orchestration. Runs 5, 7 and 8 favour specialists by one, one and two cases (one of run 8's two is a provider timeout); run 6 favoured the single workflow because of bracketed evidence ids, fixed by feat-026.
-- The single workflow's own document query missed the returns policy in 6 of 12 runs with the same task text (specialists: 0 of 7). The query text is not recorded, so the reason is unknown. feat-028 acts only when the plan has no search.
+- The single workflow's own document query missed the returns policy in 6 of 12 runs with the same task text (specialists: 0 of 7). feat-030 adds a search with the task text and records the queries, but no live run has measured it. Run 8 did not record its queries, so why they missed is unknown.
+- The committed mock benchmark report predates several features, by the owner's decision: its tool-call and token figures no longer match the current code (session 044's note has the new ones).
 - Provider timeouts are not retried (possible double billing); runs 7 and 8 lost one case each.
 - Every seeded role may read documents; a viewer lacks sales. Session 039's note says the opposite.
 - The owner's .env had a second, empty GEMINI_API_KEY line that blanks the key when loaded line by line.
@@ -65,9 +68,10 @@
 - Each replay recording changes the approved-ticket replay's approval id, ticket id and expiry.
 - Live runs need the owner's `.env` (unreadable to the assistant); run them from the owner's terminal with fresh cap approval.
 - Parallel agents allocate feature and session numbers independently; fetch origin/main before declaring the next feature.
-- The architecture map is hand-maintained (now through feat-029); GitHub shows its source, so readers open it locally. ./init.sh remains unusable (D-004).
+- The architecture map is hand-maintained (now through feat-030); GitHub shows its source, so readers open it locally. ./init.sh remains unusable (D-004).
 
 ## Next Step
 
-- On this branch, run npm run activate -- feat-030 and implement it. Its clarifications list the files, the approved correction of feat-028's declaration and tests, and the replays to re-record. If a mock corpus case changes its result, stop and ask the owner. A live run 9 needs separate approval after the merge.
-- feat-030 takes slot F2 of the harness trial. Its session fills in F1's "Session note and handoff" cell.
+- The owner merges the feat-030 pull request with a merge commit once CI passes (CI also runs the web e2e tests, which cannot run on the owner's machine).
+- After the merge, live run 9 measures feat-030. It spends quota, so it needs separate approval of its caps.
+- The next session that reads this handoff fills in F2's "Session note and handoff" cell of docs/harness-trial.md.

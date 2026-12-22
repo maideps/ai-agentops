@@ -48,6 +48,15 @@ Ratings are judgments, not measurements: coverage is not measured yet (quality g
   1,024-token default output, OUTPUT_TRUNCATED. Live run: 22 of 42 workflows complete (was 5),
   27 retries; corpus 11/50 because expectations follow mock trajectories. LLM adapter: test
   coverage B, type safety A, documentation B, architecture A, performance B.
+- **feat-030 passing:** the single workflow adds a document search with the task text after the
+  plan's own calls whenever the plan has an authorized call and the tool-call budget has room,
+  even if the plan already searches (D-023). The run detail and the corpus and benchmark results
+  list each authorized search's call id and query; spans do not. The plan and the added search
+  are authorized in one span. Offline and integration tests; in review, nine mutations of the
+  behavior were all caught; mock corpus 50/50 with no case changing its result. Demo replays
+  re-recorded. Not measured live.
+  Agents workflow and evaluation: test coverage A, type safety A, documentation B, architecture A,
+  performance B.
 - **feat-029 passing:** corpus workflow results and benchmark runs record each tool call with
   its last policy decision and the evidence ids selected for the report; benchmark runs also
   keep the live failure reasons and the live REPORT.md lists the failed runs. Read from the run
@@ -57,7 +66,8 @@ Ratings are judgments, not measurements: coverage is not measured yet (quality g
 - **feat-028 passing:** in the single workflow, an authorized plan with at least one call but
   no document search gets one search with the task text (`platform-document-search`), through
   the same allowlist and gateway, when the tool-call budget allows; specialists and prompts
-  unchanged (D-022). Offline and integration tests; mock corpus 50/50. Live run 8 (d771f67): the
+  unchanged (D-022; feat-030 later removed the condition that the plan has no search). Offline
+  and integration tests; mock corpus 50/50. Live run 8 (d771f67): the
   added search ran in 22 single-workflow runs; corpus 40/41, benchmark 39/41 single, 41/41
   specialists.
   Agents workflow: test coverage A, type safety A, documentation B, architecture A,
